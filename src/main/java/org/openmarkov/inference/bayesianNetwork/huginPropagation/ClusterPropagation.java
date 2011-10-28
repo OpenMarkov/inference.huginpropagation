@@ -23,6 +23,7 @@ import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.potential.EvidencePotentials;
 import org.openmarkov.core.model.network.potential.Potential;
 import org.openmarkov.core.model.network.potential.operation.DiscretePotentialOperations;
+import org.openmarkov.inference.heuristic.elimination.EliminationHeuristic;
 
 /** This abstract class defines the basic operations to create a 
  * <code>ClusterForest</code> given a <code>ProbNet</code> and to obtain the
