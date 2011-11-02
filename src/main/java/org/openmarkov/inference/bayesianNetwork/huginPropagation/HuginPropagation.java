@@ -10,9 +10,9 @@ import org.openmarkov.core.exception.NonProjectablePotentialException;
 import org.openmarkov.core.exception.NotEnoughMemoryException;
 import org.openmarkov.core.exception.NotEvaluableNetworkException;
 import org.openmarkov.core.exception.WrongCriterionException;
+import org.openmarkov.core.inference.heuristic.EliminationHeuristic;
 import org.openmarkov.core.model.graph.Node;
 import org.openmarkov.core.model.network.ProbNet;
-import org.openmarkov.inference.heuristic.elimination.EliminationHeuristic;
 
 /** Create objects for Hugin algorithm inference. This class is nearly empty
  *  because the algorithm is implemented in <code>HuginForest</code> 
