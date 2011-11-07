@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <projectDescription>
-	<name>org.openmarkov.inference.bayesianNetwork.huginPropagation</name>
+	<name>org.openmarkov.inference.huginPropagation</name>
 	<comment></comment>
 	<projects>
 	</projects>

@@ -1,4 +1,4 @@
-package org.openmarkov.inference.bayesianNetwork.huginPropagation;
+package org.openmarkov.inference.huginPropagation;
 
 import static org.junit.Assert.assertEquals;
 
@@ -18,6 +18,9 @@ import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.potential.Potential;
 import org.openmarkov.core.model.network.potential.TablePotential;
 import org.openmarkov.core.model.network.potential.operation.DiscretePotentialOperations;
+import org.openmarkov.inference.huginPropagation.ClusterOfVariables;
+import org.openmarkov.inference.huginPropagation.ClusterPropagation;
+import org.openmarkov.inference.huginPropagation.HuginPropagation;
 
 
 public class HuginPropagationTest {
@@ -215,7 +218,7 @@ public class HuginPropagationTest {
             double seconds = new Double(endTime1 - beginTime1)
                     / new Double(1000000000);
             seconds /= n;
-            logFile.write(7, "Tiempo de compilación: " + seconds);
+            logFile.write(7, "Tiempo de compilaciï¿½n: " + seconds);
             logFile.write(7, "");
             
             posteriorProbabilities = propagation

@@ -1,4 +1,4 @@
-package org.openmarkov.inference.bayesianNetwork.huginPropagation;
+package org.openmarkov.inference.huginPropagation;
 
 import java.util.ArrayList;
 import java.util.HashMap;

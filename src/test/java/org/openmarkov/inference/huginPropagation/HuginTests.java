@@ -1,4 +1,4 @@
-package org.openmarkov.inference.bayesianNetwork.huginPropagation;
+package org.openmarkov.inference.huginPropagation;
 
 import org.junit.runner.RunWith;
 import org.junit.runners.Suite;
