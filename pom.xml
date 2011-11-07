@@ -5,10 +5,10 @@
 	
 	<modelVersion>4.0.0</modelVersion>
 	<groupId>org.openmarkov</groupId>
-	<artifactId>org.openmarkov.inference.bayesianNetwork.huginPropagation</artifactId>
+	<artifactId>org.openmarkov.inference.huginPropagation</artifactId>
 	<version>0.0.1</version>
-	<name>Hugin Propagation for Bayesian Networks.</name>
-	<url>http://openmarkov.org/inference/bayesianNetwork/huginPropagation</url>
+	<name>Hugin Propagation.</name>
+	<url>http://openmarkov.org/inference/huginPropagation</url>
 	
 	<properties>
     	<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
