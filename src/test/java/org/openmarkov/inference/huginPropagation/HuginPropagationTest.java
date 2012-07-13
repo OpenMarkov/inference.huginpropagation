@@ -19,6 +19,10 @@ import java.util.HashMap;
 import org.junit.Before;
 import org.junit.Test;
 import org.openmarkov.core.action.PNESupport;
+import org.openmarkov.core.exception.ConstraintViolationException;
+import org.openmarkov.core.exception.NotEvaluableNetworkException;
+import org.openmarkov.core.inference.InferenceAlgorithm;
+import org.openmarkov.core.inference.InferenceAlgorithmTests;
 import org.openmarkov.core.inference.heuristic.EliminationHeuristic;
 import org.openmarkov.core.model.network.EvidenceCase;
 import org.openmarkov.core.model.network.Finding;
@@ -32,17 +36,30 @@ import org.openmarkov.inference.huginPropagation.ClusterPropagation;
 import org.openmarkov.inference.huginPropagation.HuginPropagation;
 
 
-public class HuginPropagationTest {
+public class HuginPropagationTest extends InferenceAlgorithmTests {
 
-    private LogFile logFile;
-    
+   
     private final double maxError = 0.0001;
     
     @Before public void setUp() throws Exception {
-        logFile = LogFile.getUniqueInstance();
+        //logFile = LogFile.getUniqueInstance();
+    	super.setUp();
     }
+
+	@Override
+	public InferenceAlgorithm buildInferenceAlgorithm(ProbNet probNet)
+			throws NotEvaluableNetworkException {
+		HuginPropagation algorithm = null;
+		try {
+			algorithm = new HuginPropagation(probNet);
+		} catch (ConstraintViolationException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		}
+		return algorithm;
+	}
     
-    @SuppressWarnings("unchecked")
+ /*   @SuppressWarnings("unchecked")
 	@Test
     public void testHugin1() throws Exception {
 	   	String bayesNetName;
@@ -114,9 +131,9 @@ public class HuginPropagationTest {
         TablePotential tpD = (TablePotential)posteriorProbabilities.get(D);
         assertEquals(tpD.values[0], 0.5640294, maxError);
         assertEquals(tpD.values[1], 0.4359706, maxError);
-    }
+    }*/
 
-    @SuppressWarnings("unchecked")
+ /*   @SuppressWarnings("unchecked")
 	@Test
 	public void testHugin2() throws Exception {
     	String bayesNetName;
@@ -170,9 +187,9 @@ public class HuginPropagationTest {
 			ePotential = DiscretePotentialOperations.normalize(ePotential);
 			assertEquals(0.74935933, ePotential.values[1], maxError);
 		}
-    }
+    }*/
 
-    @SuppressWarnings("unchecked")
+  /*  @SuppressWarnings("unchecked")
 	@Test
     public void testHugin3() throws Exception {
 	   	String bayesNetName;
@@ -243,6 +260,6 @@ public class HuginPropagationTest {
             	(TablePotential)posteriorProbabilities.get(LVEDVOLUME);
             assertEquals(0.2095, tpLVEDVOLUME.values[0], maxError);
         }
-    }
+    }*/
 
 }

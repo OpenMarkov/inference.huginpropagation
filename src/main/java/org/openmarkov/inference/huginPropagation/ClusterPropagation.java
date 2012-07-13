@@ -16,13 +16,17 @@ import org.openmarkov.core.action.PNESupport;
 import org.openmarkov.core.exception.CanNotDoEditException;
 import org.openmarkov.core.exception.ConstraintViolationException;
 import org.openmarkov.core.exception.DoEditException;
+import org.openmarkov.core.exception.IncompatibleEvidenceException;
 import org.openmarkov.core.exception.InvalidStateException;
 import org.openmarkov.core.exception.NonProjectablePotentialException;
+import org.openmarkov.core.exception.NormalizeNullVectorException;
 import org.openmarkov.core.exception.NotEnoughMemoryException;
 import org.openmarkov.core.exception.NotEvaluableNetworkException;
 import org.openmarkov.core.exception.WrongCriterionException;
 import org.openmarkov.core.inference.Evaluation;
+import org.openmarkov.core.inference.InferenceAlgorithm;
 import org.openmarkov.core.inference.InferenceOptions;
+import org.openmarkov.core.inference.PartialOrder;
 import org.openmarkov.core.inference.heuristic.EliminationHeuristic;
 import org.openmarkov.core.model.graph.Node;
 import org.openmarkov.core.model.network.EvidenceCase;
@@ -32,7 +36,12 @@ import org.openmarkov.core.model.network.UtilMarkovNet;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.potential.EvidencePotentials;
 import org.openmarkov.core.model.network.potential.Potential;
+import org.openmarkov.core.model.network.potential.TablePotential;
 import org.openmarkov.core.model.network.potential.operation.DiscretePotentialOperations;
+import org.openmarkov.core.model.network.type.BayesianNetworkType;
+import org.openmarkov.core.model.network.type.TuningNetworkType;
+import org.openmarkov.inference.heuristic.canoAndMoral.CanoMoralElimination;
+import org.openmarkov.inference.heuristic.simpleElimination.SimpleElimination;
 
 /** This abstract class defines the basic operations to create a 
  * <code>ClusterForest</code> given a <code>ProbNet</code> and to obtain the
@@ -41,9 +50,67 @@ import org.openmarkov.core.model.network.potential.operation.DiscretePotentialOp
  * @author fjdiez
  * @version 1.0
  * @since OpenMarkov 1.0 */
-public abstract class ClusterPropagation extends Evaluation {
+public abstract class ClusterPropagation extends InferenceAlgorithm {
 
-    // Attributes
+    @Override
+	public boolean isEvaluable(ProbNet probNet) {
+    	 return probNet.getNetworkType ().equals (BayesianNetworkType.getUniqueInstance ());
+     
+	}
+
+	@Override
+	public HashMap<Variable, TablePotential> getOptimizedPolicies()
+			throws NotEnoughMemoryException, IncompatibleEvidenceException {
+		// TODO Auto-generated method stub
+		return null;
+	}
+
+	@Override
+	public TablePotential getGlobalUtility() throws NotEnoughMemoryException,
+			IncompatibleEvidenceException {
+		// TODO Auto-generated method stub
+		return null;
+	}
+
+	@Override
+	public HashMap<Variable, TablePotential> getProbsAndUtilities()
+			throws NotEnoughMemoryException, IncompatibleEvidenceException {
+		ArrayList<Variable> variablesOfInterest = probNet.getVariables();
+        
+		HashMap<Variable, TablePotential> probs = null;
+		try {
+			probs = individualProbabilities(variablesOfInterest);
+		} catch (DoEditException | NonProjectablePotentialException
+				| WrongCriterionException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		}
+		return probs;
+	}
+
+	@Override
+	public HashMap<Variable, TablePotential> getProbsAndUtilities(
+			ArrayList<Variable> variablesOfInterest)
+			throws NotEnoughMemoryException, IncompatibleEvidenceException {
+		HashMap<Variable, TablePotential> probs = null;
+		try {
+			probs = individualProbabilities(variablesOfInterest);
+		} catch (DoEditException | NonProjectablePotentialException
+				| WrongCriterionException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		}
+		return probs;
+	}
+
+	@Override
+	public TablePotential getJointProbability(ArrayList<Variable> variables)
+			throws NotEnoughMemoryException, IncompatibleEvidenceException {
+		// TODO Auto-generated method stub
+		return null;
+	}
+
+	// Attributes
     protected ClusterForest clusterForest;
 
     /** Indicates next node to eliminate when compiling the net. */
@@ -58,20 +125,17 @@ public abstract class ClusterPropagation extends Evaluation {
 	
 	// Constructor
 	/** @param probNet <code>ProbNet</code>.
-	 * @param heuristic <code>EliminationHeuristic</code>.
-	 * @param pNESupport <code>PNESupport</code>. 
 	 * @throws ConstraintViolationException 
 	 * @throws NotEvaluableNetworkException */
-	public ClusterPropagation(ProbNet probNet, EliminationHeuristic heuristic, 
-			PNESupport pNESupport) throws ConstraintViolationException,
+	public ClusterPropagation(ProbNet probNet) throws ConstraintViolationException,
 			NotEvaluableNetworkException {
 		super(probNet);
 		this.probNet = probNet.copy();
+		PNESupport pNESupport = probNet.getPNESupport();
 		if (pNESupport == null) {
-			pNESupport = new PNESupport(this.probNet, false);
+			pNESupport = new PNESupport(false);
 		}
 		this.pNESupport = pNESupport;
-		this.heuristic = heuristic;
 		netCompiled = false;
 	}
 
@@ -119,7 +183,7 @@ public abstract class ClusterPropagation extends Evaluation {
 	 * @throws CanNotDoEditException 
 	 * @throws ConstraintViolationException 
 	 * @throws DoEditException */
-	public Potential joinProbability(ArrayList<Variable> queryVariables,
+	private Potential joinProbability(ArrayList<Variable> queryVariables,
 			EvidenceCase evidenceCase, InferenceOptions inferenceOptions) 
 	throws NotEnoughMemoryException, ConstraintViolationException, 
 			CanNotDoEditException, NonProjectablePotentialException, 
@@ -178,15 +242,15 @@ public abstract class ClusterPropagation extends Evaluation {
 	 * @throws WrongCriterionException 
 	 * @throws NonProjectablePotentialException 
 	 * @throws DoEditException 
-	 * @throws Exception if a potential operation has not enough memory */
-	public HashMap<Variable, Potential> individualProbabilities(
+	 * @throws Exception if a potential operation has not enough memory *//*
+	private HashMap<Variable, Potential> individualProbabilities(
 			EvidenceCase evidence)
 	throws NotEnoughMemoryException, DoEditException, 
 	NonProjectablePotentialException, WrongCriterionException { 
         ArrayList<Variable> variablesOfInterest = 
         	probNet.getChanceAndDecisionVariables();
 		return individualProbabilities(variablesOfInterest, evidence);
-	}
+	}*/
 
 	/** Creates a <code>ClusterForest</code>, introduce the evidence and for 
 	 * each root cluster collects the evidence and distribute the evidence.
@@ -199,12 +263,23 @@ public abstract class ClusterPropagation extends Evaluation {
 	 * @throws NotEnoughMemoryException 
 	 * @throws WrongCriterionException 
 	 * @throws NonProjectablePotentialException 
-	 * @throws DoEditException */
+	 * @throws DoEditException 
+	 * @throws IncompatibleEvidenceException */
 	@SuppressWarnings("unchecked")
-	public HashMap<Variable, Potential> individualProbabilities(
-			ArrayList<Variable> variablesOfInterest, EvidenceCase evidence) 
+	private HashMap<Variable, TablePotential> individualProbabilities(
+			ArrayList<Variable> variablesOfInterest) 
 	throws NotEnoughMemoryException, DoEditException, 
-	NonProjectablePotentialException, WrongCriterionException {
+	NonProjectablePotentialException, WrongCriterionException, IncompatibleEvidenceException {
+		EvidenceCase evidence = null;
+		
+		try {
+			evidence = joinPreAndPostResolutionEvidence();
+		} catch (IncompatibleEvidenceException e1) {
+			// TODO Auto-generated catch block
+			e1.printStackTrace();
+		}
+		
+		
 
 		if (!netCompiled) {
 			compilePriorPotentials();
@@ -217,8 +292,8 @@ public abstract class ClusterPropagation extends Evaluation {
 			throw new Error("Invalid state in evidence");
 		}
 
-        HashMap<Variable, Potential> individualProbabilities = 
-			new HashMap<Variable, Potential>();  // to be returned
+        HashMap<Variable, TablePotential> individualProbabilities = 
+			new HashMap<>();  // to be returned
 
     	// propagates evidence
     	for (ClusterOfVariables cluster : clusterForest.getRootClusters()) {
@@ -234,18 +309,42 @@ public abstract class ClusterPropagation extends Evaluation {
     	ClusterOfVariables auxCluster;
 		ArrayList<Variable> variablesNoEvidence = 
 			(ArrayList<Variable>)variablesOfInterest.clone();
+		variablesNoEvidence.removeAll(evidence.getVariables());
     	for (Variable variable : variablesNoEvidence) {
     		auxCluster = clusterForest.getCluster(variable);
     		ArrayList<Variable> variablesToKeep = new ArrayList<Variable>(1);
     		variablesToKeep.add(variable);
     		individualProbabilities.put(variable,
-    			DiscretePotentialOperations.marginalize(
+    			(TablePotential) DiscretePotentialOperations.marginalize(
     				auxCluster.getPosteriorPotential(storageLevel), 
     					variablesToKeep));
     	}
+    	
+    	//Normalize potentials in individualProbabilities
+		for (Variable variable : individualProbabilities.keySet()) {
+			try {
+				individualProbabilities.put(variable, DiscretePotentialOperations
+						.normalize(individualProbabilities.get(variable)));
+			} catch (NormalizeNullVectorException e) {
+				throw new IncompatibleEvidenceException("Incompatible evidence");
+			}
+		}
+		
 		return EvidencePotentials.addEvidencePotentials(
-			individualProbabilities, variablesOfInterest, evidence);
+				individualProbabilities, variablesOfInterest, evidence);
+    	
     }
+	
+    private EvidenceCase joinPreAndPostResolutionEvidence() throws IncompatibleEvidenceException {
+    	EvidenceCase evidence = new EvidenceCase(getPreResolutionEvidence());
+    	try {
+			evidence.addFindings(getPostResolutionEvidence().getFindings());
+		} catch (InvalidStateException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		}
+    	return evidence;
+	}
 	
 	/** For each <code>Finding</code> in the <code>EvidenceCase</code> gets the
 	 *  <code>Potential</code> associated to the probability and insert this in
@@ -253,7 +352,7 @@ public abstract class ClusterPropagation extends Evaluation {
 	 * @param evidenceCase <code>EvidenceCase</code>. 
 	 * @throws NotEnoughMemoryException 
 	 * @throws InvalidStateException */
-	public void introduceEvidence(EvidenceCase evidenceCase) 
+	private void introduceEvidence(EvidenceCase evidenceCase) 
 			throws NotEnoughMemoryException, InvalidStateException {
 		// gets the evidence in an ArrayList<Potential>
 		ArrayList<Finding> findings = null;
@@ -302,8 +401,9 @@ public abstract class ClusterPropagation extends Evaluation {
 	NonProjectablePotentialException, WrongCriterionException {
 		ProbNet markovNet = 
 			UtilMarkovNet.buildMarkovNet(probNet.getPotentials());
-			
-		clusterForest = createForest(markovNet, this.heuristic, pNESupport);
+		
+		heuristic = factoryHeuristic(markovNet);
+		clusterForest = createForest(markovNet, heuristic, pNESupport);
 		
     	// Multiply prior potentials in each clique to form one prior potential
 		ArrayList<ClusterOfVariables> rootClusters = 
@@ -315,16 +415,37 @@ public abstract class ClusterPropagation extends Evaluation {
 		netCompiled = true;
 	}
 	
+	 /**
+     * Creates an heuristic associated to <code>network</code>
+     * @param markovNetworkInference <code>MarkovDecisionNetwork</code>
+	 * @return <code>EliminationHeuristic</code>
+     */
+    private EliminationHeuristic factoryHeuristic (ProbNet markovNetworkInference)
+    {
+
+	    ArrayList<ArrayList<Variable>> arrayVariables;
+	    arrayVariables = new ArrayList<>();
+	    arrayVariables.add(markovNetworkInference.getChanceAndDecisionVariables());
+	    EliminationHeuristic heuristic = null;
+		try {
+			heuristic = new CanoMoralElimination (markovNetworkInference,arrayVariables);
+		} catch (NotEnoughMemoryException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		}
+	    return heuristic;
+    }
+	
 	public String toString() {
 		StringBuffer buffer = 
 			new StringBuffer(this.getClass().getSimpleName() + "\n");
 		buffer.append("Storage level: " + storageLevel + "\n");
-		if (heuristic != null) {
+		/*if (heuristic != null) {
 			buffer.append("Elimination heuristic: " + 
 			     heuristic.getClass().getSimpleName() + ". ");			
 		} else {
 			buffer.append("No elimination heuristic. ");
-		}
+		}*/
 		if (netCompiled) {
 			buffer.append("Net compiled.");
 		} else {
