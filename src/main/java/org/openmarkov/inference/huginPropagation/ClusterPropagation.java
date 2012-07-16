@@ -321,10 +321,11 @@ public abstract class ClusterPropagation extends InferenceAlgorithm {
     	}
     	
     	//Normalize potentials in individualProbabilities
-		for (Variable variable : individualProbabilities.keySet()) {
+		for (Variable variable : variablesOfInterest) {
 			try {
-				individualProbabilities.put(variable, DiscretePotentialOperations
-						.normalize(individualProbabilities.get(variable)));
+				TablePotential normalize = DiscretePotentialOperations
+						.normalize(individualProbabilities.get(variable));
+				individualProbabilities.put(variable, normalize);
 			} catch (NormalizeNullVectorException e) {
 				throw new IncompatibleEvidenceException("Incompatible evidence");
 			}
