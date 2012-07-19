@@ -23,10 +23,8 @@ import org.openmarkov.core.exception.NormalizeNullVectorException;
 import org.openmarkov.core.exception.NotEnoughMemoryException;
 import org.openmarkov.core.exception.NotEvaluableNetworkException;
 import org.openmarkov.core.exception.WrongCriterionException;
-import org.openmarkov.core.inference.Evaluation;
 import org.openmarkov.core.inference.InferenceAlgorithm;
 import org.openmarkov.core.inference.InferenceOptions;
-import org.openmarkov.core.inference.PartialOrder;
 import org.openmarkov.core.inference.heuristic.EliminationHeuristic;
 import org.openmarkov.core.model.graph.Node;
 import org.openmarkov.core.model.network.EvidenceCase;
@@ -39,9 +37,7 @@ import org.openmarkov.core.model.network.potential.Potential;
 import org.openmarkov.core.model.network.potential.TablePotential;
 import org.openmarkov.core.model.network.potential.operation.DiscretePotentialOperations;
 import org.openmarkov.core.model.network.type.BayesianNetworkType;
-import org.openmarkov.core.model.network.type.TuningNetworkType;
 import org.openmarkov.inference.heuristic.canoAndMoral.CanoMoralElimination;
-import org.openmarkov.inference.heuristic.simpleElimination.SimpleElimination;
 
 /** This abstract class defines the basic operations to create a 
  * <code>ClusterForest</code> given a <code>ProbNet</code> and to obtain the

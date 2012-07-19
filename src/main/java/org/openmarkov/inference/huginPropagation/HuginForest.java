@@ -371,29 +371,9 @@ public class HuginForest extends ClusterForest {
 				(ArrayList<Node>)nodeToDelete.getNode().getSiblings().clone();
 			Variable variableToDelete = nodeToDelete.getVariable();
 			for (Node sibling : siblings) {
-				Variable siblingVariable = 
-					((ProbNode)sibling.getObject()).getVariable();
-				RemoveLinkEdit removeLinkEdit = 
-				new RemoveLinkEdit(markovNet, 
-						variableToDelete, siblingVariable, false);
-				pNESupport.doEdit(removeLinkEdit);
+				markovNet.removeLink (nodeToDelete, (ProbNode)sibling.getObject (), false);
 			}
-			
-			if (siblings.contains(nodeToDelete)) {
-				siblings.remove(nodeToDelete);
-			}
-			
-			ProbNode probNodeInMarkovNet = 
-				markovNet.getProbNode(variableToDelete);
-			if (probNodeInMarkovNet != null) {
-				RemoveNodeEdit removeNodeEdit = new 
-					RemoveNodeEdit(markovNet, variableToDelete);
-				try { 
-					pNESupport.doEdit(removeNodeEdit);
-				} catch (Exception e) {
-					logger.fatal(e);
-				}
-			}
+			markovNet.removeProbNode(markovNet.getProbNode(variableToDelete));
 		}
 		
 		// marry siblings

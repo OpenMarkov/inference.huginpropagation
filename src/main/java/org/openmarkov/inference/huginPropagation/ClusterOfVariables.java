@@ -127,7 +127,7 @@ public abstract class ClusterOfVariables {
 		return priorPotentials;
 	}
 	
-	/** Calculates the marginalizated multiplicacion of: <code>priorPotentials, 
+	/** Calculates the marginalized multiplication of: <code>priorPotentials, 
 	 *   evidencePotentials</code> and the recursively collected evidence from
 	 *   the children of this <code>ClusterOfVariables</code>.
 	 * @param storageLevel If its value is 2 the collected evidence is 
