@@ -14,6 +14,8 @@ import java.util.HashMap;
 
 import org.openmarkov.core.action.PNESupport;
 import org.openmarkov.core.model.graph.Graph;
+import org.openmarkov.core.model.graph.Link;
+import org.openmarkov.core.model.graph.Node;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.potential.Potential;
 
@@ -137,6 +139,15 @@ public abstract class ClusterForest {
 		}
 		for (ClusterOfVariables cluster : rootClusters) {
 			out = out + cluster.toString();
+		}
+		out = out + "*** List of nodes: ***\n";
+		for (Node clique:graph.getNodes()){
+			out = out + clique.getObject().toString();
+		}
+		out = out + "*** List of links: ***\n";
+		for (Link link:graph.getLinks()){
+			out = out + "** Link **\n";
+			out = out + link.getNode1().getObject()+" -> " + link.getNode2().getObject().toString();
 		}
 		return out;
 	}

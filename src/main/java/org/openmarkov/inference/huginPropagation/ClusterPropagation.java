@@ -37,7 +37,7 @@ import org.openmarkov.core.model.network.potential.Potential;
 import org.openmarkov.core.model.network.potential.TablePotential;
 import org.openmarkov.core.model.network.potential.operation.DiscretePotentialOperations;
 import org.openmarkov.core.model.network.type.BayesianNetworkType;
-import org.openmarkov.inference.heuristic.canoAndMoral.CanoMoralElimination;
+import org.openmarkov.inference.heuristic.simpleElimination.SimpleElimination;
 
 /** This abstract class defines the basic operations to create a 
  * <code>ClusterForest</code> given a <code>ProbNet</code> and to obtain the
@@ -317,7 +317,7 @@ public abstract class ClusterPropagation extends InferenceAlgorithm {
     	}
     	
     	//Normalize potentials in individualProbabilities
-		for (Variable variable : variablesOfInterest) {
+		for (Variable variable : variablesNoEvidence) {
 			try {
 				TablePotential normalize = DiscretePotentialOperations
 						.normalize(individualProbabilities.get(variable));
@@ -424,12 +424,7 @@ public abstract class ClusterPropagation extends InferenceAlgorithm {
 	    arrayVariables = new ArrayList<>();
 	    arrayVariables.add(markovNetworkInference.getChanceAndDecisionVariables());
 	    EliminationHeuristic heuristic = null;
-		try {
-			heuristic = new CanoMoralElimination (markovNetworkInference,arrayVariables);
-		} catch (NotEnoughMemoryException e) {
-			// TODO Auto-generated catch block
-			e.printStackTrace();
-		}
+		heuristic = new SimpleElimination (markovNetworkInference,arrayVariables);
 	    return heuristic;
     }
 	
