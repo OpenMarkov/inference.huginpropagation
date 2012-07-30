@@ -55,7 +55,7 @@ public abstract class ClusterPropagation extends InferenceAlgorithm {
 	}
 
 	@Override
-	public HashMap<Variable, TablePotential> getOptimizedPolicies()
+	public HashMap<Variable, Potential> getOptimizedPolicies()
 			throws NotEnoughMemoryException, IncompatibleEvidenceException {
 		// TODO Auto-generated method stub
 		return null;
