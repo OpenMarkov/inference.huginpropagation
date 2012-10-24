@@ -135,10 +135,10 @@ public abstract class ClusterOfVariables
 
     /**
      * Calculates the marginalized multiplication of: <code>priorPotentials, 
-     *   evidencePotentials</code> and the recursively collected evidence from
+     * evidencePotentials</code> and the recursively collected evidence from
      * the children of this <code>ClusterOfVariables</code>.
      * @param storageLevel If its value is 2 the collected evidence is stored in
-     *            the <code>posteriorPotential</code> without been marginalized
+     *            the <code>posteriorPotential</code> without being marginalized
      *            <code>int</code>
      * @return The marginalized multiplication (<code>Potential</code>).
      * @throws NotEnoughMemoryException
@@ -167,40 +167,22 @@ public abstract class ClusterOfVariables
         if (storageLevel == 2)
         {
             posteriorPotential = DiscretePotentialOperations.multiply (potentials);
-            if (!isRootClique)
-            {
-                upgoingMessage = DiscretePotentialOperations.marginalize (posteriorPotential,
-                                                                          separatorVariables);
-            }
-            else
-            {
-                upgoingMessage = posteriorPotential;
-            }
+            upgoingMessage = (isRootClique) ? posteriorPotential
+                                           : DiscretePotentialOperations.marginalize (posteriorPotential,
+                                                                                      separatorVariables);
             return upgoingMessage;
         }
         if (storageLevel == 1)
         {
-            if (!isRootClique)
-            {
-                upgoingMessage = DiscretePotentialOperations.multiplyAndMarginalize (potentials,
-                                                                                     separatorVariables);
-            }
-            else
-            {
-                upgoingMessage = DiscretePotentialOperations.multiply (potentials);
-            }
+            upgoingMessage = (isRootClique) ? DiscretePotentialOperations.multiply (potentials)
+                                           : DiscretePotentialOperations.multiplyAndMarginalize (potentials,
+                                                                                                 separatorVariables);
             return upgoingMessage;
         }
         Potential collectedEvidence = null;
-        if (!isRootClique)
-        {
-            collectedEvidence = DiscretePotentialOperations.multiplyAndMarginalize (potentials,
-                                                                                    separatorVariables);
-        }
-        else
-        {
-            collectedEvidence = DiscretePotentialOperations.multiply (potentials);
-        }
+        collectedEvidence = (isRootClique) ? DiscretePotentialOperations.multiply (potentials)
+                                          : DiscretePotentialOperations.multiplyAndMarginalize (potentials,
+                                                                                                separatorVariables);
         return collectedEvidence;
     }
 
@@ -242,7 +224,7 @@ public abstract class ClusterOfVariables
 
     /**
      * @return The product of prior potentials, evidence potentials and the
-     *         downgoing message if it exists (not exists in root clusters).
+     *         downgoing message if it exists (does not exist in root clusters).
      * @throws NotEnoughMemoryException
      */
     private Potential getIntermediateProduct ()
@@ -419,66 +401,80 @@ public abstract class ClusterOfVariables
     /** Overrides <code>toString</code> method. Mainly for test purposes. */
     public String toString ()
     {
-        String string = new String (name + ": [");
+        StringBuffer out = new StringBuffer (name);
+        out.append (": {");
         for (int i = 0; i < clusterVariables.size (); i++)
         {
-            string = string + clusterVariables.get (i).getName ();
+            out.append( clusterVariables.get (i).getName ());
             if (i < clusterVariables.size () - 1)
             {
-                string = string + ", ";
+                out.append(", ");
             }
         }
-        string = string + "].";
+        out.append( "} - ");
         if ((separatorVariables != null) && (separatorVariables.size () > 0))
         {
-            string = string + "  Separator: [";
+            out.append(((separatorVariables.size() == 1)? "Separator" : "Separators") +": {");
             for (int i = 0; i < separatorVariables.size (); i++)
             {
-                string = string + separatorVariables.get (i).getName ();
+                out.append( separatorVariables.get (i).getName ());
                 if (i < separatorVariables.size () - 1)
                 {
-                    string = string + ", ";
+                    out.append(", ");
                 }
             }
-            string = string + "]";
+            out.append("}");
         }
         else
         {
-            string = string + "  No separator";
+            out.append("No separator");
         }
-        string = string + "\n";
+        out.append(" - ");
         if (posteriorPotential != null)
         {
-            string = string + "posteriorPotential: ";
-            string = string + ((Potential) posteriorPotential).toString () + "\n";
+            out.append("Posterior potential: ");
+            out.append(posteriorPotential.toShortString ());
+            out.append(" - ");
         }
-        if (priorPotentials != null)
+        if (priorPotentials != null && priorPotentials.size () > 0)
         {
-            string = string + "priorPotentials: " + priorPotentials.size () + "\n";
-            for (Potential potential : priorPotentials)
+            out.append("Prior potentials (" + priorPotentials.size () + "): ");
+            for (int i = 0; i < priorPotentials.size (); i++)
             {
-                string = string + ((Potential) potential).toString () + "\n";
+                out.append(priorPotentials.get (i).toShortString ());
+                if (i < priorPotentials.size () - 1)
+                {
+                    out.append(", ");
+                }                
             }
+            out.append(" - ");
         }
-        if (evidencePotentials != null)
+        if (evidencePotentials != null && evidencePotentials.size () > 0)
         {
-            string = string + "evidencePotentials: " + evidencePotentials.size () + "\n";
-            for (Potential potential : evidencePotentials)
+            out.append("Evidence potentials (" + evidencePotentials.size () + "): ");
+            for (int i = 0; i < evidencePotentials.size (); i++)
             {
-                string = string + ((Potential) potential).toString () + "\n";
+                out.append(evidencePotentials.get (i).toShortString ());
+                if (i < evidencePotentials.size () - 1)
+                {
+                    out.append(", ");
+                }                
             }
+            out.append(" - ");
         }
         if (upgoingMessage != null)
         {
-            string = string + "upgoingMessage: ";
-            string = string + ((Potential) upgoingMessage).toString () + "\n";
+            out.append("Upgoing message: ");
+            out.append(upgoingMessage.toShortString ());
+            out.append(" - ");  
         }
         if (downgoingMessage != null)
         {
-            string = string + "downgoingMessage: ";
-            string = string + ((Potential) downgoingMessage).toString () + "\n";
+            out.append("Downgoing message: ");
+            out.append(downgoingMessage.toShortString ());
+            out.append(" - ");
         }
-        return string;
+        return out.toString ();
     }
 
     /** @param potential <code>Potential</code>. */

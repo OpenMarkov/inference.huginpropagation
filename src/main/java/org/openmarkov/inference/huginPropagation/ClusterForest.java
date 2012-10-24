@@ -143,31 +143,29 @@ public abstract class ClusterForest
      */
     public String toString ()
     {
-        String out = new String ("Root cluster");
+        StringBuffer out = new StringBuffer ();
+        out.append ("Root cluster");
         if (rootClusters.size () > 1)
         {
-            out = out + "s:\n";
+            out.append ("s");
         }
-        else
-        {
-            out = out + ":\n";
-        }
+        out.append(":");
+        
         for (ClusterOfVariables cluster : rootClusters)
         {
-            out = out + cluster.toString ();
+            out.append ("\n  " + cluster.toString ());
         }
-        out = out + "*** List of nodes: ***\n";
+        out.append ("\nNodes (" + graph.getNodes ().size () + "):");
         for (Node clique : graph.getNodes ())
         {
-            out = out + clique.getObject ().toString ();
+            out.append("\n  " + clique.getObject ().toString ());
         }
-        out = out + "*** List of links: ***\n";
+        out.append("\nLinks (" + graph.getLinks ().size () +"):");
         for (Link link : graph.getLinks ())
         {
-            out = out + "** Link **\n";
-            out = out + link.getNode1 ().getObject () + " -> "
-                  + link.getNode2 ().getObject ().toString ();
+            out.append("\n  "+ ((ClusterOfVariables) link.getNode1 ().getObject ()).getName () + " -> "
+                  + ((ClusterOfVariables) link.getNode2 ().getObject ()).getName ());
         }
-        return out;
+        return out.toString ();
     }
 }

@@ -8,6 +8,7 @@ package org.openmarkov.inference.huginPropagation;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 
 import org.openmarkov.core.action.PNESupport;
 import org.openmarkov.core.exception.CanNotDoEditException;
@@ -76,18 +77,7 @@ public abstract class ClusterPropagation extends InferenceAlgorithm
         throws NotEnoughMemoryException,
         IncompatibleEvidenceException
     {
-        ArrayList<Variable> variablesOfInterest = probNet.getVariables ();
-        HashMap<Variable, TablePotential> probs = null;
-        try
-        {
-            probs = individualProbabilities (variablesOfInterest);
-        }
-        catch (DoEditException | NonProjectablePotentialException | WrongCriterionException e)
-        {
-            // TODO Auto-generated catch block
-            e.printStackTrace ();
-        }
-        return probs;
+        return getProbsAndUtilities (probNet.getVariables ());
     }
 
     @Override
@@ -263,20 +253,18 @@ public abstract class ClusterPropagation extends InferenceAlgorithm
         return DiscretePotentialOperations.marginalize (collectedEvidence, queryVariables);
     }
 
-    @SuppressWarnings("unchecked")
     /** Looks for the cluster that contains all the <code>queryVariables</code>
      * @param clusterForest <code>ClusterForest</code>
      * @param queryVariables <code>ArrayList</code> of <code>Variable</code>
      * @return A <code>ClusterOfVariables</code> */
     protected ClusterOfVariables getRootCluster (ClusterForest clusterForest,
-                                                 ArrayList<Variable> queryVariables)
+                                                 List<Variable> queryVariables)
     {
         // Brute force algorithm
-        ArrayList<ClusterOfVariables> clusters = (ArrayList<ClusterOfVariables>) ((Object) clusterForest.getNodes ());
         int numQueryVariables = queryVariables.size ();
-        for (ClusterOfVariables cluster : clusters)
+        for (ClusterOfVariables cluster : clusterForest.getNodes ())
         {
-            ArrayList<Variable> clusterVariables = cluster.getVariables ();
+            List<Variable> clusterVariables = cluster.getVariables ();
             if ((clusterVariables.size () >= numQueryVariables)
                 && (clusterVariables.containsAll (queryVariables)))
             {
@@ -352,9 +340,9 @@ public abstract class ClusterPropagation extends InferenceAlgorithm
             // Unreachable code
             throw new Error ("Invalid state in evidence");
         }
-        HashMap<Variable, TablePotential> individualProbabilities = new HashMap<> (); // to
-                                                                                      // be
-                                                                                      // returned
+        
+        // to be returned
+        HashMap<Variable, TablePotential> individualProbabilities = new HashMap<> ();
         // propagates evidence
         for (ClusterOfVariables cluster : clusterForest.getRootClusters ())
         {
