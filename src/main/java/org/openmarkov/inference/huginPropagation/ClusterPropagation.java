@@ -31,6 +31,7 @@ import org.openmarkov.core.model.network.UtilMarkovNet;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.potential.EvidencePotentials;
 import org.openmarkov.core.model.network.potential.Potential;
+import org.openmarkov.core.model.network.potential.PotentialRole;
 import org.openmarkov.core.model.network.potential.TablePotential;
 import org.openmarkov.core.model.network.potential.operation.DiscretePotentialOperations;
 import org.openmarkov.core.model.network.type.BayesianNetworkType;
@@ -270,6 +271,8 @@ public abstract class ClusterPropagation extends InferenceAlgorithm
         }        
         ClusterOfVariables queryCluster = getQueryCluster (clusterForest, variables);
         TablePotential jointProbability = (TablePotential)DiscretePotentialOperations.marginalize (queryCluster.getPosteriorPotential (storageLevel), variables);
+        // TODO Investigate why at this point the potential's role is CONDITIONAL PROBABILITY
+        jointProbability.setPotentialRole (PotentialRole.JOINT_PROBABILITY);
         try
         {
             jointProbability = DiscretePotentialOperations.normalize (jointProbability);
