@@ -13,6 +13,7 @@ import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.VariableType;
 import org.openmarkov.core.model.network.potential.Potential;
 import org.openmarkov.core.model.network.potential.operation.DiscretePotentialOperations;
+import org.openmarkov.inference.huginPropagation.ClusterPropagation.StorageLevel;
 
 /**
  * Contains a set of variables. The main difference with
@@ -44,27 +45,12 @@ public class HuginClique extends ClusterOfVariables
     }
 
     // Methods
-    /**
-     * First part of Hugin algorithm. Can store or not messages to calculate
-     * faster.
-     * @param storageLevel (0: no storage, 1: stores the upgoing messages, 2:
-     *            stores also downgoing messages)
-     * @throws NotEnoughMemoryException
-     */
-    public Potential collectEvidence (int storageLevel)
-        throws NotEnoughMemoryException
-    {
-        return super.collectEvidence (storageLevel);
-    }
-
-    @SuppressWarnings("unchecked")
     /** @param storageLevel <code>int</code>
      * @throws <code>PotentialOperationException</code> */
-    public void distributeEvidence (int storageLevel)
+    public void distributeEvidence (StorageLevel storageLevel)
         throws NotEnoughMemoryException
     {
-        ArrayList<HuginClique> children = (ArrayList<HuginClique>) ((Object) getChildren ());
-        for (HuginClique childClique : children)
+        for (ClusterOfVariables childClique : getChildren ())
         {
             Potential upgoingChildMessage = childClique.getUpgoingMessage (storageLevel);
             Potential posteriorMarginalized = DiscretePotentialOperations.marginalize (posteriorPotential,
@@ -87,7 +73,7 @@ public class HuginClique extends ClusterOfVariables
      */
     public boolean containsAll (ArrayList<Variable> variablesList)
     {
-        if (clusterVariables.containsAll (variablesList))
+        if (variables.containsAll (variablesList))
         {
             return true;
         }

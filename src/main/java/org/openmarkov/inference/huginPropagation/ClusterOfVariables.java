@@ -7,6 +7,7 @@
 package org.openmarkov.inference.huginPropagation;
 
 import java.util.ArrayList;
+import java.util.List;
 
 import org.openmarkov.core.exception.NotEnoughMemoryException;
 import org.openmarkov.core.model.graph.Node;
@@ -14,9 +15,10 @@ import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.potential.Potential;
 import org.openmarkov.core.model.network.potential.operation.DiscretePotentialOperations;
 import org.openmarkov.core.model.network.potential.operation.PotentialOperations;
+import org.openmarkov.inference.huginPropagation.ClusterPropagation.StorageLevel;
 
 /**
- * A <code>ClusterOfVariables</code> is a node in a <code>ClusterTree</code>.
+ * A <code>ClusterOfVariables</code> is a node in a <code>ClusterForest</code>.
  * <p>
  * This is in general a hypernode, in the sense that it contains a set of
  * variables, and each of these variables is represented by a <code>Node</code>.
@@ -51,7 +53,7 @@ public abstract class ClusterOfVariables
     /** Variables in common with another <code>ClusterOfVariables</code>. */
     public ArrayList<Variable>     separatorVariables;
     /** Variables in this cluster */
-    protected ArrayList<Variable>  clusterVariables;
+    protected List<Variable>  variables;
     /**
      * Message created in the collect evidence phase, it goes from children to
      * parents with the separator variables.
@@ -69,10 +71,10 @@ public abstract class ClusterOfVariables
      * @param variables <code>ArrayList</code> of <code>Variable</code>s.
      * @param logFile <code>LogFile</code>.
      */
-    public ClusterOfVariables (ClusterForest clusterForest, ArrayList<Variable> variables)
+    public ClusterOfVariables (ClusterForest clusterForest, List<Variable> variables)
     {
         node = new Node (clusterForest.getGraph (), this);
-        clusterVariables = variables;
+        this.variables = variables;
         // super(null, variables, NodeType.CLUSTER);
         ((ClusterForest) clusterForest).increaseNumNodes ();
         name = clusterNamePrefix + (clusterForest.getNumNodes () - 1);
@@ -111,10 +113,9 @@ public abstract class ClusterOfVariables
      * @return The <code>Object</code> associated to this node that contains an
      *         <code>ArrayList</code> of <code>Variable</code>s.
      */
-    @SuppressWarnings("unchecked")
     public ArrayList<Variable> getVariables ()
     {
-        return (ArrayList<Variable>) clusterVariables.clone ();
+        return new ArrayList<Variable>(variables);
     }
 
     /** @param potential <code>Potential</code> */
@@ -144,8 +145,7 @@ public abstract class ClusterOfVariables
      * @throws NotEnoughMemoryException
      * @throws <code>PotentialOperationException</code>.
      */
-    @SuppressWarnings("unchecked")
-    public Potential collectEvidence (int storageLevel)
+    public Potential collectEvidence (StorageLevel storageLevel)
         throws NotEnoughMemoryException
     {
         if (upgoingMessage != null)
@@ -154,35 +154,41 @@ public abstract class ClusterOfVariables
         }
         collectEvidenceInvocations++;
         // adds the prior potentials and evidence potentials
-        ArrayList<Potential> potentials = (ArrayList<Potential>) priorPotentials.clone ();
+        ArrayList<Potential> potentials = new ArrayList<> (priorPotentials);
         potentials.addAll (evidencePotentials);
         // recursively invokes collectEvidence on its children
         // and add the collected potentials
-        ArrayList<ClusterOfVariables> children = (ArrayList<ClusterOfVariables>) ((Object) getChildren ());
-        for (ClusterOfVariables child : children)
+        for (ClusterOfVariables child : getChildren ())
         {
             potentials.add (child.collectEvidence (storageLevel));
         }
         boolean isRootClique = separatorVariables.size () == 0;
-        if (storageLevel == 2)
-        {
-            posteriorPotential = DiscretePotentialOperations.multiply (potentials);
-            upgoingMessage = (isRootClique) ? posteriorPotential
-                                           : DiscretePotentialOperations.marginalize (posteriorPotential,
-                                                                                      separatorVariables);
-            return upgoingMessage;
-        }
-        if (storageLevel == 1)
-        {
-            upgoingMessage = (isRootClique) ? DiscretePotentialOperations.multiply (potentials)
-                                           : DiscretePotentialOperations.multiplyAndMarginalize (potentials,
-                                                                                                 separatorVariables);
-            return upgoingMessage;
-        }
         Potential collectedEvidence = null;
-        collectedEvidence = (isRootClique) ? DiscretePotentialOperations.multiply (potentials)
-                                          : DiscretePotentialOperations.multiplyAndMarginalize (potentials,
-                                                                                                separatorVariables);
+        posteriorPotential = DiscretePotentialOperations.multiply (potentials);
+        upgoingMessage = (isRootClique) ? posteriorPotential
+                                       : DiscretePotentialOperations.marginalize (posteriorPotential,
+                                                                                  separatorVariables);
+        collectedEvidence = upgoingMessage;
+        switch (storageLevel)
+        {
+            case NO_STORAGE :
+            {
+                // Delete upgoing message 
+                upgoingMessage = null;
+                break;
+            }
+            case MEDIUM :
+            {
+                // Delete posterior potential
+                posteriorPotential = null;
+                break;
+            }
+            case FULL :
+            {
+                // Do nothing
+                break;
+            }
+        }
         return collectedEvidence;
     }
 
@@ -194,7 +200,7 @@ public abstract class ClusterOfVariables
      * @throws NotEnoughMemoryException
      */
     @SuppressWarnings("unchecked")
-    public void distributeEvidence (int storageLevel)
+    public void distributeEvidence (StorageLevel storageLevel)
         throws NotEnoughMemoryException
     {
         // stores the product of priorPotentials, evidencePotentials, and
@@ -252,7 +258,7 @@ public abstract class ClusterOfVariables
     /** @param child <code>ClusterOfVariables</code>.
      * @param storageLevel <code>int</code>. 
      * @return The <code>Potential</code> sended to <code>child</code>. */
-    protected Potential getDowngoingPotential (ClusterOfVariables child, int storageLevel)
+    protected Potential getDowngoingPotential (ClusterOfVariables child, StorageLevel storageLevel)
         throws Exception
     {
         Potential intermediateProduct = getIntermediateProduct ();
@@ -284,7 +290,7 @@ public abstract class ClusterOfVariables
      * @throws <code>PotentialOperationException</code>.
      */
     @SuppressWarnings("unchecked")
-    public Potential getPosteriorPotential (int storageLevel)
+    public Potential getPosteriorPotential (StorageLevel storageLevel)
         throws NotEnoughMemoryException
     {
         if (posteriorPotential != null)
@@ -342,7 +348,7 @@ public abstract class ClusterOfVariables
      * @throws NotEnoughMemoryException
      * @throws <code>PotentialOperationException</code>.
      */
-    public Potential getUpgoingMessage (int storageLevel)
+    public Potential getUpgoingMessage (StorageLevel storageLevel)
         throws NotEnoughMemoryException
     {
         if (upgoingMessage != null)
@@ -403,10 +409,10 @@ public abstract class ClusterOfVariables
     {
         StringBuffer out = new StringBuffer (name);
         out.append (": {");
-        for (int i = 0; i < clusterVariables.size (); i++)
+        for (int i = 0; i < variables.size (); i++)
         {
-            out.append( clusterVariables.get (i).getName ());
-            if (i < clusterVariables.size () - 1)
+            out.append( variables.get (i).getName ());
+            if (i < variables.size () - 1)
             {
                 out.append(", ");
             }
