@@ -63,6 +63,7 @@ public abstract class ClusterPropagation extends InferenceAlgorithm
     /** Indicates next node to eliminate when compiling the net. */
     protected EliminationHeuristic heuristic;
     protected boolean              netCompiled;
+    protected boolean              isEvidencePropagated;
     protected EvidenceCase         evidence = new EvidenceCase ();
     
     /**
@@ -90,6 +91,7 @@ public abstract class ClusterPropagation extends InferenceAlgorithm
         }
         this.pNESupport = pNESupport;
         netCompiled = false;
+        isEvidencePropagated = false;
     }
 
     // Methods
@@ -182,14 +184,18 @@ public abstract class ClusterPropagation extends InferenceAlgorithm
         throws NotEnoughMemoryException,
         IncompatibleEvidenceException
     {
+        // to be returned
+        HashMap<Variable, TablePotential> individualProbabilities = new HashMap<> ();
+
         if (!netCompiled)
         {
             compilePriorPotentials ();
         }
-        // to be returned
-        HashMap<Variable, TablePotential> individualProbabilities = new HashMap<> ();
-        // propagates evidence
-        propagateProbabilities ();
+        if(!isEvidencePropagated)
+        {
+            // propagates evidence
+            propagateProbabilities ();
+        }
         // gets the posterior probability of each variable
         ClusterOfVariables auxCluster;
         ArrayList<Variable> variablesNoEvidence = new ArrayList<Variable> (variablesOfInterest);
@@ -267,8 +273,11 @@ public abstract class ClusterPropagation extends InferenceAlgorithm
         if (!netCompiled)
         {
             compilePriorPotentials ();
+        }
+        if(!isEvidencePropagated)
+        {
             propagateProbabilities ();
-        }        
+        }
         ClusterOfVariables queryCluster = getQueryCluster (clusterForest, variables);
         TablePotential jointProbability = (TablePotential)DiscretePotentialOperations.marginalize (queryCluster.getPosteriorPotential (storageLevel), variables);
         // TODO Investigate why at this point the potential's role is CONDITIONAL PROBABILITY
@@ -314,7 +323,7 @@ public abstract class ClusterPropagation extends InferenceAlgorithm
             compilePriorPotentials ();
         }        
         introduceEvidence (evidence);
-        propagateProbabilities ();        
+        isEvidencePropagated = false;        
     }
     
     private void propagateProbabilities () throws NotEnoughMemoryException
@@ -327,6 +336,7 @@ public abstract class ClusterPropagation extends InferenceAlgorithm
             cluster.setPosteriorPotential (collectedEvidence);
             cluster.distributeEvidence (storageLevel);
         }
+        isEvidencePropagated = true;        
     }
 
     private EvidenceCase joinPreAndPostResolutionEvidence ()
