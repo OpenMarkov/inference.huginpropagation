@@ -38,8 +38,6 @@ public abstract class ClusterForest
     protected HashMap<Variable, ClusterOfVariables> variables2Clusters;
     /** Associated graph */
     protected Graph                                 graph;
-    /** For undo / re do operations. */
-    protected PNESupport                            pNESupport;
 
     // Constructors
     /** Empty constructor */

@@ -35,7 +35,7 @@ import org.openmarkov.core.model.network.potential.PotentialRole;
 import org.openmarkov.core.model.network.potential.TablePotential;
 import org.openmarkov.core.model.network.potential.operation.DiscretePotentialOperations;
 import org.openmarkov.core.model.network.type.BayesianNetworkType;
-import org.openmarkov.inference.heuristic.simpleElimination.SimpleElimination;
+import org.openmarkov.inference.heuristic.minimalFillIn.MinimalFillIn;
 
 /**
  * This abstract class defines the basic operations to create a
@@ -109,8 +109,7 @@ public abstract class ClusterPropagation extends InferenceAlgorithm
      */
     protected abstract ClusterForest createForest (ProbNet markovNet,
                                                    EliminationHeuristic heuristic,
-                                                   ArrayList<Node> queryNodes,
-                                                   PNESupport pNESupport)
+                                                   ArrayList<Node> queryNodes)
         throws NotEnoughMemoryException,
         ConstraintViolationException,
         CanNotDoEditException,
@@ -129,8 +128,7 @@ public abstract class ClusterPropagation extends InferenceAlgorithm
      * @throws NotEnoughMemoryException
      */
     protected abstract ClusterForest createForest (ProbNet markovNet,
-                                                   EliminationHeuristic heuristic,
-                                                   PNESupport pNESupport)
+                                                   EliminationHeuristic heuristic)
         throws NotEnoughMemoryException,
         DoEditException,
         NonProjectablePotentialException,
@@ -421,7 +419,7 @@ public abstract class ClusterPropagation extends InferenceAlgorithm
         {
             ProbNet markovNet = UtilMarkovNet.buildMarkovNet (probNet.getPotentials ());
             heuristic = heuristicFactory (markovNet);
-            clusterForest = createForest (markovNet, heuristic, pNESupport);
+            clusterForest = createForest (markovNet, heuristic);
             // Multiply prior potentials in each clique to form one prior
             // potential
             ArrayList<ClusterOfVariables> rootClusters = clusterForest.getRootClusters ();
@@ -440,16 +438,16 @@ public abstract class ClusterPropagation extends InferenceAlgorithm
 
     /**
      * Creates an heuristic associated to <code>network</code>
-     * @param markovNetworkInference <code>MarkovDecisionNetwork</code>
+     * @param markovNetwork <code>MarkovDecisionNetwork</code>
      * @return <code>EliminationHeuristic</code>
      */
-    private EliminationHeuristic heuristicFactory (ProbNet markovNetworkInference)
+    private EliminationHeuristic heuristicFactory (ProbNet markovNetwork)
     {
         ArrayList<ArrayList<Variable>> arrayVariables;
         arrayVariables = new ArrayList<> ();
-        arrayVariables.add (markovNetworkInference.getChanceAndDecisionVariables ());
+        arrayVariables.add (markovNetwork.getChanceAndDecisionVariables ());
         EliminationHeuristic heuristic = null;
-        heuristic = new SimpleElimination (markovNetworkInference, arrayVariables);
+        heuristic = new MinimalFillIn (markovNetwork, arrayVariables);
         return heuristic;
     }
 

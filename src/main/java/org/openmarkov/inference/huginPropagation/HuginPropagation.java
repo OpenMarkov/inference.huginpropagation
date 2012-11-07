@@ -64,8 +64,7 @@ public class HuginPropagation extends ClusterPropagation
      * @return A <code>HuginForest</code> */
     protected ClusterForest createForest (ProbNet markovNet,
                                           EliminationHeuristic heuristic,
-                                          ArrayList<Node> queryNodes,
-                                          PNESupport pNESupport)
+                                          ArrayList<Node> queryNodes)
         throws NotEnoughMemoryException,
         ConstraintViolationException,
         CanNotDoEditException,
@@ -73,7 +72,7 @@ public class HuginPropagation extends ClusterPropagation
         WrongCriterionException,
         DoEditException
     {
-        return new HuginForest (markovNet, heuristic, queryNodes, pNESupport);
+        return new HuginForest (markovNet, heuristic, queryNodes);
     }
 
     @Override
@@ -84,14 +83,13 @@ public class HuginPropagation extends ClusterPropagation
      *   destroyed.
      * @param heuristic <code>EliminationHeuristic</code> */
     protected ClusterForest createForest (ProbNet markovNet,
-                                          EliminationHeuristic heuristic,
-                                          PNESupport pNESupport)
+                                          EliminationHeuristic heuristic)
         throws NotEnoughMemoryException,
         DoEditException,
         NonProjectablePotentialException,
         WrongCriterionException
     {
-        return new HuginForest (markovNet, heuristic, pNESupport);
+        return new HuginForest (markovNet, heuristic);
     }
 
     /**
@@ -104,12 +102,12 @@ public class HuginPropagation extends ClusterPropagation
      * @throws DoEditException
      * @throws NotEnoughMemoryException
      */
-    protected ClusterForest createForest (ProbNet markovNet, PNESupport pNESupport)
+    protected ClusterForest createForest (ProbNet markovNet)
         throws NotEnoughMemoryException,
         DoEditException,
         NonProjectablePotentialException,
         WrongCriterionException
     {
-        return new HuginForest (markovNet, heuristic, pNESupport);
+        return new HuginForest (markovNet, heuristic);
     }
 }

@@ -12,8 +12,6 @@ import java.util.List;
 import java.util.Stack;
 
 import org.apache.log4j.Logger;
-import org.openmarkov.core.action.CRemoveNodeEdit;
-import org.openmarkov.core.action.PNESupport;
 import org.openmarkov.core.exception.CanNotDoEditException;
 import org.openmarkov.core.exception.ConstraintViolationException;
 import org.openmarkov.core.exception.DoEditException;
@@ -28,6 +26,7 @@ import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.ProbNode;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.potential.Potential;
+import org.openmarkov.inference.huginPropagation.action.RemoveMarkovNetNodeEdit;
 
 /**
  * This class implements an algorithm to create a Hugin tree from a Markov
@@ -58,6 +57,7 @@ public class HuginForest extends ClusterForest
 
     // Constructors
     /**
+     * Creates a HuginForest for a Markov network
      * The <code>MarkovNet</code> received will be destroyed.
      * @param markovNet <code>MarkovNet</code>.
      * @param heuristic <code>EliminationHeuristic</code>.
@@ -68,7 +68,7 @@ public class HuginForest extends ClusterForest
      * @throws DoEditException
      * @throws NotEnoughMemoryException
      */
-    public HuginForest (ProbNet markovNet, EliminationHeuristic heuristic, PNESupport pNESupport)
+    public HuginForest (ProbNet markovNet, EliminationHeuristic heuristic)
         throws NotEnoughMemoryException,
         DoEditException,
         NonProjectablePotentialException,
@@ -76,20 +76,19 @@ public class HuginForest extends ClusterForest
     {
         super ();
         this.markovNet = markovNet;
-        this.pNESupport = pNESupport;
         this.logger = Logger.getLogger (HuginForest.class);
         orphanCliques = new HashMap<Variable, ArrayList<HuginClique>> ();
         // eliminate variables
         Variable variableToDelete = heuristic.getVariableToDelete ();
         // register the created heuristic as listener
-        pNESupport.addUndoableEditListener (heuristic);
+        this.markovNet.getPNESupport ().addUndoableEditListener (heuristic);
         while (variableToDelete != null)
         {
-            deleteMarkovNetNode (variableToDelete, heuristic);
+            removeMarkovNetNode (variableToDelete);
             variableToDelete = heuristic.getVariableToDelete ();
         }
-        // removes the heuristic from pNESupport
-        pNESupport.removeUndoableEditListener (heuristic);
+        // unregister heuristic
+        this.markovNet.getPNESupport ().removeUndoableEditListener (heuristic);
     }
 
     /**
@@ -110,8 +109,7 @@ public class HuginForest extends ClusterForest
      */
     public HuginForest (ProbNet markovNet,
                         EliminationHeuristic heuristic,
-                        ArrayList<Node> queryNodes,
-                        PNESupport pNESupport)
+                        ArrayList<Node> queryNodes)
         throws NotEnoughMemoryException,
         ConstraintViolationException,
         CanNotDoEditException,
@@ -121,7 +119,6 @@ public class HuginForest extends ClusterForest
     {
         super ();
         this.markovNet = markovNet;
-        this.pNESupport = pNESupport;
         markovNet.getGraph ().marry (queryNodes);
         ArrayList<ProbNode> probQueryNodes = ProbNet.getProbNodesOfNodes (queryNodes);
         orphanCliques = new HashMap<Variable, ArrayList<HuginClique>> ();
@@ -129,17 +126,7 @@ public class HuginForest extends ClusterForest
         Variable variableToDelete = heuristic.getVariableToDelete ();
         while (variableToDelete != null)
         {
-            CRemoveNodeEdit edit = new CRemoveNodeEdit (markovNet, variableToDelete);
-            pNESupport.announceEdit (edit);
-            deleteMarkovNetNode (variableToDelete, heuristic);
-            try
-            {
-                pNESupport.doEdit (edit);
-            }
-            catch (Exception e)
-            {
-                logger.fatal (e);
-            }
+            removeMarkovNetNode (variableToDelete);
             variableToDelete = heuristic.getVariableToDelete ();
         }
         // If the query variables form a clique (containing no other variables)
@@ -147,10 +134,7 @@ public class HuginForest extends ClusterForest
         // have been eliminated
         if (markovNet.getNumNodes () > 0)
         {
-            deleteMarkovNetNode (probQueryNodes.get (0).getVariable (), heuristic);
-        }
-        else
-        {
+            removeMarkovNetNode (probQueryNodes.get (0).getVariable ());
         }
     }
 
@@ -223,8 +207,7 @@ public class HuginForest extends ClusterForest
      *            <code>Variable</code> and value = <code>ArrayList</code> of
      *            <code>HuginClique</code>.
      */
-    private void addOrphanClique (HuginClique huginClique,
-                                  HashMap<Variable, ArrayList<HuginClique>> orphanCliques)
+    private void addOrphanClique (HuginClique huginClique)
     {
         // use the first separator variable as a key
         Variable key = huginClique.getSeparatorVariables ().get (0);
@@ -249,7 +232,7 @@ public class HuginForest extends ClusterForest
                                         ArrayList<Node> queryNodes)
         throws Exception
     {
-        return new HuginForest (markovNet, heuristic, queryNodes, pNESupport);
+        return new HuginForest (markovNet, heuristic, queryNodes);
     }
 
     /**
@@ -262,8 +245,7 @@ public class HuginForest extends ClusterForest
     @SuppressWarnings("unchecked")
     private void relocateOrphanCliques (HuginClique clique,
                                         ArrayList<Variable> cliqueVariables,
-                                        ArrayList<Variable> variablesToDelete,
-                                        HashMap<Variable, ArrayList<HuginClique>> orphanCliques)
+                                        ArrayList<Variable> variablesToDelete)
     {
         ArrayList<HuginClique> auxOrphanCliques;
         // Examines all the orphan cliques associated (in the hashMap)
@@ -323,10 +305,9 @@ public class HuginForest extends ClusterForest
         }
     }
 
-    @SuppressWarnings("unchecked")
     /** @param variable <code>Variable</code>
      * @param heuristic <code>EliminationHeuristic</code> */
-    protected void deleteMarkovNetNode (Variable variable, EliminationHeuristic heuristic)
+    protected void removeMarkovNetNode (Variable variable)
         throws NotEnoughMemoryException,
         DoEditException,
         NonProjectablePotentialException,
@@ -335,7 +316,7 @@ public class HuginForest extends ClusterForest
         ProbNode markovNetNode = markovNet.getProbNode (variable);
         ArrayList<ProbNode> neighborNodes = ProbNet.getProbNodesOfNodes (markovNetNode.getNode ().getNeighbors ());
         // cliqueNodes = node + neighborNodes
-        ArrayList<ProbNode> cliqueNodes = (ArrayList<ProbNode>) neighborNodes.clone ();
+        ArrayList<ProbNode> cliqueNodes = new ArrayList<> (neighborNodes);
         cliqueNodes.add (markovNetNode);
         ArrayList<Variable> cliqueVariables = new ArrayList<Variable> ();
         for (ProbNode cliqueNode : cliqueNodes)
@@ -389,31 +370,39 @@ public class HuginForest extends ClusterForest
         }
         // extracts the potentials from the nodes to be deleted,
         // assigns those potentials to the clique and deletes those nodes
-        ArrayList<Node> siblings = null;
         for (ProbNode nodeToDelete : nodesToDelete)
         {
             for (Potential potential : ((ProbNode) nodeToDelete).getPotentials ())
             {
                 clique.addPriorPotential (potential);
-            }
-            siblings = (ArrayList<Node>) nodeToDelete.getNode ().getSiblings ().clone ();
-            Variable variableToDelete = nodeToDelete.getVariable ();
-            for (Node sibling : siblings)
+            }            
+            RemoveMarkovNetNodeEdit deleteMarkovNetNodeEdit = new RemoveMarkovNetNodeEdit (markovNet, nodeToDelete);
+            try
             {
-                markovNet.removeLink (nodeToDelete, (ProbNode) sibling.getObject (), false);
+                markovNet.doEdit (deleteMarkovNetNodeEdit);
             }
-            markovNet.removeProbNode (markovNet.getProbNode (variableToDelete));
+            catch (ConstraintViolationException | CanNotDoEditException e)
+            {
+                throw new DoEditException (e);
+            }
         }
-        // marry siblings
-        markovNet.getGraph ().marry (new ArrayList<Node> (siblings));
-        relocateOrphanCliques (clique, cliqueVariables, variablesToDelete, orphanCliques);
+        relocateOrphanCliques (clique, cliqueVariables, variablesToDelete);
         if (separatorVariables.isEmpty ())
         {
             setClusterAsRoot (clique);
         }
         else
         {
-            addOrphanClique (clique, orphanCliques);
+            addOrphanClique (clique);
         }
+    }        
+
+    /**
+     * Returns the orphanCliques.
+     * @return the orphanCliques.
+     */
+    public HashMap<Variable, ArrayList<HuginClique>> getOrphanCliques ()
+    {
+        return orphanCliques;
     }
 }

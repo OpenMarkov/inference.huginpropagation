@@ -68,7 +68,7 @@
 
 		<dependency>
 			<groupId>org.openmarkov</groupId>
-			<artifactId>org.openmarkov.inference.heuristic.simpleElimination</artifactId>
+			<artifactId>org.openmarkov.inference.heuristic.minimalFillIn</artifactId>
 			<version>0.0.1-SNAPSHOT</version>
 		</dependency>
 
