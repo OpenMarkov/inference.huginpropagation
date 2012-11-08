@@ -330,7 +330,7 @@ public abstract class ClusterPropagation extends InferenceAlgorithm
         {
             // collects the evidence and assigns the resulting potential
             // as the posterior potential of this root cluster
-            Potential collectedEvidence = cluster.collectEvidence (storageLevel);
+            TablePotential collectedEvidence = cluster.collectEvidence (storageLevel);
             cluster.setPosteriorPotential (collectedEvidence);
             cluster.distributeEvidence (storageLevel);
         }
@@ -372,7 +372,7 @@ public abstract class ClusterPropagation extends InferenceAlgorithm
         }
         if ((findings != null) && (findings.size () > 0))
         {
-            ArrayList<Potential> evidencePotentials = new ArrayList<Potential> ();
+            ArrayList<TablePotential> evidencePotentials = new ArrayList<TablePotential> ();
             for (Finding finding : findings)
             {
                 // Role = JOIN_PROBABILITY only for Bayesian Networks
@@ -386,7 +386,7 @@ public abstract class ClusterPropagation extends InferenceAlgorithm
                 }
             }
             // inserts the evidence
-            for (Potential potential : evidencePotentials)
+            for (TablePotential potential : evidencePotentials)
             {
                 // each potential has only one variable in the 0 position
                 Variable variable = potential.getVariables ().get (0);

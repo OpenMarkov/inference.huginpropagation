@@ -12,6 +12,7 @@ import org.openmarkov.core.exception.NotEnoughMemoryException;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.VariableType;
 import org.openmarkov.core.model.network.potential.Potential;
+import org.openmarkov.core.model.network.potential.TablePotential;
 import org.openmarkov.core.model.network.potential.operation.DiscretePotentialOperations;
 import org.openmarkov.inference.huginPropagation.ClusterPropagation.StorageLevel;
 
@@ -55,11 +56,11 @@ public class HuginClique extends ClusterOfVariables
             Potential upgoingChildMessage = childClique.getUpgoingMessage (storageLevel);
             Potential posteriorMarginalized = DiscretePotentialOperations.marginalize (posteriorPotential,
                                                                                        childClique.getSeparatorVariables ());
-            Potential division = DiscretePotentialOperations.divide (posteriorMarginalized,
+            TablePotential division = DiscretePotentialOperations.divide (posteriorMarginalized,
                                                                      upgoingChildMessage);
-            ArrayList<Potential> auxPotentials = new ArrayList<Potential> ();
+            ArrayList<TablePotential> auxPotentials = new ArrayList<TablePotential> ();
             auxPotentials.add (division);
-            Potential oldChildPosteriorPotential = childClique.getPosteriorPotential (storageLevel);
+            TablePotential oldChildPosteriorPotential = childClique.getPosteriorPotential (storageLevel);
             auxPotentials.add (oldChildPosteriorPotential);
             childClique.setPosteriorPotential (DiscretePotentialOperations.multiply (auxPotentials));
             childClique.distributeEvidence (storageLevel);

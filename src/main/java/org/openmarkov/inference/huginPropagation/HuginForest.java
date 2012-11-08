@@ -26,6 +26,7 @@ import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.ProbNode;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.potential.Potential;
+import org.openmarkov.core.model.network.potential.TablePotential;
 import org.openmarkov.inference.huginPropagation.action.RemoveMarkovNetNodeEdit;
 
 /**
@@ -354,8 +355,9 @@ public class HuginForest extends ClusterForest
         for (ProbNode separatorNode : separatorNodes)
         {
             potentialsToRemove = new ArrayList<Potential> ();
-            for (Potential potential : separatorNode.getPotentials ())
+            for (Potential auxPot : separatorNode.getPotentials ())
             {
+            	TablePotential potential = (TablePotential)auxPot;
                 ArrayList<Variable> potentialVariables = potential.getVariables ();
                 if (clique.containsAll (potentialVariables))
                 {
@@ -372,8 +374,9 @@ public class HuginForest extends ClusterForest
         // assigns those potentials to the clique and deletes those nodes
         for (ProbNode nodeToDelete : nodesToDelete)
         {
-            for (Potential potential : ((ProbNode) nodeToDelete).getPotentials ())
+            for (Potential auxPot : ((ProbNode) nodeToDelete).getPotentials ())
             {
+            	TablePotential potential = (TablePotential)auxPot;
                 clique.addPriorPotential (potential);
             }            
             RemoveMarkovNetNodeEdit deleteMarkovNetNodeEdit = new RemoveMarkovNetNodeEdit (markovNet, nodeToDelete);

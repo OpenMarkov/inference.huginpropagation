@@ -13,6 +13,7 @@ import org.openmarkov.core.exception.NotEnoughMemoryException;
 import org.openmarkov.core.model.graph.Node;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.potential.Potential;
+import org.openmarkov.core.model.network.potential.TablePotential;
 import org.openmarkov.core.model.network.potential.operation.DiscretePotentialOperations;
 import org.openmarkov.core.model.network.potential.operation.PotentialOperations;
 import org.openmarkov.inference.huginPropagation.ClusterPropagation.StorageLevel;
@@ -39,17 +40,17 @@ public abstract class ClusterOfVariables
     /** Cluster's name. */
     protected String               name;
     /** Potentials whose variables are all in the cluster. */
-    protected ArrayList<Potential> priorPotentials;
+    protected ArrayList<TablePotential> priorPotentials;
     /**
      * An <code>evidencePotential</code> has only one variable with a
      * probability of 1.0 one and only one state and 0.0 in the others.
      */
-    protected ArrayList<Potential> evidencePotentials;
+    protected ArrayList<TablePotential> evidencePotentials;
     /**
      * Resulting potential of multiplying prior and evidence potentials by the
      * messages received from all its neighbors.
      */
-    protected Potential            posteriorPotential            = null;
+    protected TablePotential            posteriorPotential            = null;
     /** Variables in common with another <code>ClusterOfVariables</code>. */
     public ArrayList<Variable>     separatorVariables;
     /** Variables in this cluster */
@@ -58,12 +59,12 @@ public abstract class ClusterOfVariables
      * Message created in the collect evidence phase, it goes from children to
      * parents with the separator variables.
      */
-    protected Potential            upgoingMessage                = null;
+    protected TablePotential            upgoingMessage                = null;
     /**
      * Message created in the distribute evidence phase, it goes from parents to
      * children.
      */
-    protected Potential            downgoingMessage              = null;
+    protected TablePotential            downgoingMessage              = null;
 
     // Constructor
     /**
@@ -78,8 +79,8 @@ public abstract class ClusterOfVariables
         // super(null, variables, NodeType.CLUSTER);
         ((ClusterForest) clusterForest).increaseNumNodes ();
         name = clusterNamePrefix + (clusterForest.getNumNodes () - 1);
-        priorPotentials = new ArrayList<Potential> ();
-        evidencePotentials = new ArrayList<Potential> ();
+        priorPotentials = new ArrayList<TablePotential> ();
+        evidencePotentials = new ArrayList<TablePotential> ();
         separatorVariables = new ArrayList<Variable> ();
     }
 
@@ -119,7 +120,7 @@ public abstract class ClusterOfVariables
     }
 
     /** @param potential <code>Potential</code> */
-    public void addPriorPotential (Potential potential)
+    public void addPriorPotential (TablePotential potential)
     {
         priorPotentials.add (potential);
     }
@@ -129,7 +130,7 @@ public abstract class ClusterOfVariables
      * @return priorPotentials <code>ArrayList</code> of <code>Potential</code>
      *         s.
      */
-    public ArrayList<Potential> getAssignedPotentials ()
+    public ArrayList<TablePotential> getAssignedPotentials ()
     {
         return priorPotentials;
     }
@@ -145,7 +146,7 @@ public abstract class ClusterOfVariables
      * @throws NotEnoughMemoryException
      * @throws <code>PotentialOperationException</code>.
      */
-    public Potential collectEvidence (StorageLevel storageLevel)
+    public TablePotential collectEvidence (StorageLevel storageLevel)
         throws NotEnoughMemoryException
     {
         if (upgoingMessage != null)
@@ -154,8 +155,10 @@ public abstract class ClusterOfVariables
         }
         collectEvidenceInvocations++;
         // adds the prior potentials and evidence potentials
-        ArrayList<Potential> potentials = new ArrayList<> (priorPotentials);
-        potentials.addAll (evidencePotentials);
+        ArrayList<TablePotential> potentials = new ArrayList<> (priorPotentials);
+        for (Potential pot:evidencePotentials){
+        	potentials.add((TablePotential)pot);
+        }
         // recursively invokes collectEvidence on its children
         // and add the collected potentials
         for (ClusterOfVariables child : getChildren ())
@@ -163,7 +166,7 @@ public abstract class ClusterOfVariables
             potentials.add (child.collectEvidence (storageLevel));
         }
         boolean isRootClique = separatorVariables.size () == 0;
-        Potential collectedEvidence = null;
+        TablePotential collectedEvidence = null;
         posteriorPotential = DiscretePotentialOperations.multiply (potentials);
         upgoingMessage = (isRootClique) ? posteriorPotential
                                        : DiscretePotentialOperations.marginalize (posteriorPotential,
@@ -205,7 +208,7 @@ public abstract class ClusterOfVariables
     {
         // stores the product of priorPotentials, evidencePotentials, and
         // the downgoingMessage
-        Potential intermediateProduct = getIntermediateProduct ();
+    	TablePotential intermediateProduct = getIntermediateProduct ();
         // sends a downgoingMessage to each child;
         // this message is the product of the intermediateProduct multiplied
         // by the upgoing messages from its other children
@@ -213,7 +216,7 @@ public abstract class ClusterOfVariables
         ArrayList<ClusterOfVariables> otherChildren = null;
         for (ClusterOfVariables child : children)
         {
-            ArrayList<Potential> potentials = new ArrayList<Potential> ();
+            ArrayList<TablePotential> potentials = new ArrayList<TablePotential> ();
             potentials.add (intermediateProduct);
             otherChildren = new ArrayList<ClusterOfVariables> ();
             otherChildren.addAll (children);
@@ -233,11 +236,11 @@ public abstract class ClusterOfVariables
      *         downgoing message if it exists (does not exist in root clusters).
      * @throws NotEnoughMemoryException
      */
-    private Potential getIntermediateProduct ()
+    private TablePotential getIntermediateProduct ()
         throws NotEnoughMemoryException
     {
         // adds the prior potentials and evidence potentials
-        ArrayList<Potential> potentials = new ArrayList<Potential> ();
+        ArrayList<TablePotential> potentials = new ArrayList<TablePotential> ();
         potentials.addAll (priorPotentials);
         potentials.addAll (evidencePotentials);
         // downgoingMessage is null for root clusters
@@ -261,13 +264,13 @@ public abstract class ClusterOfVariables
     protected Potential getDowngoingPotential (ClusterOfVariables child, StorageLevel storageLevel)
         throws Exception
     {
-        Potential intermediateProduct = getIntermediateProduct ();
+    	TablePotential intermediateProduct = getIntermediateProduct ();
         // sends a downgoingMessage to each child;
         // this message is the product of the intermediateProduct multiplied
         // by the upgoing messages from its other children
         ArrayList<ClusterOfVariables> children = (ArrayList<ClusterOfVariables>) ((Object) getChildren ());
         ArrayList<ClusterOfVariables> otherChildren = null;
-        ArrayList<Potential> potentials = new ArrayList<Potential> ();
+        ArrayList<TablePotential> potentials = new ArrayList<TablePotential> ();
         if (intermediateProduct != null)
         {
             potentials.add (intermediateProduct);
@@ -290,7 +293,7 @@ public abstract class ClusterOfVariables
      * @throws <code>PotentialOperationException</code>.
      */
     @SuppressWarnings("unchecked")
-    public Potential getPosteriorPotential (StorageLevel storageLevel)
+    public TablePotential getPosteriorPotential (StorageLevel storageLevel)
         throws NotEnoughMemoryException
     {
         if (posteriorPotential != null)
@@ -298,7 +301,7 @@ public abstract class ClusterOfVariables
             return posteriorPotential;
         }
         // adds the prior potentials and evidence potentials
-        ArrayList<Potential> potentials = (ArrayList<Potential>) priorPotentials.clone ();
+        ArrayList<TablePotential> potentials = (ArrayList<TablePotential>) priorPotentials.clone ();
         potentials.addAll (evidencePotentials);
         // recursively invokes collectEvidence on its children
         // and add the collected potentials
@@ -311,13 +314,13 @@ public abstract class ClusterOfVariables
     }
 
     /** @param posteriorPotential <code>Potential</code>. */
-    public void setPosteriorPotential (Potential posteriorPotential)
+    public void setPosteriorPotential (TablePotential posteriorPotential)
     {
         this.posteriorPotential = posteriorPotential;
     }
 
     /** @param potential <code>Potential</code>. */
-    public void addEvidencePotential (Potential potential)
+    public void addEvidencePotential (TablePotential potential)
     {
         evidencePotentials.add (potential);
     }
@@ -348,7 +351,7 @@ public abstract class ClusterOfVariables
      * @throws NotEnoughMemoryException
      * @throws <code>PotentialOperationException</code>.
      */
-    public Potential getUpgoingMessage (StorageLevel storageLevel)
+    public TablePotential getUpgoingMessage (StorageLevel storageLevel)
         throws NotEnoughMemoryException
     {
         if (upgoingMessage != null)
@@ -384,14 +387,14 @@ public abstract class ClusterOfVariables
         { // root clique, without separator
             if (priorPotentials.size () > 1)
             {
-                Potential priorPotential = DiscretePotentialOperations.multiply (priorPotentials);
+            	TablePotential priorPotential = DiscretePotentialOperations.multiply (priorPotentials);
                 priorPotentials.clear ();
                 priorPotentials.add (priorPotential);
             }
         }
         else
         { // no root clique, with separator
-            Potential priorPotential = DiscretePotentialOperations.multiplyAndMarginalize (priorPotentials,
+        	TablePotential priorPotential = DiscretePotentialOperations.multiplyAndMarginalize (priorPotentials,
                                                                                            getVariables ());
             priorPotentials.clear ();
             priorPotentials.add (priorPotential);
@@ -484,7 +487,7 @@ public abstract class ClusterOfVariables
     }
 
     /** @param potential <code>Potential</code>. */
-    protected void setDowngoingPotential (Potential potential)
+    protected void setDowngoingPotential (TablePotential potential)
     {
         downgoingMessage = potential;
     }
