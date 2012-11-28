@@ -6,9 +6,8 @@
 
 package org.openmarkov.inference.huginPropagation;
 
-import java.util.ArrayList;
+import java.util.List;
 
-import org.openmarkov.core.action.PNESupport;
 import org.openmarkov.core.exception.CanNotDoEditException;
 import org.openmarkov.core.exception.ConstraintViolationException;
 import org.openmarkov.core.exception.DoEditException;
@@ -64,7 +63,7 @@ public class HuginPropagation extends ClusterPropagation
      * @return A <code>HuginForest</code> */
     protected ClusterForest createForest (ProbNet markovNet,
                                           EliminationHeuristic heuristic,
-                                          ArrayList<Node> queryNodes)
+                                          List<Node> queryNodes)
         throws NotEnoughMemoryException,
         ConstraintViolationException,
         CanNotDoEditException,

@@ -51,7 +51,7 @@ public class HuginForest extends ClusterForest
      * implemented as a <code>HashMap</code> using the first separator variable
      * as a key.
      */
-    protected HashMap<Variable, ArrayList<HuginClique>> orphanCliques;
+    protected HashMap<Variable, List<HuginClique>> orphanCliques;
     /** Used to build the <code>ClusterForest</code>. */
     protected ProbNet                                   markovNet;
     private Logger                                      logger;
@@ -78,7 +78,7 @@ public class HuginForest extends ClusterForest
         super ();
         this.markovNet = markovNet;
         this.logger = Logger.getLogger (HuginForest.class);
-        orphanCliques = new HashMap<Variable, ArrayList<HuginClique>> ();
+        orphanCliques = new HashMap<Variable, List<HuginClique>> ();
         // eliminate variables
         Variable variableToDelete = heuristic.getVariableToDelete ();
         // register the created heuristic as listener
@@ -110,7 +110,7 @@ public class HuginForest extends ClusterForest
      */
     public HuginForest (ProbNet markovNet,
                         EliminationHeuristic heuristic,
-                        ArrayList<Node> queryNodes)
+                        List<Node> queryNodes)
         throws NotEnoughMemoryException,
         ConstraintViolationException,
         CanNotDoEditException,
@@ -121,8 +121,8 @@ public class HuginForest extends ClusterForest
         super ();
         this.markovNet = markovNet;
         markovNet.getGraph ().marry (queryNodes);
-        ArrayList<ProbNode> probQueryNodes = ProbNet.getProbNodesOfNodes (queryNodes);
-        orphanCliques = new HashMap<Variable, ArrayList<HuginClique>> ();
+        List<ProbNode> probQueryNodes = ProbNet.getProbNodesOfNodes (queryNodes);
+        orphanCliques = new HashMap<Variable, List<HuginClique>> ();
         // eliminate variables
         Variable variableToDelete = heuristic.getVariableToDelete ();
         while (variableToDelete != null)
@@ -172,7 +172,7 @@ public class HuginForest extends ClusterForest
         Stack<HuginClique> cliquesStack = new Stack<HuginClique> ();
         HuginClique actualClique = (HuginClique) rootClusters.get (0);
         // Store cliques from newRoot to the actual root in a Stack
-        ArrayList<ClusterOfVariables> parents = actualClique.getParents ();
+        List<ClusterOfVariables> parents = actualClique.getParents ();
         while (parents != null)
         {
             actualClique = (HuginClique) parents.get (0);
@@ -212,7 +212,7 @@ public class HuginForest extends ClusterForest
     {
         // use the first separator variable as a key
         Variable key = huginClique.getSeparatorVariables ().get (0);
-        ArrayList<HuginClique> cliqueList = orphanCliques.get (key);
+        List<HuginClique> cliqueList = orphanCliques.get (key);
         if (cliqueList == null)
         {
             cliqueList = new ArrayList<HuginClique> ();
@@ -243,12 +243,11 @@ public class HuginForest extends ClusterForest
      * @param cliqueVariables
      * @param variablesToDelete
      */
-    @SuppressWarnings("unchecked")
     private void relocateOrphanCliques (HuginClique clique,
-                                        ArrayList<Variable> cliqueVariables,
-                                        ArrayList<Variable> variablesToDelete)
+                                        List<Variable> cliqueVariables,
+                                        List<Variable> variablesToDelete)
     {
-        ArrayList<HuginClique> auxOrphanCliques;
+        List<HuginClique> auxOrphanCliques;
         // Examines all the orphan cliques associated (in the hashMap)
         // with some of the variables in the clique
         for (Variable variable : cliqueVariables)
@@ -256,7 +255,7 @@ public class HuginForest extends ClusterForest
             auxOrphanCliques = orphanCliques.get (variable);
             if (auxOrphanCliques != null)
             {
-                for (HuginClique orphanClique : (ArrayList<HuginClique>) auxOrphanCliques.clone ())
+                for (HuginClique orphanClique : new ArrayList<HuginClique>(auxOrphanCliques))
                 {
                     // If all the separator variables in the orphan clique
                     // are contained in the (new) current clique,
@@ -286,7 +285,7 @@ public class HuginForest extends ClusterForest
      */
     private void updateVariables2Clusters (HuginClique clique)
     {
-        ArrayList<Variable> cliqueVariables = clique.getVariables ();
+        List<Variable> cliqueVariables = clique.getVariables ();
         for (Variable variable : cliqueVariables)
         {
             HuginClique cliqueVariable = (HuginClique) variables2Clusters.get (variable);
@@ -315,21 +314,21 @@ public class HuginForest extends ClusterForest
         WrongCriterionException
     {
         ProbNode markovNetNode = markovNet.getProbNode (variable);
-        ArrayList<ProbNode> neighborNodes = ProbNet.getProbNodesOfNodes (markovNetNode.getNode ().getNeighbors ());
+        List<ProbNode> neighborNodes = ProbNet.getProbNodesOfNodes (markovNetNode.getNode ().getNeighbors ());
         // cliqueNodes = node + neighborNodes
-        ArrayList<ProbNode> cliqueNodes = new ArrayList<> (neighborNodes);
+        List<ProbNode> cliqueNodes = new ArrayList<> (neighborNodes);
         cliqueNodes.add (markovNetNode);
-        ArrayList<Variable> cliqueVariables = new ArrayList<Variable> ();
+        List<Variable> cliqueVariables = new ArrayList<Variable> ();
         for (ProbNode cliqueNode : cliqueNodes)
         {
             cliqueVariables.add (cliqueNode.getVariable ());
         }
         // separatorNodes = nodes having neighbors outside the clique
-        ArrayList<ProbNode> separatorNodes = new ArrayList<ProbNode> ();
-        ArrayList<Variable> separatorVariables = new ArrayList<Variable> ();
+        List<ProbNode> separatorNodes = new ArrayList<ProbNode> ();
+        List<Variable> separatorVariables = new ArrayList<Variable> ();
         // nodesToDelete = cliqueNodes that are not in the separator
-        ArrayList<ProbNode> nodesToDelete = new ArrayList<ProbNode> ();
-        ArrayList<Variable> variablesToDelete = new ArrayList<Variable> ();
+        List<ProbNode> nodesToDelete = new ArrayList<ProbNode> ();
+        List<Variable> variablesToDelete = new ArrayList<Variable> ();
         // classifies the nodes into separator nodes and nodes to be deleted
         for (ProbNode neighbor : cliqueNodes)
         {
@@ -358,7 +357,7 @@ public class HuginForest extends ClusterForest
             for (Potential auxPot : separatorNode.getPotentials ())
             {
             	TablePotential potential = (TablePotential)auxPot;
-                ArrayList<Variable> potentialVariables = potential.getVariables ();
+            	List<Variable> potentialVariables = potential.getVariables ();
                 if (clique.containsAll (potentialVariables))
                 {
                     potentialsToRemove.add (potential);
@@ -404,7 +403,7 @@ public class HuginForest extends ClusterForest
      * Returns the orphanCliques.
      * @return the orphanCliques.
      */
-    public HashMap<Variable, ArrayList<HuginClique>> getOrphanCliques ()
+    public HashMap<Variable, List<HuginClique>> getOrphanCliques ()
     {
         return orphanCliques;
     }

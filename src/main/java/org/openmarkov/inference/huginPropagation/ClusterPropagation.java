@@ -109,7 +109,7 @@ public abstract class ClusterPropagation extends InferenceAlgorithm
      */
     protected abstract ClusterForest createForest (ProbNet markovNet,
                                                    EliminationHeuristic heuristic,
-                                                   ArrayList<Node> queryNodes)
+                                                   List<Node> queryNodes)
         throws NotEnoughMemoryException,
         ConstraintViolationException,
         CanNotDoEditException,
@@ -178,7 +178,7 @@ public abstract class ClusterPropagation extends InferenceAlgorithm
      *         identified by the variable name
      */
     @Override
-    public HashMap<Variable, TablePotential> getProbsAndUtilities (ArrayList<Variable> variablesOfInterest)
+    public HashMap<Variable, TablePotential> getProbsAndUtilities (List<Variable> variablesOfInterest)
         throws NotEnoughMemoryException,
         IncompatibleEvidenceException
     {
@@ -265,7 +265,7 @@ public abstract class ClusterPropagation extends InferenceAlgorithm
      *         <code>Potential</code>
      */
     @Override
-    public TablePotential getJointProbability (ArrayList<Variable> variables)
+    public TablePotential getJointProbability (List<Variable> variables)
         throws NotEnoughMemoryException
     {
         if (!netCompiled)
@@ -365,7 +365,7 @@ public abstract class ClusterPropagation extends InferenceAlgorithm
         throws NotEnoughMemoryException
     {
         // gets the evidence in an ArrayList<Potential>
-        ArrayList<Finding> findings = null;
+        List<Finding> findings = null;
         if (evidenceCase != null)
         {
             findings = evidenceCase.getFindings ();
@@ -443,11 +443,11 @@ public abstract class ClusterPropagation extends InferenceAlgorithm
      */
     private EliminationHeuristic heuristicFactory (ProbNet markovNetwork)
     {
-        ArrayList<ArrayList<Variable>> arrayVariables;
-        arrayVariables = new ArrayList<> ();
-        arrayVariables.add (markovNetwork.getChanceAndDecisionVariables ());
+        List<List<Variable>> variables;
+        variables = new ArrayList<> ();
+        variables.add (markovNetwork.getChanceAndDecisionVariables ());
         EliminationHeuristic heuristic = null;
-        heuristic = new MinimalFillIn (markovNetwork, arrayVariables);
+        heuristic = new MinimalFillIn (markovNetwork, variables);
         return heuristic;
     }
 

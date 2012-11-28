@@ -7,6 +7,7 @@
 package org.openmarkov.inference.huginPropagation;
 
 import java.util.ArrayList;
+import java.util.List;
 
 import org.openmarkov.core.exception.NotEnoughMemoryException;
 import org.openmarkov.core.model.network.Variable;
@@ -37,8 +38,8 @@ public class HuginClique extends ClusterOfVariables
      * @param separatorVariables <code>ArrayList</code> of <code>Variable</code>
      */
     public HuginClique (HuginForest huginForest,
-                        ArrayList<Variable> cliqueVariables,
-                        ArrayList<Variable> separatorVariables)
+                        List<Variable> cliqueVariables,
+                        List<Variable> separatorVariables)
     {
         super (huginForest, cliqueVariables);
         name = clusterNamePrefix + (huginForest.getNumNodes () - 1);
@@ -72,7 +73,7 @@ public class HuginClique extends ClusterOfVariables
      * @return <code>true</code> if all the variables in
      *         <code>variablesList</code> are included in the clique variables
      */
-    public boolean containsAll (ArrayList<Variable> variablesList)
+    public boolean containsAll (List<Variable> variablesList)
     {
         if (variables.containsAll (variablesList))
         {

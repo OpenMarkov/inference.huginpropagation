@@ -40,19 +40,19 @@ public abstract class ClusterOfVariables
     /** Cluster's name. */
     protected String               name;
     /** Potentials whose variables are all in the cluster. */
-    protected ArrayList<TablePotential> priorPotentials;
+    protected List<TablePotential> priorPotentials;
     /**
      * An <code>evidencePotential</code> has only one variable with a
      * probability of 1.0 one and only one state and 0.0 in the others.
      */
-    protected ArrayList<TablePotential> evidencePotentials;
+    protected List<TablePotential> evidencePotentials;
     /**
      * Resulting potential of multiplying prior and evidence potentials by the
      * messages received from all its neighbors.
      */
     protected TablePotential            posteriorPotential            = null;
     /** Variables in common with another <code>ClusterOfVariables</code>. */
-    public ArrayList<Variable>     separatorVariables;
+    public List<Variable>     separatorVariables;
     /** Variables in this cluster */
     protected List<Variable>  variables;
     /**
@@ -86,10 +86,10 @@ public abstract class ClusterOfVariables
 
     // Methods
     /** @return <code>ArrayList</code> of <code>ClusterOfVariables</code> */
-    public ArrayList<ClusterOfVariables> getChildren ()
+    public List<ClusterOfVariables> getChildren ()
     {
-        ArrayList<ClusterOfVariables> clusterChildren = new ArrayList<ClusterOfVariables> ();
-        ArrayList<Node> children = node.getChildren ();
+        List<ClusterOfVariables> clusterChildren = new ArrayList<ClusterOfVariables> ();
+        List<Node> children = node.getChildren ();
         for (Node node : children)
         {
             clusterChildren.add ((ClusterOfVariables) node.getObject ());
@@ -98,10 +98,10 @@ public abstract class ClusterOfVariables
     }
 
     /** @return <code>ArrayList</code> of <code>ClusterOfVariables</code> */
-    public ArrayList<ClusterOfVariables> getParents ()
+    public List<ClusterOfVariables> getParents ()
     {
-        ArrayList<ClusterOfVariables> clusterParents = new ArrayList<ClusterOfVariables> ();
-        ArrayList<Node> parents = node.getParents ();
+        List<ClusterOfVariables> clusterParents = new ArrayList<ClusterOfVariables> ();
+        List<Node> parents = node.getParents ();
         for (Node node : parents)
         {
             clusterParents.add ((ClusterOfVariables) node.getObject ());
@@ -114,7 +114,7 @@ public abstract class ClusterOfVariables
      * @return The <code>Object</code> associated to this node that contains an
      *         <code>ArrayList</code> of <code>Variable</code>s.
      */
-    public ArrayList<Variable> getVariables ()
+    public List<Variable> getVariables ()
     {
         return new ArrayList<Variable>(variables);
     }
@@ -130,7 +130,7 @@ public abstract class ClusterOfVariables
      * @return priorPotentials <code>ArrayList</code> of <code>Potential</code>
      *         s.
      */
-    public ArrayList<TablePotential> getAssignedPotentials ()
+    public List<TablePotential> getAssignedPotentials ()
     {
         return priorPotentials;
     }
@@ -155,7 +155,7 @@ public abstract class ClusterOfVariables
         }
         collectEvidenceInvocations++;
         // adds the prior potentials and evidence potentials
-        ArrayList<TablePotential> potentials = new ArrayList<> (priorPotentials);
+        List<TablePotential> potentials = new ArrayList<> (priorPotentials);
         for (Potential pot:evidencePotentials){
         	potentials.add((TablePotential)pot);
         }
@@ -202,7 +202,6 @@ public abstract class ClusterOfVariables
      * @param storageLevel
      * @throws NotEnoughMemoryException
      */
-    @SuppressWarnings("unchecked")
     public void distributeEvidence (StorageLevel storageLevel)
         throws NotEnoughMemoryException
     {
@@ -212,11 +211,11 @@ public abstract class ClusterOfVariables
         // sends a downgoingMessage to each child;
         // this message is the product of the intermediateProduct multiplied
         // by the upgoing messages from its other children
-        ArrayList<ClusterOfVariables> children = (ArrayList<ClusterOfVariables>) ((Object) getChildren ());
-        ArrayList<ClusterOfVariables> otherChildren = null;
+    	List<ClusterOfVariables> children = getChildren ();
+    	List<ClusterOfVariables> otherChildren = null;
         for (ClusterOfVariables child : children)
         {
-            ArrayList<TablePotential> potentials = new ArrayList<TablePotential> ();
+            List<TablePotential> potentials = new ArrayList<TablePotential> ();
             potentials.add (intermediateProduct);
             otherChildren = new ArrayList<ClusterOfVariables> ();
             otherChildren.addAll (children);
@@ -240,7 +239,7 @@ public abstract class ClusterOfVariables
         throws NotEnoughMemoryException
     {
         // adds the prior potentials and evidence potentials
-        ArrayList<TablePotential> potentials = new ArrayList<TablePotential> ();
+        List<TablePotential> potentials = new ArrayList<TablePotential> ();
         potentials.addAll (priorPotentials);
         potentials.addAll (evidencePotentials);
         // downgoingMessage is null for root clusters
@@ -257,7 +256,6 @@ public abstract class ClusterOfVariables
         return DiscretePotentialOperations.multiply (potentials);
     }
 
-    @SuppressWarnings("unchecked")
     /** @param child <code>ClusterOfVariables</code>.
      * @param storageLevel <code>int</code>. 
      * @return The <code>Potential</code> sended to <code>child</code>. */
@@ -268,9 +266,9 @@ public abstract class ClusterOfVariables
         // sends a downgoingMessage to each child;
         // this message is the product of the intermediateProduct multiplied
         // by the upgoing messages from its other children
-        ArrayList<ClusterOfVariables> children = (ArrayList<ClusterOfVariables>) ((Object) getChildren ());
-        ArrayList<ClusterOfVariables> otherChildren = null;
-        ArrayList<TablePotential> potentials = new ArrayList<TablePotential> ();
+    	List<ClusterOfVariables> children = getChildren ();
+    	List<ClusterOfVariables> otherChildren = null;
+        List<TablePotential> potentials = new ArrayList<TablePotential> ();
         if (intermediateProduct != null)
         {
             potentials.add (intermediateProduct);
@@ -292,7 +290,6 @@ public abstract class ClusterOfVariables
      * @throws NotEnoughMemoryException
      * @throws <code>PotentialOperationException</code>.
      */
-    @SuppressWarnings("unchecked")
     public TablePotential getPosteriorPotential (StorageLevel storageLevel)
         throws NotEnoughMemoryException
     {
@@ -301,11 +298,11 @@ public abstract class ClusterOfVariables
             return posteriorPotential;
         }
         // adds the prior potentials and evidence potentials
-        ArrayList<TablePotential> potentials = (ArrayList<TablePotential>) priorPotentials.clone ();
+        List<TablePotential> potentials = new ArrayList<TablePotential>(priorPotentials);
         potentials.addAll (evidencePotentials);
         // recursively invokes collectEvidence on its children
         // and add the collected potentials
-        ArrayList<ClusterOfVariables> children = (ArrayList<ClusterOfVariables>) ((Object) getChildren ());
+        List<ClusterOfVariables> children = getChildren ();
         for (ClusterOfVariables child : children)
         {
             potentials.add (child.collectEvidence (storageLevel));
@@ -329,7 +326,7 @@ public abstract class ClusterOfVariables
      * @return separatorVariables <code>ArrayList</code> of <code>Variable</code>
      *         s.
      */
-    public ArrayList<Variable> getSeparatorVariables ()
+    public List<Variable> getSeparatorVariables ()
     {
         return separatorVariables;
     }
@@ -340,7 +337,7 @@ public abstract class ClusterOfVariables
      * @param separatorVariables <code>ArrayList</code> of <code>Variable</code>
      *            s.
      */
-    public void setSeparatorVariables (ArrayList<Variable> separatorVariables)
+    public void setSeparatorVariables (List<Variable> separatorVariables)
     {
         this.separatorVariables = separatorVariables;
     }
@@ -400,7 +397,7 @@ public abstract class ClusterOfVariables
             priorPotentials.add (priorPotential);
         }
         // recursive call
-        ArrayList<ClusterOfVariables> children = (ArrayList<ClusterOfVariables>) ((Object) getChildren ());
+        List<ClusterOfVariables> children = (ArrayList<ClusterOfVariables>) ((Object) getChildren ());
         for (ClusterOfVariables child : children)
         {
             child.compilePriorPotentials ();
