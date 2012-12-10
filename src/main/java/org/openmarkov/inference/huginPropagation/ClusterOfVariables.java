@@ -9,7 +9,6 @@ package org.openmarkov.inference.huginPropagation;
 import java.util.ArrayList;
 import java.util.List;
 
-import org.openmarkov.core.exception.NotEnoughMemoryException;
 import org.openmarkov.core.model.graph.Node;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.potential.Potential;
@@ -143,11 +142,8 @@ public abstract class ClusterOfVariables
      *            the <code>posteriorPotential</code> without being marginalized
      *            <code>int</code>
      * @return The marginalized multiplication (<code>Potential</code>).
-     * @throws NotEnoughMemoryException
-     * @throws <code>PotentialOperationException</code>.
      */
     public TablePotential collectEvidence (StorageLevel storageLevel)
-        throws NotEnoughMemoryException
     {
         if (upgoingMessage != null)
         { // It has been calculated before
@@ -203,7 +199,6 @@ public abstract class ClusterOfVariables
      * @throws NotEnoughMemoryException
      */
     public void distributeEvidence (StorageLevel storageLevel)
-        throws NotEnoughMemoryException
     {
         // stores the product of priorPotentials, evidencePotentials, and
         // the downgoingMessage
@@ -236,7 +231,6 @@ public abstract class ClusterOfVariables
      * @throws NotEnoughMemoryException
      */
     private TablePotential getIntermediateProduct ()
-        throws NotEnoughMemoryException
     {
         // adds the prior potentials and evidence potentials
         List<TablePotential> potentials = new ArrayList<TablePotential> ();
@@ -291,7 +285,6 @@ public abstract class ClusterOfVariables
      * @throws <code>PotentialOperationException</code>.
      */
     public TablePotential getPosteriorPotential (StorageLevel storageLevel)
-        throws NotEnoughMemoryException
     {
         if (posteriorPotential != null)
         {
@@ -349,7 +342,6 @@ public abstract class ClusterOfVariables
      * @throws <code>PotentialOperationException</code>.
      */
     public TablePotential getUpgoingMessage (StorageLevel storageLevel)
-        throws NotEnoughMemoryException
     {
         if (upgoingMessage != null)
         {
@@ -378,7 +370,6 @@ public abstract class ClusterOfVariables
      */
     @SuppressWarnings("unchecked")
     public void compilePriorPotentials ()
-        throws NotEnoughMemoryException
     {
         if (separatorVariables.size () == 0)
         { // root clique, without separator

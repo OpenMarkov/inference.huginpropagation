@@ -12,7 +12,6 @@ import java.util.List;
 import org.openmarkov.core.action.SimplePNEdit;
 import org.openmarkov.core.action.UsesVariable;
 import org.openmarkov.core.exception.DoEditException;
-import org.openmarkov.core.exception.NotEnoughMemoryException;
 import org.openmarkov.core.model.graph.Node;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.ProbNode;
@@ -39,8 +38,7 @@ public class RemoveMarkovNetNodeEdit extends SimplePNEdit
 
     @Override
     public void doEdit ()
-        throws DoEditException,
-        NotEnoughMemoryException
+        throws DoEditException
     {
         List<Node> siblings = new ArrayList<Node> (nodeToDelete.getNode ().getSiblings ());
         Variable variableToDelete = nodeToDelete.getVariable ();

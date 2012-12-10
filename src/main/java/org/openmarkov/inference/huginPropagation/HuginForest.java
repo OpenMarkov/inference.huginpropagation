@@ -16,7 +16,6 @@ import org.openmarkov.core.exception.CanNotDoEditException;
 import org.openmarkov.core.exception.ConstraintViolationException;
 import org.openmarkov.core.exception.DoEditException;
 import org.openmarkov.core.exception.NonProjectablePotentialException;
-import org.openmarkov.core.exception.NotEnoughMemoryException;
 import org.openmarkov.core.exception.WrongCriterionException;
 import org.openmarkov.core.inference.heuristic.EliminationHeuristic;
 import org.openmarkov.core.model.graph.Graph;
@@ -70,8 +69,7 @@ public class HuginForest extends ClusterForest
      * @throws NotEnoughMemoryException
      */
     public HuginForest (ProbNet markovNet, EliminationHeuristic heuristic)
-        throws NotEnoughMemoryException,
-        DoEditException,
+        throws DoEditException,
         NonProjectablePotentialException,
         WrongCriterionException
     {
@@ -111,8 +109,7 @@ public class HuginForest extends ClusterForest
     public HuginForest (ProbNet markovNet,
                         EliminationHeuristic heuristic,
                         List<Node> queryNodes)
-        throws NotEnoughMemoryException,
-        ConstraintViolationException,
+        throws ConstraintViolationException,
         CanNotDoEditException,
         NonProjectablePotentialException,
         WrongCriterionException,
@@ -308,8 +305,7 @@ public class HuginForest extends ClusterForest
     /** @param variable <code>Variable</code>
      * @param heuristic <code>EliminationHeuristic</code> */
     protected void removeMarkovNetNode (Variable variable)
-        throws NotEnoughMemoryException,
-        DoEditException,
+        throws DoEditException,
         NonProjectablePotentialException,
         WrongCriterionException
     {

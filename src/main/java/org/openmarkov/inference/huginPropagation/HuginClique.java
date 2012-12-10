@@ -9,7 +9,6 @@ package org.openmarkov.inference.huginPropagation;
 import java.util.ArrayList;
 import java.util.List;
 
-import org.openmarkov.core.exception.NotEnoughMemoryException;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.VariableType;
 import org.openmarkov.core.model.network.potential.Potential;
@@ -50,7 +49,6 @@ public class HuginClique extends ClusterOfVariables
     /** @param storageLevel <code>int</code>
      * @throws <code>PotentialOperationException</code> */
     public void distributeEvidence (StorageLevel storageLevel)
-        throws NotEnoughMemoryException
     {
         for (ClusterOfVariables childClique : getChildren ())
         {

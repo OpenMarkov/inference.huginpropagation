@@ -18,7 +18,6 @@ import org.openmarkov.core.exception.IncompatibleEvidenceException;
 import org.openmarkov.core.exception.InvalidStateException;
 import org.openmarkov.core.exception.NonProjectablePotentialException;
 import org.openmarkov.core.exception.NormalizeNullVectorException;
-import org.openmarkov.core.exception.NotEnoughMemoryException;
 import org.openmarkov.core.exception.NotEvaluableNetworkException;
 import org.openmarkov.core.exception.WrongCriterionException;
 import org.openmarkov.core.inference.InferenceAlgorithm;
@@ -110,8 +109,7 @@ public abstract class ClusterPropagation extends InferenceAlgorithm
     protected abstract ClusterForest createForest (ProbNet markovNet,
                                                    EliminationHeuristic heuristic,
                                                    List<Node> queryNodes)
-        throws NotEnoughMemoryException,
-        ConstraintViolationException,
+        throws ConstraintViolationException,
         CanNotDoEditException,
         NonProjectablePotentialException,
         WrongCriterionException,
@@ -129,8 +127,7 @@ public abstract class ClusterPropagation extends InferenceAlgorithm
      */
     protected abstract ClusterForest createForest (ProbNet markovNet,
                                                    EliminationHeuristic heuristic)
-        throws NotEnoughMemoryException,
-        DoEditException,
+        throws DoEditException,
         NonProjectablePotentialException,
         WrongCriterionException;
     
@@ -142,8 +139,7 @@ public abstract class ClusterPropagation extends InferenceAlgorithm
 
     @Override
     public HashMap<Variable, Potential> getOptimizedPolicies ()
-        throws NotEnoughMemoryException,
-        IncompatibleEvidenceException
+        throws IncompatibleEvidenceException
     {
         // TODO Auto-generated method stub
         return null;
@@ -151,8 +147,7 @@ public abstract class ClusterPropagation extends InferenceAlgorithm
 
     @Override
     public TablePotential getGlobalUtility ()
-        throws NotEnoughMemoryException,
-        IncompatibleEvidenceException
+        throws IncompatibleEvidenceException
     {
         // TODO Auto-generated method stub
         return null;
@@ -160,8 +155,7 @@ public abstract class ClusterPropagation extends InferenceAlgorithm
 
     @Override
     public HashMap<Variable, TablePotential> getProbsAndUtilities ()
-        throws NotEnoughMemoryException,
-        IncompatibleEvidenceException
+        throws IncompatibleEvidenceException
     {
         return getProbsAndUtilities (probNet.getVariables ());
     }
@@ -179,8 +173,7 @@ public abstract class ClusterPropagation extends InferenceAlgorithm
      */
     @Override
     public HashMap<Variable, TablePotential> getProbsAndUtilities (List<Variable> variablesOfInterest)
-        throws NotEnoughMemoryException,
-        IncompatibleEvidenceException
+        throws IncompatibleEvidenceException
     {
         // to be returned
         HashMap<Variable, TablePotential> individualProbabilities = new HashMap<> ();
@@ -233,7 +226,7 @@ public abstract class ClusterPropagation extends InferenceAlgorithm
         {
             updateEvidence();
         }
-        catch (NotEnoughMemoryException | IncompatibleEvidenceException e)
+        catch (IncompatibleEvidenceException e)
         {
             e.printStackTrace();
         }
@@ -248,7 +241,7 @@ public abstract class ClusterPropagation extends InferenceAlgorithm
         {
             updateEvidence();
         }
-        catch (NotEnoughMemoryException | IncompatibleEvidenceException e)
+        catch (IncompatibleEvidenceException e)
         {
             e.printStackTrace();
         }
@@ -266,7 +259,6 @@ public abstract class ClusterPropagation extends InferenceAlgorithm
      */
     @Override
     public TablePotential getJointProbability (List<Variable> variables)
-        throws NotEnoughMemoryException
     {
         if (!netCompiled)
         {
@@ -312,7 +304,7 @@ public abstract class ClusterPropagation extends InferenceAlgorithm
         return null;
     }
 
-    private void updateEvidence() throws NotEnoughMemoryException, IncompatibleEvidenceException
+    private void updateEvidence() throws IncompatibleEvidenceException
     {
         evidence = joinPreAndPostResolutionEvidence ();
         
@@ -324,7 +316,7 @@ public abstract class ClusterPropagation extends InferenceAlgorithm
         isEvidencePropagated = false;        
     }
     
-    private void propagateProbabilities () throws NotEnoughMemoryException
+    private void propagateProbabilities ()
     {
         for (ClusterOfVariables cluster : clusterForest.getRootClusters ())
         {
@@ -362,7 +354,6 @@ public abstract class ClusterPropagation extends InferenceAlgorithm
      * @throws InvalidStateException
      */
     private void introduceEvidence (EvidenceCase evidenceCase)
-        throws NotEnoughMemoryException
     {
         // gets the evidence in an ArrayList<Potential>
         List<Finding> findings = null;
@@ -429,8 +420,7 @@ public abstract class ClusterPropagation extends InferenceAlgorithm
             }
             netCompiled = true;
         }
-        catch (DoEditException | NonProjectablePotentialException | WrongCriterionException
-                | NotEnoughMemoryException e)
+        catch (DoEditException | NonProjectablePotentialException | WrongCriterionException e)
         {
             e.printStackTrace ();
         }       
