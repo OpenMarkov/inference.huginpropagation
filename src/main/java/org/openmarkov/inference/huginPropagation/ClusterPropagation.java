@@ -19,6 +19,7 @@ import org.openmarkov.core.exception.InvalidStateException;
 import org.openmarkov.core.exception.NonProjectablePotentialException;
 import org.openmarkov.core.exception.NormalizeNullVectorException;
 import org.openmarkov.core.exception.NotEvaluableNetworkException;
+import org.openmarkov.core.exception.UnexpectedInferenceException;
 import org.openmarkov.core.exception.WrongCriterionException;
 import org.openmarkov.core.inference.InferenceAlgorithm;
 import org.openmarkov.core.inference.heuristic.EliminationHeuristic;
@@ -135,14 +136,6 @@ public abstract class ClusterPropagation extends InferenceAlgorithm
     public boolean isEvaluable (ProbNet probNet)
     {
         return probNet.getNetworkType ().equals (BayesianNetworkType.getUniqueInstance ());
-    }
-
-    @Override
-    public HashMap<Variable, Potential> getOptimizedPolicies ()
-        throws IncompatibleEvidenceException
-    {
-        // TODO Auto-generated method stub
-        return null;
     }
 
     @Override
@@ -460,4 +453,18 @@ public abstract class ClusterPropagation extends InferenceAlgorithm
         }
         return buffer.toString ();
     }
+    
+	@Override
+	public Potential getOptimizedPolicy(Variable decisionVariable)
+			throws IncompatibleEvidenceException, UnexpectedInferenceException {
+		// TODO Auto-generated method stub
+		return null;
+	}
+
+	@Override
+	public Potential getExpectedUtilities(Variable decisionVariable)
+			throws IncompatibleEvidenceException, UnexpectedInferenceException {
+		// TODO Auto-generated method stub
+		return null;
+	}    
 }
