@@ -7,7 +7,6 @@
 package org.openmarkov.inference.huginPropagation;
 
 import org.junit.Before;
-import org.openmarkov.core.exception.ConstraintViolationException;
 import org.openmarkov.core.exception.NotEvaluableNetworkException;
 import org.openmarkov.core.inference.InferenceAlgorithm;
 import org.openmarkov.core.inference.InferenceAlgorithmTests;
@@ -29,17 +28,7 @@ public class HuginPropagationTest extends InferenceAlgorithmTests
     public InferenceAlgorithm buildInferenceAlgorithm (ProbNet probNet)
         throws NotEvaluableNetworkException
     {
-        HuginPropagation algorithm = null;
-        try
-        {
-            algorithm = new HuginPropagation (probNet);
-        }
-        catch (ConstraintViolationException e)
-        {
-            // TODO Auto-generated catch block
-            e.printStackTrace ();
-        }
-        return algorithm;
+        return new HuginPropagation (probNet);
     }
     /*
      * @SuppressWarnings("unchecked")

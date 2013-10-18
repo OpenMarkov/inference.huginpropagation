@@ -79,8 +79,7 @@ public abstract class ClusterPropagation extends InferenceAlgorithm
      * @throws NotEvaluableNetworkException
      */
     public ClusterPropagation (ProbNet probNet)
-        throws ConstraintViolationException,
-        NotEvaluableNetworkException
+        throws NotEvaluableNetworkException
     {
         super (probNet);
         this.probNet = probNet.copy ();
@@ -181,16 +180,15 @@ public abstract class ClusterPropagation extends InferenceAlgorithm
             propagateProbabilities ();
         }
         // gets the posterior probability of each variable
-        ClusterOfVariables auxCluster;
-        ArrayList<Variable> variablesNoEvidence = new ArrayList<Variable> (variablesOfInterest);
+        List<Variable> variablesNoEvidence = new ArrayList<Variable> (variablesOfInterest);
         variablesNoEvidence.removeAll (evidence.getVariables ());
         for (Variable variable : variablesOfInterest)
         {
-            auxCluster = clusterForest.getCluster (variable);
-            ArrayList<Variable> variablesToKeep = new ArrayList<Variable> (1);
+        	ClusterOfVariables cluster = clusterForest.getCluster (variable);
+            List<Variable> variablesToKeep = new ArrayList<Variable> (1);
             variablesToKeep.add (variable);
             individualProbabilities.put (variable,
-                                         (TablePotential) DiscretePotentialOperations.marginalize (auxCluster.getPosteriorPotential (storageLevel),
+                                         (TablePotential) DiscretePotentialOperations.marginalize (cluster.getPosteriorPotential (storageLevel),
                                                                                                    variablesToKeep));
         }
         // Normalize potentials in individualProbabilities
@@ -198,8 +196,7 @@ public abstract class ClusterPropagation extends InferenceAlgorithm
         {
             try
             {
-                TablePotential normalize = DiscretePotentialOperations.normalize (individualProbabilities.get (variable));
-                individualProbabilities.put (variable, normalize);
+            	individualProbabilities.put (variable, DiscretePotentialOperations.normalize (individualProbabilities.get (variable)));
             }
             catch (NormalizeNullVectorException e)
             {
@@ -404,10 +401,8 @@ public abstract class ClusterPropagation extends InferenceAlgorithm
             ProbNet markovNet = UtilMarkovNet.buildMarkovNet (probNet.getPotentials ());
             heuristic = heuristicFactory (markovNet);
             clusterForest = createForest (markovNet, heuristic);
-            // Multiply prior potentials in each clique to form one prior
-            // potential
-            ArrayList<ClusterOfVariables> rootClusters = clusterForest.getRootClusters ();
-            for (ClusterOfVariables rootCluster : rootClusters)
+            // Multiply prior potentials in each clique to form one prior potential
+            for (ClusterOfVariables rootCluster : clusterForest.getRootClusters ())
             {
                 rootCluster.compilePriorPotentials ();
             }
