@@ -6,7 +6,6 @@
 
 package org.openmarkov.inference.huginPropagation;
 
-import org.junit.Before;
 import org.openmarkov.core.exception.NotEvaluableNetworkException;
 import org.openmarkov.core.inference.InferenceAlgorithm;
 import org.openmarkov.core.inference.InferenceAlgorithmTests;
@@ -14,16 +13,6 @@ import org.openmarkov.core.model.network.ProbNet;
 
 public class HuginPropagationTest extends InferenceAlgorithmTests
 {
-    private final double maxError = 0.0001;
-
-    @Before
-    public void setUp ()
-        throws Exception
-    {
-        // logFile = LogFile.getUniqueInstance();
-        super.setUp ();
-    }
-
     @Override
     public InferenceAlgorithm buildInferenceAlgorithm (ProbNet probNet)
         throws NotEvaluableNetworkException
