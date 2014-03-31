@@ -9,7 +9,6 @@ package org.openmarkov.inference.huginPropagation;
 import java.util.ArrayList;
 import java.util.List;
 
-import org.openmarkov.core.model.graph.Node;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.potential.Potential;
 import org.openmarkov.core.model.network.potential.TablePotential;
@@ -30,10 +29,7 @@ public abstract class ClusterOfVariables
     // Attributes for performance test
     public static int              collectEvidenceInvocations    = 0;
     public static int              distributeEvidenceInvocations = 0;
-    /**
-     * @frozen <code>node</code> that supplies the structural aspect.
-     */
-    protected Node                 node;
+
     /** Used to form the cluster's name. */
     protected static String        clusterNamePrefix             = "Cluster.";
     /** Cluster's name. */
@@ -64,6 +60,8 @@ public abstract class ClusterOfVariables
      * children.
      */
     protected TablePotential            downgoingMessage              = null;
+    
+    private ClusterForest clusterForest = null;
 
     // Constructor
     /**
@@ -73,10 +71,10 @@ public abstract class ClusterOfVariables
      */
     public ClusterOfVariables (ClusterForest clusterForest, List<Variable> variables)
     {
-        node = new Node (clusterForest.getGraph (), this);
+    	this.clusterForest = clusterForest;
         this.variables = variables;
         // super(null, variables, NodeType.CLUSTER);
-        ((ClusterForest) clusterForest).increaseNumNodes ();
+        clusterForest.increaseNumNodes ();
         name = clusterNamePrefix + (clusterForest.getNumNodes () - 1);
         priorPotentials = new ArrayList<TablePotential> ();
         evidencePotentials = new ArrayList<TablePotential> ();
@@ -87,25 +85,13 @@ public abstract class ClusterOfVariables
     /** @return <code>ArrayList</code> of <code>ClusterOfVariables</code> */
     public List<ClusterOfVariables> getChildren ()
     {
-        List<ClusterOfVariables> clusterChildren = new ArrayList<ClusterOfVariables> ();
-        List<Node> children = node.getChildren ();
-        for (Node node : children)
-        {
-            clusterChildren.add ((ClusterOfVariables) node.getObject ());
-        }
-        return clusterChildren;
+        return clusterForest.getChildren (this);
     }
 
     /** @return <code>ArrayList</code> of <code>ClusterOfVariables</code> */
     public List<ClusterOfVariables> getParents ()
     {
-        List<ClusterOfVariables> clusterParents = new ArrayList<ClusterOfVariables> ();
-        List<Node> parents = node.getParents ();
-        for (Node node : parents)
-        {
-            clusterParents.add ((ClusterOfVariables) node.getObject ());
-        }
-        return clusterParents;
+        return  clusterForest.getParents(this);
     }
 
     /**
@@ -356,19 +342,12 @@ public abstract class ClusterOfVariables
         return name;
     }
 
-    /** @return associated node. <code>Node</code> */
-    public Node getNode ()
-    {
-        return node;
-    }
-
     /**
      * Multiplies the priorPotentials and replaces them with the product. 
      * It does the same recursively in its children
      * @throws NotEnoughMemoryException
      * @throws <code>PotentialOperationException</code>.
      */
-    @SuppressWarnings("unchecked")
     public void compilePriorPotentials ()
     {
         if (separatorVariables.size () == 0)
@@ -388,7 +367,7 @@ public abstract class ClusterOfVariables
             priorPotentials.add (priorPotential);
         }
         // recursive call
-        List<ClusterOfVariables> children = (ArrayList<ClusterOfVariables>) ((Object) getChildren ());
+        List<ClusterOfVariables> children = getChildren ();
         for (ClusterOfVariables child : children)
         {
             child.compilePriorPotentials ();

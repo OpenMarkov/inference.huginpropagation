@@ -12,7 +12,6 @@ import java.util.List;
 
 import org.openmarkov.core.model.graph.Graph;
 import org.openmarkov.core.model.graph.Link;
-import org.openmarkov.core.model.graph.Node;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.potential.Potential;
 
@@ -25,7 +24,7 @@ import org.openmarkov.core.model.network.potential.Potential;
  * @see ClusterOfVariables.networks.ClusterOfVariables
  * @see openmarkov.networks.ClusterTreeNode
  */
-public abstract class ClusterForest
+public abstract class ClusterForest extends Graph<ClusterOfVariables>
 {
     // Attributes
     protected int                                   numClusters;
@@ -35,8 +34,6 @@ public abstract class ClusterForest
      * variable.
      */
     protected HashMap<Variable, ClusterOfVariables> variables2Clusters;
-    /** Associated graph */
-    protected Graph                                 graph;
 
     // Constructors
     /** Empty constructor */
@@ -44,7 +41,6 @@ public abstract class ClusterForest
     {
         rootClusters = new ArrayList<ClusterOfVariables> ();
         variables2Clusters = new HashMap<Variable, ClusterOfVariables> ();
-        graph = new Graph ();
     }
 
     /** @param rootCluster <code>ClusterOfVariables</code> */
@@ -127,12 +123,6 @@ public abstract class ClusterForest
         return numClusters;
     }
 
-    /** @return Associated graph <code>Graph</code> */
-    public Graph getGraph ()
-    {
-        return graph;
-    }
-
     /**
      * Generates a string with root clusters (more than one in construction
      * time) and non root clusters.
@@ -152,16 +142,16 @@ public abstract class ClusterForest
         {
             out.append ("\n  " + cluster.toString ());
         }
-        out.append ("\nNodes (" + graph.getNodes ().size () + "):");
-        for (Node clique : graph.getNodes ())
+        out.append ("\nNodes (" + getNodes ().size () + "):");
+        for (ClusterOfVariables clique : getNodes ())
         {
-            out.append("\n  " + clique.getObject ().toString ());
+            out.append("\n  " + clique.toString ());
         }
-        out.append("\nLinks (" + graph.getLinks ().size () +"):");
-        for (Link link : graph.getLinks ())
+        out.append("\nLinks (" + getLinks ().size () +"):");
+        for (Link<ClusterOfVariables> link : getLinks ())
         {
-            out.append("\n  "+ ((ClusterOfVariables) link.getNode1 ().getObject ()).getName () + " -> "
-                  + ((ClusterOfVariables) link.getNode2 ().getObject ()).getName ());
+            out.append("\n  "+ link.getNode1 ().getName () + " -> "
+                  + link.getNode2 ().getName ());
         }
         return out.toString ();
     }

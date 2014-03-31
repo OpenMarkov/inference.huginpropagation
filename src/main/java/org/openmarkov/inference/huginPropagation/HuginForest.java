@@ -18,11 +18,10 @@ import org.openmarkov.core.exception.DoEditException;
 import org.openmarkov.core.exception.NonProjectablePotentialException;
 import org.openmarkov.core.exception.WrongCriterionException;
 import org.openmarkov.core.inference.heuristic.EliminationHeuristic;
-import org.openmarkov.core.model.graph.Graph;
 import org.openmarkov.core.model.graph.Link;
-import org.openmarkov.core.model.graph.Node;
+import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.ProbNet;
-import org.openmarkov.core.model.network.ProbNode;
+import org.openmarkov.core.model.network.ProbNetOperations;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.potential.Potential;
 import org.openmarkov.core.model.network.potential.TablePotential;
@@ -117,8 +116,7 @@ public class HuginForest extends ClusterForest
     {
         super ();
         this.markovNet = markovNet;
-        markovNet.getGraph ().marry (queryNodes);
-        List<ProbNode> probQueryNodes = ProbNet.getProbNodesOfNodes (queryNodes);
+        markovNet.marry (queryNodes);
         orphanCliques = new HashMap<Variable, List<HuginClique>> ();
         // eliminate variables
         Variable variableToDelete = heuristic.getVariableToDelete ();
@@ -132,7 +130,7 @@ public class HuginForest extends ClusterForest
         // have been eliminated
         if (markovNet.getNumNodes () > 0)
         {
-            removeMarkovNetNode (probQueryNodes.get (0).getVariable ());
+            removeMarkovNetNode (queryNodes.get (0).getVariable ());
         }
     }
 
@@ -182,10 +180,10 @@ public class HuginForest extends ClusterForest
         while (nextClique != null)
         {
             // removes old link
-            graph.removeLink (root.getNode (), nextClique.getNode (), true);
+            removeLink (root, nextClique, true);
             try
             { // create new link
-                new Link (nextClique.getNode (), root.getNode (), true);
+                new Link<ClusterOfVariables> (nextClique, root, true);
             }
             catch (Exception e)
             {
@@ -262,7 +260,7 @@ public class HuginForest extends ClusterForest
                     {
                         try
                         {
-                            graph.addLink (clique.getNode (), orphanClique.getNode (), true);
+                            addLink (clique, orphanClique, true);
                         }
                         catch (Exception e)
                         {
@@ -309,29 +307,26 @@ public class HuginForest extends ClusterForest
         NonProjectablePotentialException,
         WrongCriterionException
     {
-        ProbNode markovNetNode = markovNet.getProbNode (variable);
-        List<ProbNode> neighborNodes = ProbNet.getProbNodesOfNodes (markovNetNode.getNode ().getNeighbors ());
+        Node markovNetNode = markovNet.getNode (variable);
+        List<Node> neighborNodes = markovNetNode.getNeighbors ();
         // cliqueNodes = node + neighborNodes
-        List<ProbNode> cliqueNodes = new ArrayList<> (neighborNodes);
+        List<Node> cliqueNodes = new ArrayList<> (neighborNodes);
         cliqueNodes.add (markovNetNode);
         List<Variable> cliqueVariables = new ArrayList<Variable> ();
-        for (ProbNode cliqueNode : cliqueNodes)
+        for (Node cliqueNode : cliqueNodes)
         {
             cliqueVariables.add (cliqueNode.getVariable ());
         }
         // separatorNodes = nodes having neighbors outside the clique
-        List<ProbNode> separatorNodes = new ArrayList<ProbNode> ();
+        List<Node> separatorNodes = new ArrayList<Node> ();
         List<Variable> separatorVariables = new ArrayList<Variable> ();
         // nodesToDelete = cliqueNodes that are not in the separator
-        List<ProbNode> nodesToDelete = new ArrayList<ProbNode> ();
+        List<Node> nodesToDelete = new ArrayList<Node> ();
         List<Variable> variablesToDelete = new ArrayList<Variable> ();
         // classifies the nodes into separator nodes and nodes to be deleted
-        for (ProbNode neighbor : cliqueNodes)
+        for (Node neighbor : cliqueNodes)
         {
-            Graph graph = markovNet.getGraph ();
-            if (graph.hasNeighborsOutside (neighbor.getNode (),
-                                           ProbNet.getNodesOfProbNodes (cliqueNodes)))
-            {
+			if (ProbNetOperations.hasNeighborsOutside(markovNet, neighbor, cliqueNodes))            {
                 separatorNodes.add (neighbor);
                 separatorVariables.add (neighbor.getVariable ());
             }
@@ -342,12 +337,13 @@ public class HuginForest extends ClusterForest
             }
         }
         HuginClique clique = new HuginClique (this, cliqueVariables, separatorVariables);
+        addNode(clique);
         updateVariables2Clusters (clique);
         // extracts the potentials whose variables are all in the clique
         // (examines first the separator nodes) and assigns those potentials
         // to the clique
         ArrayList<Potential> potentialsToRemove;
-        for (ProbNode separatorNode : separatorNodes)
+        for (Node separatorNode : separatorNodes)
         {
             potentialsToRemove = new ArrayList<Potential> ();
             for (Potential auxPot : separatorNode.getPotentials ())
@@ -367,9 +363,9 @@ public class HuginForest extends ClusterForest
         }
         // extracts the potentials from the nodes to be deleted,
         // assigns those potentials to the clique and deletes those nodes
-        for (ProbNode nodeToDelete : nodesToDelete)
+        for (Node nodeToDelete : nodesToDelete)
         {
-            for (Potential auxPot : ((ProbNode) nodeToDelete).getPotentials ())
+            for (Potential auxPot : ((Node) nodeToDelete).getPotentials ())
             {
             	TablePotential potential = (TablePotential)auxPot;
                 clique.addPriorPotential (potential);

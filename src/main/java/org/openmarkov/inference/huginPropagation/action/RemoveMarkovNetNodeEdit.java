@@ -12,9 +12,8 @@ import java.util.List;
 import org.openmarkov.core.action.SimplePNEdit;
 import org.openmarkov.core.action.UsesVariable;
 import org.openmarkov.core.exception.DoEditException;
-import org.openmarkov.core.model.graph.Node;
+import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.ProbNet;
-import org.openmarkov.core.model.network.ProbNode;
 import org.openmarkov.core.model.network.Variable;
 
 @SuppressWarnings("serial")
@@ -22,9 +21,9 @@ public class RemoveMarkovNetNodeEdit extends SimplePNEdit
     implements
         UsesVariable
 {
-    private ProbNode    nodeToDelete;
+    private Node    nodeToDelete;
 
-    public RemoveMarkovNetNodeEdit (ProbNet probNet, ProbNode nodeToDelete)
+    public RemoveMarkovNetNodeEdit (ProbNet probNet, Node nodeToDelete)
     {
         super (probNet);
         this.nodeToDelete = nodeToDelete;
@@ -40,14 +39,14 @@ public class RemoveMarkovNetNodeEdit extends SimplePNEdit
     public void doEdit ()
         throws DoEditException
     {
-        List<Node> siblings = new ArrayList<Node> (nodeToDelete.getNode ().getSiblings ());
+        List<Node> siblings = new ArrayList<Node> (nodeToDelete.getSiblings ());
         Variable variableToDelete = nodeToDelete.getVariable ();
         for (Node sibling : siblings)
         {
-            probNet.removeLink (nodeToDelete, (ProbNode) sibling.getObject (), false);
+            probNet.removeLink (nodeToDelete, sibling, false);
         }
-        probNet.removeProbNode (probNet.getProbNode (variableToDelete));
+        probNet.removeNode (probNet.getNode (variableToDelete));
         // marry siblings
-        probNet.getGraph ().marry (new ArrayList<Node> (siblings));
+        probNet.marry (new ArrayList<Node> (siblings));
     }
 }
