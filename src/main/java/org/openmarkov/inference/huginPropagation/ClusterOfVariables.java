@@ -34,10 +34,7 @@ public abstract class ClusterOfVariables
     // Attributes for performance test
     public static int              collectEvidenceInvocations    = 0;
     public static int              distributeEvidenceInvocations = 0;
-    /**
-     * @frozen <code>node</code> that supplies the structural aspect.
-     */
-    protected Node                 node;
+
     /** Used to form the cluster's name. */
     protected static String        clusterNamePrefix             = "Cluster.";
     /** Cluster's name. */
@@ -76,6 +73,8 @@ public abstract class ClusterOfVariables
     private final int probabilityPotentialPosition = 0;
     private final int utilityPotentialPosition = 1;
 
+    private ClusterForest clusterForest = null;
+    
 
     // Constructor
     /**
@@ -84,10 +83,10 @@ public abstract class ClusterOfVariables
      */
     public ClusterOfVariables (ClusterForest clusterForest, List<Variable> variables)
     {
-        node = new Node (clusterForest, this, NodeType.CLUSTER);
+    	this.clusterForest = clusterForest;
         this.variables = variables;
         // super(null, variables, NodeType.CLUSTER);
-        clusterForest.increaseNumNodes();
+        clusterForest.increaseNumNodes ();
         name = clusterNamePrefix + (clusterForest.getNumNodes () - 1);
         priorPotentials = new ArrayList<> ();
         evidencePotentials = new ArrayList<> ();
@@ -98,26 +97,13 @@ public abstract class ClusterOfVariables
     /** @return <code>ArrayList</code> of <code>ClusterOfVariables</code> */
     public List<ClusterOfVariables> getChildren ()
     {
-        List<ClusterOfVariables> clusterChildren = new ArrayList<> ();
-        List<Node> children = node.getChildren();
-
-        for (Node node : children)
-        {
-            clusterChildren.add((ClusterOfVariables) node.getObject());
-        }
-        return clusterChildren;
+        return clusterForest.getChildren (this);
     }
 
     /** @return <code>ArrayList</code> of <code>ClusterOfVariables</code> */
     public List<ClusterOfVariables> getParents ()
     {
-        List<ClusterOfVariables> clusterParents = new ArrayList<> ();
-        List<Node> parents = node.getParents ();
-        for (Node node : parents)
-        {
-            clusterParents.add ((ClusterOfVariables) node.getObject ());
-        }
-        return clusterParents;
+        return  clusterForest.getParents(this);
     }
 
     /**
@@ -441,18 +427,11 @@ public abstract class ClusterOfVariables
         return name;
     }
 
-    /** @return associated node. <code>Node</code> */
-    public Node getNode ()
-    {
-        return node;
-    }
-
     /**
      * Multiplies the priorPotentials and replaces them with the product. 
      * It does the same recursively in its children
      * @throws <code>PotentialOperationException</code>.
      */
-    @SuppressWarnings("unchecked")
     public void compilePriorPotentials ()
     {
     	
@@ -494,7 +473,7 @@ public abstract class ClusterOfVariables
     	// @@@
         
         // recursive call
-        List<ClusterOfVariables> children = (ArrayList<ClusterOfVariables>) ((Object) getChildren ());
+        List<ClusterOfVariables> children = getChildren ();
         for (ClusterOfVariables child : children)
         {
             child.compilePriorPotentials ();

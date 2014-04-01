@@ -117,17 +117,15 @@ public class HuginClique extends ClusterOfVariables
     }
 
     /**
-     * @return Clique size = productory of number of states of variable (all of
+     * @return Clique size = product of number of states of variable (all of
      *         them discrete) <code>int</code>
      */
-    @SuppressWarnings("unchecked")
     public int size ()
     {
         if (cliqueSize == 0)
         {
             cliqueSize = 1;
-            ArrayList<Variable> cliqueVariables = (ArrayList<Variable>) node.getObject ();
-            for (Variable variable : cliqueVariables)
+            for (Variable variable : variables)
             {
                 if (variable.getVariableType () == VariableType.FINITE_STATES)
                 {
