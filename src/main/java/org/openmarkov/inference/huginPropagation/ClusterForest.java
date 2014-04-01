@@ -9,6 +9,7 @@ package org.openmarkov.inference.huginPropagation;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.openmarkov.core.model.graph.Graph;
 import org.openmarkov.core.model.graph.Link;
@@ -27,13 +28,13 @@ import org.openmarkov.core.model.network.potential.Potential;
 public abstract class ClusterForest extends Graph<ClusterOfVariables>
 {
     // Attributes
-    protected int                                   numClusters;
-    protected ArrayList<ClusterOfVariables>         rootClusters;
+	protected int numClusters;
+	protected List<ClusterOfVariables> rootClusters;
     /**
-     * this <code>HashMap</code> stores the smallest cluster containing each
+     * this <code>Map</code> stores the smallest cluster containing each
      * variable.
      */
-    protected HashMap<Variable, ClusterOfVariables> variables2Clusters;
+    protected Map<Variable, ClusterOfVariables> variables2Clusters;
 
     // Constructors
     /** Empty constructor */
@@ -52,15 +53,14 @@ public abstract class ClusterForest extends Graph<ClusterOfVariables>
 
     // Methods
     /** @return <code>ArrayList</code> of <code>ClusterOfVariables</code> */
-    @SuppressWarnings("unchecked")
     public List<ClusterOfVariables> getNodes ()
     {
-        List<ClusterOfVariables> rootCliques = (ArrayList<ClusterOfVariables>) getRootClusters ().clone ();
+        List<ClusterOfVariables> rootCliques = new ArrayList<>(getRootClusters ());
         List<ClusterOfVariables> cliques = new ArrayList<ClusterOfVariables> ();
         while (rootCliques.size () != 0)
         {
             int lastCliqueIndex = rootCliques.size () - 1;
-            HuginClique cliqueToExpand = (HuginClique) rootCliques.get (lastCliqueIndex);
+            ClusterOfVariables cliqueToExpand = rootCliques.get (lastCliqueIndex);
             rootCliques.remove (lastCliqueIndex);
             List<ClusterOfVariables> children = cliqueToExpand.getChildren ();
             if (children.size () >= 0)
@@ -93,7 +93,7 @@ public abstract class ClusterForest extends Graph<ClusterOfVariables>
      * @return The collection stored in this class: <code>ArrayList</code> of
      *         <code>ClusterOfVariables</code>
      */
-    public ArrayList<ClusterOfVariables> getRootClusters ()
+    public List<ClusterOfVariables> getRootClusters ()
     {
         return rootClusters;
     }

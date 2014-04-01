@@ -8,10 +8,12 @@ package org.openmarkov.inference.huginPropagation;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.Stack;
 
-import org.apache.log4j.Logger;
 import org.openmarkov.core.exception.CanNotDoEditException;
 import org.openmarkov.core.exception.ConstraintViolationException;
 import org.openmarkov.core.exception.DoEditException;
@@ -48,10 +50,9 @@ public class HuginForest extends ClusterForest
      * implemented as a <code>HashMap</code> using the first separator variable
      * as a key.
      */
-    protected HashMap<Variable, List<HuginClique>> orphanCliques;
+    protected Map<Variable, List<HuginClique>> orphanCliques;
     /** Used to build the <code>ClusterForest</code>. */
     protected ProbNet                                   markovNet;
-    private Logger                                      logger;
 
     // Constructors
     /**
@@ -73,7 +74,6 @@ public class HuginForest extends ClusterForest
     {
         super ();
         this.markovNet = markovNet;
-        this.logger = Logger.getLogger (HuginForest.class);
         orphanCliques = new HashMap<Variable, List<HuginClique>> ();
         // eliminate variables
         Variable variableToDelete = heuristic.getVariableToDelete ();
@@ -144,15 +144,12 @@ public class HuginForest extends ClusterForest
         List<ClusterOfVariables> nodes = super.getNodes ();
         // orphan cliques. recovers them in a HashMap because there are stored
         // in orphanCliques: a HashMap<Variable, ArrayList<HuginClique>>
-        HashMap<HuginClique, HuginClique> auxOrphanCliques = new HashMap<HuginClique, HuginClique> ();
+        Set<HuginClique> auxOrphanCliques = new HashSet<HuginClique> ();
         for (List<HuginClique> array : orphanCliques.values ())
         {
-            for (HuginClique clique : array)
-            {
-                auxOrphanCliques.put (clique, clique);
-            }
+        	auxOrphanCliques.addAll(array);
         }
-        nodes.addAll (auxOrphanCliques.values ());
+        nodes.addAll (auxOrphanCliques);
         return nodes;
     }
 
@@ -163,19 +160,19 @@ public class HuginForest extends ClusterForest
      */
     public void convertToRoot (HuginClique newRoot)
     {
-        Stack<HuginClique> cliquesStack = new Stack<HuginClique> ();
-        HuginClique actualClique = (HuginClique) rootClusters.get (0);
+        Stack<ClusterOfVariables> cliquesStack = new Stack<> ();
+        ClusterOfVariables actualClique = rootClusters.get (0);
         // Store cliques from newRoot to the actual root in a Stack
         List<ClusterOfVariables> parents = actualClique.getParents ();
         while (parents != null)
         {
-            actualClique = (HuginClique) parents.get (0);
+            actualClique = parents.get (0);
             cliquesStack.add (actualClique);
             parents = actualClique.getParents ();
         }
         // Create the new cliques and redirect links
-        HuginClique root = cliquesStack.pop ();
-        HuginClique nextClique = cliquesStack.pop ();
+        ClusterOfVariables root = cliquesStack.pop ();
+        ClusterOfVariables nextClique = cliquesStack.pop ();
         while (nextClique != null)
         {
             // removes old link
@@ -232,8 +229,7 @@ public class HuginForest extends ClusterForest
      * @param variablesToDelete
      */
     private void relocateOrphanCliques (HuginClique clique,
-                                        List<Variable> cliqueVariables,
-                                        List<Variable> variablesToDelete)
+                                        List<Variable> cliqueVariables)
     {
         List<HuginClique> auxOrphanCliques;
         // Examines all the orphan cliques associated (in the hashMap)
@@ -251,14 +247,7 @@ public class HuginForest extends ClusterForest
                     // child of the current clique
                     if (clique.containsAll (orphanClique.getSeparatorVariables ()))
                     {
-                        try
-                        {
-                            addLink (clique, orphanClique, true);
-                        }
-                        catch (Exception e)
-                        {
-                            logger.fatal (e);
-                        }
+                        addLink (clique, orphanClique, true);
                         auxOrphanCliques.remove (orphanClique);
                     }
                 }
@@ -276,7 +265,7 @@ public class HuginForest extends ClusterForest
         List<Variable> cliqueVariables = clique.getVariables ();
         for (Variable variable : cliqueVariables)
         {
-            HuginClique cliqueVariable = (HuginClique) variables2Clusters.get (variable);
+            ClusterOfVariables cliqueVariable = variables2Clusters.get (variable);
             if (cliqueVariable == null)
             {
                 variables2Clusters.put (variable, clique);
@@ -335,7 +324,7 @@ public class HuginForest extends ClusterForest
         // extracts the potentials whose variables are all in the clique
         // (examines first the separator nodes) and assigns those potentials
         // to the clique
-        ArrayList<Potential> potentialsToRemove;
+        List<Potential> potentialsToRemove;
         for (Node separatorNode : separatorNodes)
         {
             potentialsToRemove = new ArrayList<Potential> ();
@@ -358,7 +347,7 @@ public class HuginForest extends ClusterForest
         // assigns those potentials to the clique and deletes those nodes
         for (Node nodeToDelete : nodesToDelete)
         {
-            for (Potential auxPot : ((Node) nodeToDelete).getPotentials ())
+            for (Potential auxPot : nodeToDelete.getPotentials ())
             {
             	TablePotential potential = (TablePotential)auxPot;
                 clique.addPriorPotential (potential);
@@ -373,7 +362,7 @@ public class HuginForest extends ClusterForest
                 throw new DoEditException (e);
             }
         }
-        relocateOrphanCliques (clique, cliqueVariables, variablesToDelete);
+        relocateOrphanCliques (clique, cliqueVariables);
         if (separatorVariables.isEmpty ())
         {
             setClusterAsRoot (clique);
@@ -388,7 +377,7 @@ public class HuginForest extends ClusterForest
      * Returns the orphanCliques.
      * @return the orphanCliques.
      */
-    public HashMap<Variable, List<HuginClique>> getOrphanCliques ()
+    public Map<Variable, List<HuginClique>> getOrphanCliques ()
     {
         return orphanCliques;
     }
