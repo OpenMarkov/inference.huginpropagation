@@ -18,7 +18,6 @@ import org.openmarkov.core.exception.DoEditException;
 import org.openmarkov.core.exception.NonProjectablePotentialException;
 import org.openmarkov.core.exception.WrongCriterionException;
 import org.openmarkov.core.inference.heuristic.EliminationHeuristic;
-import org.openmarkov.core.model.graph.Link;
 import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.ProbNetOperations;
@@ -181,14 +180,8 @@ public class HuginForest extends ClusterForest
         {
             // removes old link
             removeLink (root, nextClique, true);
-            try
-            { // create new link
-                new Link<ClusterOfVariables> (nextClique, root, true);
-            }
-            catch (Exception e)
-            {
-                logger.fatal (e);
-            }
+            // create new link
+            addLink (nextClique, root, true);
             root.setSeparatorVariables (nextClique.getSeparatorVariables ());
             root = nextClique;
             nextClique = cliquesStack.pop ();
