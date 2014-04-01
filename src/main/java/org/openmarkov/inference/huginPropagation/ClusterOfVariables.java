@@ -10,7 +10,8 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 
-import org.openmarkov.core.model.graph.Node;
+import org.openmarkov.core.model.network.Node;
+import org.openmarkov.core.model.network.NodeType;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.VariableType;
 import org.openmarkov.core.model.network.potential.Potential;
@@ -72,24 +73,25 @@ public abstract class ClusterOfVariables
     //message must hold two table potentials...mad
     //protected TablePotential            downgoingMessage              = null;
     protected List<TablePotential>            downgoingMessage              = null;
+    private final int probabilityPotentialPosition = 0;
+    private final int utilityPotentialPosition = 1;
 
-    
+
     // Constructor
     /**
      * @param clusterForest <code>ClusterForest</code>.
      * @param variables <code>ArrayList</code> of <code>Variable</code>s.
-     * @param logFile <code>LogFile</code>.
      */
     public ClusterOfVariables (ClusterForest clusterForest, List<Variable> variables)
     {
-        node = new Node (clusterForest.getGraph (), this);
+        node = new Node (clusterForest, this, NodeType.CLUSTER);
         this.variables = variables;
         // super(null, variables, NodeType.CLUSTER);
-        ((ClusterForest) clusterForest).increaseNumNodes ();
+        clusterForest.increaseNumNodes();
         name = clusterNamePrefix + (clusterForest.getNumNodes () - 1);
         priorPotentials = new ArrayList<> ();
         evidencePotentials = new ArrayList<> ();
-        separatorVariables = new ArrayList<Variable> ();
+        separatorVariables = new ArrayList<> ();
     }
 
     // Methods
@@ -97,10 +99,11 @@ public abstract class ClusterOfVariables
     public List<ClusterOfVariables> getChildren ()
     {
         List<ClusterOfVariables> clusterChildren = new ArrayList<> ();
-        List<Node> children = node.getChildren ();
+        List<Node> children = node.getChildren();
+
         for (Node node : children)
         {
-            clusterChildren.add ((ClusterOfVariables) node.getObject ());
+            clusterChildren.add((ClusterOfVariables) node.getObject());
         }
         return clusterChildren;
     }
@@ -160,8 +163,10 @@ public abstract class ClusterOfVariables
             return upgoingMessage;
         }
         collectEvidenceInvocations++;
-        // adds the prior potentials and evidence potentials
-        List<TablePotential> potentials = new ArrayList<> (priorPotentials);
+        // adds the prior potentials (only the probability potential) and evidence potentials
+        List<TablePotential> potentials = new ArrayList<> ();
+        potentials.add(priorPotentials.get(probabilityPotentialPosition));
+
         for (Potential pot:evidencePotentials){
         	potentials.add((TablePotential)pot);
         }
@@ -176,13 +181,25 @@ public abstract class ClusterOfVariables
         // *******
         // *******
         // artasom
-    	List<TablePotential> utilityPriorPotential = new ArrayList<>();
-    	for (TablePotential pPotential : potentials) {
+
+        // @TODO: check this is right...
+        // en cualquier caso, la red ha sido compilada, no? por lo que las utilidades están sumadas
+        // y sólo puede ser una, no?
+
+        // At this point the net has been for sure compiled. This means
+        // that all the potentials (chance and utility)
+        // have been reduced to one per clique
+
+    	List<TablePotential> utilityPriorPotentials = new ArrayList<>();
+        utilityPriorPotentials.add(priorPotentials.get(utilityPotentialPosition));
+    	/*
+        for (TablePotential pPotential : potentials) {
     		if (pPotential.getPotentialRole() == PotentialRole.UTILITY) {
-    			utilityPriorPotential.add(pPotential);
+    			utilityPriorPotentials.add(pPotential);
     		}
     	}
-    	potentials.removeAll(utilityPriorPotential);
+    	potentials.removeAll(utilityPriorPotentials);
+    	*/
         // *******
         // *******
 
@@ -193,7 +210,9 @@ public abstract class ClusterOfVariables
         List<TablePotential> collectedEvidence;
         
         //posteriorPotential = DiscretePotentialOperations.multiply (potentials);
-        posteriorPotential.set(0, DiscretePotentialOperations.multiply (potentials));
+        posteriorPotential = new ArrayList<>();
+        posteriorPotential.add(probabilityPotentialPosition, DiscretePotentialOperations.multiply(potentials));
+        posteriorPotential.add(utilityPotentialPosition, priorPotentials.get(utilityPotentialPosition));
 
         // [a/m/]
         // upgoing message being adapted to include the utility...
@@ -204,16 +223,27 @@ public abstract class ClusterOfVariables
                                                                                   separatorVariables);
 		
         */
-        
-        upgoingMessage.add ((TablePotential) ((isRootClique) ? posteriorPotential
-                : DiscretePotentialOperations.marginalize (posteriorPotential.get(0),
+        upgoingMessage = new ArrayList<>();
+        upgoingMessage.add (probabilityPotentialPosition, (TablePotential) ((isRootClique) ? posteriorPotential.get(probabilityPotentialPosition)
+                : DiscretePotentialOperations.marginalize (posteriorPotential.get(probabilityPotentialPosition),
                                                            separatorVariables)));
+
 
         
     	// @@@
         // artasom
         // [a.m.] 
-        upgoingMessage.addAll (utilityPriorPotential);
+        ////upgoingMessage.addAll (utilityPriorPotentials);
+
+        // @TODO: check this is right...
+        // en cualquier caso, la red ha sido compilada, no? por lo que las utilidades están sumadas
+        // y sólo puede ser una, no?
+
+        // Esto está mal, está claro. Ver jensen1994b pag.371
+
+        upgoingMessage.add(utilityPotentialPosition,(TablePotential) ((isRootClique) ? posteriorPotential.get(utilityPotentialPosition)
+                : DiscretePotentialOperations.marginalize (posteriorPotential.get(utilityPotentialPosition),
+                separatorVariables)));
     	// artasom
     	// @@@
         
@@ -247,7 +277,6 @@ public abstract class ClusterOfVariables
      * <code>priorPotentials, evidencePotentials</code> and the upgoing messages
      * from its other children
      * @param storageLevel
-     * @throws NotEnoughMemoryException
      */
     public void distributeEvidence (StorageLevel storageLevel)
     {
@@ -280,7 +309,6 @@ public abstract class ClusterOfVariables
     /**
      * @return The product of prior potentials, evidence potentials and the
      *         downgoing message if it exists (does not exist in root clusters).
-     * @throws NotEnoughMemoryException
      */
     private TablePotential getIntermediateProduct ()
     {
@@ -395,7 +423,6 @@ public abstract class ClusterOfVariables
     /**
      * @param storageLevel <code>int</code>.
      * @return upgoingMessage <code>Potential</code>.
-     * @throws NotEnoughMemoryException
      * @throws <code>PotentialOperationException</code>.
      */
     public List<TablePotential> getUpgoingMessage (StorageLevel storageLevel)
@@ -423,7 +450,6 @@ public abstract class ClusterOfVariables
     /**
      * Multiplies the priorPotentials and replaces them with the product. 
      * It does the same recursively in its children
-     * @throws NotEnoughMemoryException
      * @throws <code>PotentialOperationException</code>.
      */
     @SuppressWarnings("unchecked")
@@ -432,13 +458,13 @@ public abstract class ClusterOfVariables
     	
     	// @@@
     	// artasom
-    	List<TablePotential> utilityPriorPotential = new ArrayList<>();
+    	List<TablePotential> utilityPriorPotentials = new ArrayList<>();
     	for (TablePotential pPotential : priorPotentials) {
     		if (pPotential.getPotentialRole() == PotentialRole.UTILITY) {
-    			utilityPriorPotential.add(pPotential);
+                utilityPriorPotentials.add(pPotential);
     		}
     	}
-    	priorPotentials.removeAll(utilityPriorPotential);
+    	priorPotentials.removeAll(utilityPriorPotentials);
     	// artasom
     	// @@@
     	
@@ -461,7 +487,9 @@ public abstract class ClusterOfVariables
         
     	// @@@
         // artasom
-        priorPotentials.addAll (utilityPriorPotential);
+        // Utilities are added
+        TablePotential utilityPriorPotential = DiscretePotentialOperations.sum(utilityPriorPotentials);
+        priorPotentials.add(utilityPriorPotential);
     	// artasom
     	// @@@
         

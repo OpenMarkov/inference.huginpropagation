@@ -7,7 +7,6 @@
 package org.openmarkov.inference.huginPropagation;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -28,7 +27,6 @@ import org.openmarkov.core.inference.InferenceAlgorithm;
 import org.openmarkov.core.inference.PartialOrder;
 import org.openmarkov.core.inference.heuristic.EliminationHeuristic;
 import org.openmarkov.core.inference.heuristic.HeuristicFactory;
-import org.openmarkov.core.model.graph.Node;
 import org.openmarkov.core.model.network.*;
 import org.openmarkov.core.model.network.potential.EvidencePotentials;
 import org.openmarkov.core.model.network.potential.Potential;
@@ -131,7 +129,6 @@ public abstract class ClusterPropagation extends InferenceAlgorithm
      * Creates a <code>ClusterForest</code> given a <code>MarkovNet</code>.
      * @param markovNet <code>ProbNet</code>.
      * @param heuristic <code>EliminationHeuristic</code>.
-     * @param logFile
      * @throws WrongCriterionException
      * @throws NonProjectablePotentialException
      * @throws DoEditException
@@ -251,7 +248,7 @@ public abstract class ClusterPropagation extends InferenceAlgorithm
         variablesNoEvidence.removeAll (evidence.getVariables ());
         for (Variable variable : variablesOfInterest)
         {
-        	ClusterOfVariables cluster = clusterForest.getCluster (variable);
+            ClusterOfVariables cluster = clusterForest.getCluster (variable);
             List<Variable> variablesToKeep = new ArrayList<Variable> (1);
             variablesToKeep.add (variable);
             
@@ -301,12 +298,10 @@ public abstract class ClusterPropagation extends InferenceAlgorithm
     public void setPreResolutionEvidence (EvidenceCase preResolutionEvidence)
     {
         super.setPreResolutionEvidence (preResolutionEvidence);
-        try
-        {
+        try {
             updateEvidence();
         }
-        catch (IncompatibleEvidenceException e)
-        {
+        catch (IncompatibleEvidenceException e) {
             e.printStackTrace();
         }
     }
@@ -378,8 +373,7 @@ public abstract class ClusterPropagation extends InferenceAlgorithm
     {
         evidence = joinPreAndPostResolutionEvidence ();
         
-        if (!netCompiled)
-        {
+        if (!netCompiled) {
             compilePriorPotentials ();
         }        
         introduceEvidence (evidence);
@@ -427,12 +421,10 @@ public abstract class ClusterPropagation extends InferenceAlgorithm
     {
         // gets the evidence in an ArrayList<Potential>
         List<Finding> findings = null;
-        if (evidenceCase != null)
-        {
+        if (evidenceCase != null) {
             findings = evidenceCase.getFindings ();
         }
-        if ((findings != null) && (findings.size () > 0))
-        {
+        if ((findings != null) && (findings.size () > 0)) {
             ArrayList<TablePotential> evidencePotentials = new ArrayList<TablePotential> ();
             for (Finding finding : findings)
             {
@@ -489,24 +481,22 @@ public abstract class ClusterPropagation extends InferenceAlgorithm
             	PartialOrder partialOrder = new PartialOrder(probNet);
                 // Build list of variables to eliminate
                 List<Variable> variablesToEliminate = probNet.getChanceAndDecisionVariables();
-
+                // Evidence variables are removed from the list
                 variablesToEliminate.removeAll(evidence.getVariables());
-
+                // And also conditioning variables are removed
                 variablesToEliminate.removeAll(getConditioningVariables());
-
-                // @TODO: change to the way VE handles heuristic now...
+                // An heuristic is obtained taking in count different variables
             	heuristic = factoryHeuristic(markovNet, new ArrayList<Variable>(),new ArrayList<Variable>(),new ArrayList<Variable>(),variablesToEliminate,partialOrder);
             }
             else {
             	heuristic = heuristicFactory (markovNet);
             }
             
-			//JunctionTreeForest junctionTreeForest = new JunctionTreeForest(markovNet,heuristic);
+		    // With both the markov network and the heuristic, a cluster forest is created
             clusterForest = createForest (markovNet, heuristic);
             
             // Multiply prior potentials in each clique to form one prior potential
-            for (ClusterOfVariables rootCluster : clusterForest.getRootClusters ())
-            {
+            for (ClusterOfVariables rootCluster : clusterForest.getRootClusters ()) {
                 rootCluster.compilePriorPotentials ();
             }
             netCompiled = true;
@@ -602,14 +592,14 @@ public abstract class ClusterPropagation extends InferenceAlgorithm
 			for (List<Variable> partialOrderList : partialOrder.getOrder()) {
 				variable = partialOrderList.get(0);
 				// If the first element of the list is a decision, we will see if we have to make a link
-				if (probNet.getProbNode(variable).getNodeType() == NodeType.DECISION) {
+				if (probNet.getNode(variable).getNodeType() == NodeType.DECISION) {
 					// If the first element of the new link is not set, the located variable will be it
 					if (firstLinkVariable == null) {
 						firstLinkVariable = variable;
 					}
 					else {
 						// if a link does not exist
-						if (probNet.getGraph().getLink(probNet.getProbNode(firstLinkVariable).getNode(), probNet.getProbNode(variable).getNode(), true) == null) {
+						if (probNet.getLink(probNet.getNode(firstLinkVariable), probNet.getNode(variable), true) == null) {
 							// a new link has to be made 
 							probNet.addLink(firstLinkVariable, variable, true);
 						}

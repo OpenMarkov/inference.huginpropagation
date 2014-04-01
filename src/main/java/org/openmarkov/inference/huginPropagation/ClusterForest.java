@@ -13,8 +13,7 @@ import java.util.List;
 
 import org.openmarkov.core.model.graph.Graph;
 import org.openmarkov.core.model.graph.Link;
-import org.openmarkov.core.model.graph.Node;
-import org.openmarkov.core.model.network.NodeType;
+import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.VariableType;
 import org.openmarkov.core.model.network.potential.Potential;
@@ -25,8 +24,8 @@ import org.openmarkov.core.model.network.potential.Potential;
  * @author Manuel Arias
  * @author Francisco Javier Diez
  * @since OpenMarkov 1.0
- * @see ClusterOfVariables.networks.ClusterOfVariables
- * @see openmarkov.networks.ClusterTreeNode
+ * @see org.openmarkov.inference.huginPropagation.ClusterOfVariables
+ * @see org.openmarkov.inference.huginPropagation.ClusterTreeNode
  */
 public abstract class ClusterForest
 {
@@ -184,15 +183,15 @@ public abstract class ClusterForest
             out.append ("\n  " + cluster.toString ());
         }
         out.append ("\nNodes (" + graph.getNodes ().size () + "):");
-        for (Node clique : graph.getNodes ())
+        for (Node clique : graph.getNodes())
         {
-            out.append("\n  " + clique.getObject ().toString ());
+            out.append("\n  " + clique.toString ());
         }
         out.append("\nLinks (" + graph.getLinks ().size () +"):");
-        for (Link link : graph.getLinks ())
+        for (Link<ClusterOfVariables> link : graph.getLinks())
         {
-            out.append("\n  "+ ((ClusterOfVariables) link.getNode1 ().getObject ()).getName () + " -> "
-                  + ((ClusterOfVariables) link.getNode2 ().getObject ()).getName ());
+            out.append("\n  "+ ((ClusterOfVariables) link.getNode1 ()).getName () + " -> "
+                  + ((ClusterOfVariables) link.getNode2 ()).getName ());
         }
         return out.toString ();
     }
