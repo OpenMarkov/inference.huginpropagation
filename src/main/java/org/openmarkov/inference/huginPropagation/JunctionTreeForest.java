@@ -6,20 +6,26 @@
 
 package org.openmarkov.inference.huginPropagation;
 
-import org.openmarkov.core.exception.*;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.Stack;
+
+import org.openmarkov.core.exception.CanNotDoEditException;
+import org.openmarkov.core.exception.ConstraintViolationException;
+import org.openmarkov.core.exception.DoEditException;
+import org.openmarkov.core.exception.NonProjectablePotentialException;
+import org.openmarkov.core.exception.WrongCriterionException;
 import org.openmarkov.core.inference.heuristic.EliminationHeuristic;
-import org.openmarkov.core.model.graph.Link;
 import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.potential.Potential;
 import org.openmarkov.core.model.network.potential.TablePotential;
 import org.openmarkov.inference.huginPropagation.action.RemoveMarkovNetNodeEdit;
-
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Stack;
 
 
 /**
@@ -42,7 +48,9 @@ public class JunctionTreeForest extends ClusterForest {
      * implemented as a <code>HashMap</code> using the first separator variable
      * as a key.
      */
-    private final HashMap<Variable, List<HuginClique>> orphanCliques;
+    protected Map<Variable, List<HuginClique>> orphanCliques;
+    /** Used to build the <code>ClusterForest</code>. */
+    protected ProbNet                                   markovNet;
 
 
     /**
@@ -51,15 +59,11 @@ public class JunctionTreeForest extends ClusterForest {
      * It is the  huginCliques that are calculated after the
      * triangulation. This cliques need to be
      */
-    private HashMap<Integer, HuginClique> huginCliques;
+    // TODO: esf
+    // private HashMap<Integer, ClusterOfVariables> huginCliques;
 
     //To store the inverse partial order
     private List<Variable> inversePartialOrder;
-
-    /**
-     * Used to build the <code>ClusterForest</code>.
-     */
-    private final ProbNet markovNet;
 
     // Constructors
     /*
@@ -283,22 +287,23 @@ public class JunctionTreeForest extends ClusterForest {
 
     // Methods
 
+    // Methods
     /**
      * @return The set of cliques = rootCliques + its children (recursively) +
-     * orphan cliques (<code>ArrayList</code> of <code>Node</code>s).
+     *         orphan cliques (<code>ArrayList</code> of <code>Node</code>s).
      */
-    public List<ClusterOfVariables> getNodes() {
+    public List<ClusterOfVariables> getNodes ()
+    {
         // rootCliques + its children (recursively)
-        List<ClusterOfVariables> nodes = super.getNodes();
+        List<ClusterOfVariables> nodes = super.getNodes ();
         // orphan cliques. recovers them in a HashMap because there are stored
         // in orphanCliques: a HashMap<Variable, ArrayList<HuginClique>>
-        HashMap<HuginClique, HuginClique> auxOrphanCliques = new HashMap<>();
-        for (List<HuginClique> array : orphanCliques.values()) {
-            for (HuginClique clique : array) {
-                auxOrphanCliques.put(clique, clique);
-            }
+        Set<HuginClique> auxOrphanCliques = new HashSet<> ();
+        for (List<HuginClique> array : orphanCliques.values ())
+        {
+            auxOrphanCliques.addAll(array);
         }
-        nodes.addAll(auxOrphanCliques.values());
+        nodes.addAll (auxOrphanCliques);
         return nodes;
     }
 
@@ -339,15 +344,17 @@ public class JunctionTreeForest extends ClusterForest {
     /**
      * @param huginClique <code>HuginClique</code>.
      */
-    private void addOrphanClique(HuginClique huginClique) {
+    private void addOrphanClique (HuginClique huginClique)
+    {
         // use the first separator variable as a key
-        Variable key = huginClique.getSeparatorVariables().get(0);
-        List<HuginClique> cliqueList = orphanCliques.get(key);
-        if (cliqueList == null) {
-            cliqueList = new ArrayList<>();
-            orphanCliques.put(key, cliqueList);
+        Variable key = huginClique.getSeparatorVariables ().get (0);
+        List<HuginClique> cliqueList = orphanCliques.get (key);
+        if (cliqueList == null)
+        {
+            cliqueList = new ArrayList<HuginClique> ();
+            orphanCliques.put (key, cliqueList);
         }
-        cliqueList.add(huginClique);
+        cliqueList.add (huginClique);
     }
 
     /**
@@ -367,32 +374,31 @@ public class JunctionTreeForest extends ClusterForest {
     /**
      * When adding a clique to the <code>HuginForest</code> looks for the orphan
      * cliques than can be connected as children of that clique
-     *
-     * @param clique            A Hugin clique to be added to the <code>HuginForest</code>
-     * @param cliqueVariables   variables of the clique
-     * @param variablesToDelete variable to be deleted
+     * @param clique A Hugin clique to be added to the <code>HuginForest</code>
+     * @param cliqueVariables Clique variables
      */
-    private void relocateOrphanCliques(HuginClique clique,
-                                       List<Variable> cliqueVariables,
-                                       List<Variable> variablesToDelete) {
+    private void relocateOrphanCliques (HuginClique clique,
+                                        List<Variable> cliqueVariables)
+    {
         List<HuginClique> auxOrphanCliques;
         // Examines all the orphan cliques associated (in the hashMap)
         // with some of the variables in the clique
-        for (Variable variable : cliqueVariables) {
-            auxOrphanCliques = orphanCliques.get(variable);
-            if (auxOrphanCliques != null) {
-                for (HuginClique orphanClique : new ArrayList<>(auxOrphanCliques)) {
+        for (Variable variable : cliqueVariables)
+        {
+            auxOrphanCliques = orphanCliques.get (variable);
+            if (auxOrphanCliques != null)
+            {
+                for (HuginClique orphanClique : new ArrayList<HuginClique>(auxOrphanCliques))
+                {
                     // If all the separator variables in the orphan clique
                     // are contained in the (new) current clique,
-                    // then the orphan clique turns into a child
+                    // then the orphan clique turns into a
+                    // child of the current clique
                     if (clique.containsAll (orphanClique.getSeparatorVariables ()))
                     {
                         addLink (clique, orphanClique, true);
-                        /// the following version was to fit the example in jensen1994, but it was drawn incorrectly
-                        ////graph.addLink (orphanClique.getNode (), clique.getNode (), true);
                         auxOrphanCliques.remove (orphanClique);
                     }
-
                 }
             }
         }
@@ -401,20 +407,25 @@ public class JunctionTreeForest extends ClusterForest {
     /**
      * <code>variables2Cluster</code> associates a variable with a clique that is
      * the root clique or that contains that variable in its separator.
-     *
-     * @param clique clique
+     * @param clique
      */
-    private void updateVariables2Clusters(HuginClique clique) {
-        List<Variable> cliqueVariables = clique.getVariables();
-        for (Variable variable : cliqueVariables) {
-            HuginClique cliqueVariable = (HuginClique) variables2Clusters.get(variable);
-            if (cliqueVariable == null) {
-                variables2Clusters.put(variable, clique);
-            } else {
+    private void updateVariables2Clusters (HuginClique clique)
+    {
+        List<Variable> cliqueVariables = clique.getVariables ();
+        for (Variable variable : cliqueVariables)
+        {
+            ClusterOfVariables cliqueVariable = variables2Clusters.get (variable);
+            if (cliqueVariable == null)
+            {
+                variables2Clusters.put (variable, clique);
+            }
+            else
+            {
                 if ((cliqueVariable.separatorVariables != null)
-                        && (!cliqueVariable.separatorVariables.contains(variable))
-                        && ((clique.separatorVariables == null) || (clique.separatorVariables.contains(variable)))) {
-                    variables2Clusters.put(variable, clique);
+                        && (!cliqueVariable.separatorVariables.contains (variable))
+                        && ((clique.separatorVariables == null) || (clique.separatorVariables.contains (variable))))
+                {
+                    variables2Clusters.put (variable, clique);
                 }
             }
         }
@@ -527,7 +538,7 @@ public class JunctionTreeForest extends ClusterForest {
             }
         }
 
-        relocateOrphanCliques(clique, cliqueVariables, variablesToDelete);
+        relocateOrphanCliques(clique, cliqueVariables);
 
         if (separatorVariables.isEmpty()) {
             setClusterAsRoot(clique);
@@ -544,10 +555,10 @@ public class JunctionTreeForest extends ClusterForest {
 
     /**
      * Returns the orphanCliques.
-     *
      * @return the orphanCliques.
      */
-    public HashMap<Variable, List<HuginClique>> getOrphanCliques() {
+    public Map<Variable, List<HuginClique>> getOrphanCliques ()
+    {
         return orphanCliques;
     }
 
