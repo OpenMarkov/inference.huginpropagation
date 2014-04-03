@@ -89,12 +89,15 @@ public class HuginClique extends ClusterOfVariables
             /*
             TablePotential division = DiscretePotentialOperations.divide (posteriorMarginalized,
                                                                      upgoingChildMessage);
-            */
+            List<TablePotential> potentials = new ArrayList<TablePotential> ();
+            potentials.add (division);
+            potentials.add (childClique.getPosteriorPotential (storageLevel));
+            childClique.setPosteriorPotential (DiscretePotentialOperations.multiply (potentials));
+            childClique.distributeEvidence (storageLevel);
             
-            TablePotential division = DiscretePotentialOperations.divide (posteriorMarginalized,
-            		upgoingChildMessageProbability);
-            
-            ArrayList<TablePotential> auxPotentials = new ArrayList<TablePotential> ();
+
+
+            ArrayList<TablePotential> auxPotentials = new ArrayList<> ();
             auxPotentials.add (division);
             // a.m. TablePotential oldChildPosteriorPotential = childClique.getPosteriorPotential (storageLevel);
             List<TablePotential> oldChildPosteriorPotential = childClique.getPosteriorPotential (storageLevel);
@@ -103,6 +106,9 @@ public class HuginClique extends ClusterOfVariables
             // a.m. childClique.setPosteriorPotential (DiscretePotentialOperations.multiply (auxPotentials));
             childClique.setPosteriorPotential ((List<TablePotential>) DiscretePotentialOperations.multiply (auxPotentials));
             childClique.distributeEvidence (storageLevel);
+            */
+            
+            
         }
     }
 
