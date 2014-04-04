@@ -17,6 +17,7 @@ import org.openmarkov.core.exception.ConstraintViolationException;
 import org.openmarkov.core.exception.DoEditException;
 import org.openmarkov.core.exception.IncompatibleEvidenceException;
 import org.openmarkov.core.exception.InvalidStateException;
+import org.openmarkov.core.exception.NodeNotFoundException;
 import org.openmarkov.core.exception.NonProjectablePotentialException;
 import org.openmarkov.core.exception.NormalizeNullVectorException;
 import org.openmarkov.core.exception.NotEvaluableNetworkException;
@@ -26,14 +27,15 @@ import org.openmarkov.core.exception.WrongGraphStructureException;
 import org.openmarkov.core.inference.InferenceAlgorithm;
 import org.openmarkov.core.inference.PartialOrder;
 import org.openmarkov.core.inference.heuristic.EliminationHeuristic;
+import org.openmarkov.core.inference.heuristic.HeuristicFactory;
 import org.openmarkov.core.model.network.EvidenceCase;
 import org.openmarkov.core.model.network.Finding;
 import org.openmarkov.core.model.network.Node;
+import org.openmarkov.core.model.network.NodeType;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.UtilMarkovNet;
 import org.openmarkov.core.model.network.Variable;
-import org.openmarkov.core.inference.heuristic.HeuristicFactory;
-import org.openmarkov.core.model.network.*;
+import org.openmarkov.core.model.network.VariableType;
 import org.openmarkov.core.model.network.potential.EvidencePotentials;
 import org.openmarkov.core.model.network.potential.Potential;
 import org.openmarkov.core.model.network.potential.PotentialRole;
@@ -42,7 +44,6 @@ import org.openmarkov.core.model.network.potential.operation.DiscretePotentialOp
 import org.openmarkov.core.model.network.type.BayesianNetworkType;
 import org.openmarkov.core.model.network.type.InfluenceDiagramType;
 import org.openmarkov.inference.heuristic.minimalFillIn.MinimalFillIn;
-import org.openmarkov.inference.heuristic.simpleElimination.SimpleElimination;
 //import org.openmarkov.inference.heuristic.inversePartialOrderElimination.InversePartialOrderElimination;
 /**
  * This abstract class defines the basic operations to create a
@@ -614,7 +615,7 @@ public abstract class ClusterPropagation extends InferenceAlgorithm
 					}
 				}
 			}
-		} catch (WrongGraphStructureException e) {
+		} catch (WrongGraphStructureException | NodeNotFoundException e) {
 			// TODO Auto-generated catch block
 			e.printStackTrace();
 		}

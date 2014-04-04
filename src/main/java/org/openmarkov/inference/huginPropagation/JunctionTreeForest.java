@@ -446,7 +446,7 @@ public class JunctionTreeForest extends ClusterForest {
 
         //if (markovNet.containsVariable(variable)) {
 
-        // The ProbNode of the received variable is retrieved
+        // The Node of the received variable is retrieved
         Node markovNetNode = markovNet.getNode(variable);
 
         // The neighbors of the received variables are retrieved
@@ -477,11 +477,11 @@ public class JunctionTreeForest extends ClusterForest {
         // The next piece of code is removed to implement the algorithm 2.4
             /*
 			// classifies the nodes into separator nodes and nodes to be deleted
-			for (ProbNode neighbor : cliqueNodes) {
+			for (Node neighbor : cliqueNodes) {
 				Graph graph = markovNet.getGraph ();
 				if (graph.hasNeighborsOutside (neighbor.getNode (),
-						ProbNet.getNodesOfProbNodes (cliqueNodes))) {
-					separatorProbNodes.add (neighbor);
+						ProbNet.getNodesOfNodes (cliqueNodes))) {
+					separatorNodes.add (neighbor);
 					separatorNodes.add(neighbor.getNode());
 					separatorVariables.add (neighbor.getVariable ());
 				}
@@ -523,7 +523,7 @@ public class JunctionTreeForest extends ClusterForest {
         // assigns those potentials to the clique and deletes those nodes
         for (Node nodeToDelete : nodesToDelete) {
             for (Potential auxPot : nodeToDelete.getPotentials()) {
-                //for (Potential auxPot : ((ProbNode) nodeToDelete).getPotentials ()) {
+                //for (Potential auxPot : nodeToDelete.getPotentials ()) {
                 TablePotential potential;
                 potential = (TablePotential) auxPot;
                 clique.addPriorPotential(potential);
