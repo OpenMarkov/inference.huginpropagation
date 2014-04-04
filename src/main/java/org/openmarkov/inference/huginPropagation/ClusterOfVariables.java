@@ -70,8 +70,6 @@ public abstract class ClusterOfVariables
     //message must hold two table potentials...mad
     //protected TablePotential            downgoingMessage              = null;
     protected List<TablePotential>            downgoingMessage              = null;
-    private final int probabilityPotentialPosition = 0;
-    private final int utilityPotentialPosition = 1;
 
     private ClusterForest clusterForest = null;
     
@@ -151,6 +149,7 @@ public abstract class ClusterOfVariables
         collectEvidenceInvocations++;
         // adds the prior potentials (only the probability potential) and evidence potentials
         List<TablePotential> potentials = new ArrayList<> ();
+        int probabilityPotentialPosition = 0;
         potentials.add(priorPotentials.get(probabilityPotentialPosition));
 
         for (Potential pot:evidencePotentials){
@@ -177,6 +176,7 @@ public abstract class ClusterOfVariables
         // have been reduced to one per clique
 
     	List<TablePotential> utilityPriorPotentials = new ArrayList<>();
+        int utilityPotentialPosition = 1;
         utilityPriorPotentials.add(priorPotentials.get(utilityPotentialPosition));
     	/*
         for (TablePotential pPotential : potentials) {

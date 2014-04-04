@@ -43,7 +43,7 @@ import org.openmarkov.core.model.network.type.BayesianNetworkType;
 import org.openmarkov.core.model.network.type.InfluenceDiagramType;
 import org.openmarkov.inference.heuristic.minimalFillIn.MinimalFillIn;
 import org.openmarkov.inference.heuristic.simpleElimination.SimpleElimination;
-import org.openmarkov.inference.heuristic.inversePartialOrderElimination.InversePartialOrderElimination;
+//import org.openmarkov.inference.heuristic.inversePartialOrderElimination.InversePartialOrderElimination;
 /**
  * This abstract class defines the basic operations to create a
  * <code>ClusterForest</code> given a <code>ProbNet</code> and to obtain the

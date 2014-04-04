@@ -92,8 +92,7 @@ public class JunctionTreeForest extends ClusterForest {
         orphanCliques = new HashMap<>();
         // empty variable elimination order
         emptyVariableEliminationOrder();
-        // eliminate variables
-        emptyVariableEliminationOrder();
+        // Get the first variable to delete
         Variable variableToDelete = heuristic.getVariableToDelete();
         // register the created heuristic as listener
         this.markovNet.getPNESupport().addUndoableEditListener(heuristic);
@@ -351,7 +350,7 @@ public class JunctionTreeForest extends ClusterForest {
         List<HuginClique> cliqueList = orphanCliques.get (key);
         if (cliqueList == null)
         {
-            cliqueList = new ArrayList<HuginClique> ();
+            cliqueList = new ArrayList<> ();
             orphanCliques.put (key, cliqueList);
         }
         cliqueList.add (huginClique);
@@ -388,7 +387,7 @@ public class JunctionTreeForest extends ClusterForest {
             auxOrphanCliques = orphanCliques.get (variable);
             if (auxOrphanCliques != null)
             {
-                for (HuginClique orphanClique : new ArrayList<HuginClique>(auxOrphanCliques))
+                for (HuginClique orphanClique : new ArrayList<>(auxOrphanCliques))
                 {
                     // If all the separator variables in the orphan clique
                     // are contained in the (new) current clique,
