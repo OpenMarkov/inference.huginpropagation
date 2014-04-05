@@ -6,6 +6,7 @@
 
 package org.openmarkov.inference.huginPropagation;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -223,7 +224,7 @@ public class JunctionTreeForest extends ClusterForest {
                     ////System.out.println("Absorbing node \n  " + absorbingNode.getObject ().toString ());
                     ////System.out.println("Absorbed node \n  " + absorbedNode.getObject ().toString ());
 
-                    absorbingParent = isChild(absorbedNode, absorbingNode);
+                    absorbingParent = isChild(absorbingNode,absorbedNode);
 
                     removedCliqueChildren = absorbedNode.getChildren();
                     removedCliqueParents = absorbedNode.getParents();
