@@ -188,7 +188,7 @@ public abstract class ClusterPropagation extends InferenceAlgorithm
         
         
         
-        
+        // TODO: strategy. Here or in propagateProbabilities()????
         // Strategy ???? 
         /*
          * de crremovedecionnodeve edit
@@ -210,7 +210,7 @@ public abstract class ClusterPropagation extends InferenceAlgorithm
         
         // DUDA: ORDEN DE ELIMINACIÓN NECESARIO???
         
-        // EL ORDEN HAY QUE IMPLEMENTARLO EN 
+        // EL ORDEN HAY QUE IMPLEMENTARLO EN ???
         
         // *******  
         // propagateProbabilities()

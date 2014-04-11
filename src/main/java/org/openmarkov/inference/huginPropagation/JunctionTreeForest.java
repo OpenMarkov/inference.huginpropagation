@@ -63,6 +63,7 @@ public class JunctionTreeForest extends ClusterForest {
     // TODO: esf
     // private HashMap<Integer, ClusterOfVariables> huginCliques;
 
+    // TODO: esf
     //To store the inverse partial order
     private List<Variable> inversePartialOrder;
 

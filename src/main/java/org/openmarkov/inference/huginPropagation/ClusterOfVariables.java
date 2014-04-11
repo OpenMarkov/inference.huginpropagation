@@ -35,6 +35,9 @@ public abstract class ClusterOfVariables
     public static int              collectEvidenceInvocations    = 0;
     public static int              distributeEvidenceInvocations = 0;
 
+    private static final int probabilityPotentialPosition = 0;
+    private static final int utilityPotentialPosition = 1;
+
     /** Used to form the cluster's name. */
     protected static String        clusterNamePrefix             = "Cluster.";
     /** Cluster's name. */
@@ -142,25 +145,42 @@ public abstract class ClusterOfVariables
     public List<TablePotential> collectEvidence (StorageLevel storageLevel)
     // [a.m.] public TablePotential collectEvidence (StorageLevel storageLevel)
     {
+
+        // TODO: strategy here?!?!
+
         if (upgoingMessage != null)
         { // It has been calculated before
             return upgoingMessage;
         }
         collectEvidenceInvocations++;
         // adds the prior potentials (only the probability potential) and evidence potentials
-        List<TablePotential> potentials = new ArrayList<> ();
-        int probabilityPotentialPosition = 0;
-        potentials.add(priorPotentials.get(probabilityPotentialPosition));
+        // List<TablePotential> potentials = new ArrayList<> (priorPotentials);
+        // TODO a.m. ¿¿¿List of Lists??? It has sense... each "potential" has two parts, chance and utility potential...
+        List<List<TablePotential>> potentials = new ArrayList<> ();
 
+        potentials.add(priorPotentials);
+
+        /*
         for (Potential pot:evidencePotentials){
         	potentials.add((TablePotential)pot);
         }
+        */
+
+        List<TablePotential> potList;
+        // Evidence potentials can be only chance potential
+        for (Potential pot:evidencePotentials){
+            potList = new ArrayList<>();
+            potList.add(probabilityPotentialPosition,(TablePotential)pot);
+            potList.add(utilityPotentialPosition, null);
+            potentials.add(potList);
+        }
+
         // recursively invokes collectEvidence on its children
         // and add the collected potentials
         for (ClusterOfVariables child : getChildren ())
         {
         	// [a.m.] potentials.add (child.collectEvidence (storageLevel));
-            potentials.addAll (child.collectEvidence (storageLevel));
+            potentials.add(child.collectEvidence(storageLevel));
         }
 
         // *******
@@ -176,7 +196,7 @@ public abstract class ClusterOfVariables
         // have been reduced to one per clique
 
     	List<TablePotential> utilityPriorPotentials = new ArrayList<>();
-        int utilityPotentialPosition = 1;
+
         utilityPriorPotentials.add(priorPotentials.get(utilityPotentialPosition));
     	/*
         for (TablePotential pPotential : potentials) {
@@ -197,7 +217,8 @@ public abstract class ClusterOfVariables
         
         //posteriorPotential = DiscretePotentialOperations.multiply (potentials);
         posteriorPotential = new ArrayList<>();
-        posteriorPotential.add(probabilityPotentialPosition, DiscretePotentialOperations.multiply(potentials));
+        posteriorPotential.add(probabilityPotentialPosition, DiscretePotentialOperations.multiply(getPotentials(potentials,PotentialRole.CONDITIONAL_PROBABILITY))); //potentials
+        // TODO: eliminated from the posterior. Lately it will need to be added, again... How?
         posteriorPotential.add(utilityPotentialPosition, priorPotentials.get(utilityPotentialPosition));
 
         // [a/m/]
@@ -256,6 +277,22 @@ public abstract class ClusterOfVariables
             }
         }
         return collectedEvidence;
+    }
+
+    List<TablePotential> getPotentials (List<List<TablePotential>> potentials, PotentialRole potentialRole) {
+        List<TablePotential> potentialsByRole = new ArrayList<>();
+        int position;
+        if (potentialRole == PotentialRole.UTILITY) {
+            position = utilityPotentialPosition;
+        }
+        else {
+            position = probabilityPotentialPosition;
+        }
+
+        for (List<TablePotential> potential : potentials) {
+            potentialsByRole.add(potential.get(position));
+        }
+        return potentialsByRole;
     }
 
     /**

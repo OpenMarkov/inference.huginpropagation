@@ -155,37 +155,5 @@ public abstract class ClusterForest extends Graph<ClusterOfVariables>
     protected void emptyVariableEliminationOrder () {
         variableEliminationOrder.clear();
     }
-    
-    /**
-     * Generates a string with root clusters (more than one in construction
-     * time) and non root clusters.
-     * @return <code>String</code>
-     */
-    public String toString ()
-    {
-        StringBuffer out = new StringBuffer ();
-        out.append ("Root cluster");
-        if (rootClusters.size () > 1)
-        {
-            out.append ("s");
-        }
-        out.append(":");
-        
-        for (ClusterOfVariables cluster : rootClusters)
-        {
-            out.append ("\n  " + cluster.toString ());
-        }
-        out.append ("\nNodes (" + getNodes ().size () + "):");
-        for (ClusterOfVariables clique : getNodes ())
-        {
-            out.append("\n  " + clique.toString ());
-        }
-        out.append("\nLinks (" + getLinks ().size () +"):");
-        for (Link<ClusterOfVariables> link : getLinks ())
-        {
-            out.append("\n  "+ link.getNode1 ().getName () + " -> "
-                  + link.getNode2 ().getName ());
-        }
-        return out.toString ();
-    }
+
 }
