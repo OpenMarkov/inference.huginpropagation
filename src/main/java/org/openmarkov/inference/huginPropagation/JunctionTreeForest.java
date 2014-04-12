@@ -6,20 +6,7 @@
 
 package org.openmarkov.inference.huginPropagation;
 
-import java.io.IOException;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-import java.util.Stack;
-
-import org.openmarkov.core.exception.CanNotDoEditException;
-import org.openmarkov.core.exception.ConstraintViolationException;
-import org.openmarkov.core.exception.DoEditException;
-import org.openmarkov.core.exception.NonProjectablePotentialException;
-import org.openmarkov.core.exception.WrongCriterionException;
+import org.openmarkov.core.exception.*;
 import org.openmarkov.core.inference.heuristic.EliminationHeuristic;
 import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.ProbNet;
@@ -27,6 +14,8 @@ import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.potential.Potential;
 import org.openmarkov.core.model.network.potential.TablePotential;
 import org.openmarkov.inference.huginPropagation.action.RemoveMarkovNetNodeEdit;
+
+import java.util.*;
 
 
 /**
@@ -178,7 +167,9 @@ public class JunctionTreeForest extends ClusterForest {
         ClusterOfVariables absorbingNode;
         ClusterOfVariables absorbedNode;
         boolean absorbingParent;
-
+        boolean neighbourChild;
+        List<Variable> originalSeparatorVariables;
+        List<Variable> updatedSeparatorVariables;
         List<ClusterOfVariables> rootCliques = super.getRootClusters();
         List<Variable> emptySeparator = new ArrayList<>();
 
@@ -190,24 +181,24 @@ public class JunctionTreeForest extends ClusterForest {
 
         for (ClusterOfVariables huginClique : huginCliques) {
 
+            /*
             System.out.println("=======");
             System.out.println("\n  " + huginClique.toString());
-
+            */
             cliqueVariables = huginClique.getVariables();
 
             // The neighbor nodes are iterated
             for (ClusterOfVariables huginCliqueNeighbor : getNeighbors(huginClique)) {
 
+                /*
                 System.out.println("******");
-
                 System.out.println("huginCliqueNeighbor: " + huginCliqueNeighbor.toString());
-
+                */
                 cliqueNeighborVariables = huginCliqueNeighbor.getVariables();
-
+                /*
                 System.out.println("cliqueNeighborVariables: " + cliqueNeighborVariables);
-
                 System.out.println("=======");
-
+                */
                 // We will check if the clique contains the neighbor
                 if (cliqueVariables.containsAll(cliqueNeighborVariables)) {
                     absorbingNode = huginClique;
@@ -225,7 +216,7 @@ public class JunctionTreeForest extends ClusterForest {
                     ////System.out.println("Absorbing node \n  " + absorbingNode.getObject ().toString ());
                     ////System.out.println("Absorbed node \n  " + absorbedNode.getObject ().toString ());
 
-                    absorbingParent = isChild(absorbingNode,absorbedNode);
+                    absorbingParent = isParent(absorbedNode, absorbingNode);
 
                     removedCliqueChildren = absorbedNode.getChildren();
                     removedCliqueParents = absorbedNode.getParents();
@@ -278,6 +269,27 @@ public class JunctionTreeForest extends ClusterForest {
                     // Remove node from graph
                     removeNode(absorbedNode);
 
+                }
+                // There is not absortion, the separator must be checked
+                else {
+                    System.out.println("Hugin clique: " + huginClique);
+                    System.out.println("Hugin clique neighbour: " + huginCliqueNeighbor);
+                    System.out.println("--");
+                    neighbourChild = isChild(huginCliqueNeighbor, huginClique);
+                    originalSeparatorVariables = neighbourChild ? huginCliqueNeighbor.getSeparatorVariables() : huginClique.getSeparatorVariables();
+                    updatedSeparatorVariables = new ArrayList<>();
+                    for (Variable originalSeparatorVariable : originalSeparatorVariables) {
+                        if (huginCliqueNeighbor.getVariables().contains(originalSeparatorVariable) &&
+                                huginClique.getVariables().contains(originalSeparatorVariable)) {
+                            updatedSeparatorVariables.add(originalSeparatorVariable);
+                        }
+                    }
+                    if (neighbourChild) {
+                        huginCliqueNeighbor.separatorVariables = updatedSeparatorVariables;
+                    }
+                    else {
+                        huginClique.separatorVariables = updatedSeparatorVariables;
+                    }
                 }
             }
 
@@ -444,10 +456,6 @@ public class JunctionTreeForest extends ClusterForest {
         // is getting less variables, rather it takes the order from
         // the whole network.
 
-        // TODO Remove this if statement, testing purposes! (sure?)
-
-        //if (markovNet.containsVariable(variable)) {
-
         // The Node of the received variable is retrieved
         Node markovNetNode = markovNet.getNode(variable);
 
@@ -550,8 +558,6 @@ public class JunctionTreeForest extends ClusterForest {
             addOrphanClique(clique);
         }
 
-
-        //}
     }
 
     /**

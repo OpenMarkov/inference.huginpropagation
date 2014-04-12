@@ -6,20 +6,16 @@
 
 package org.openmarkov.inference.huginPropagation;
 
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
-import java.util.List;
-
-import org.openmarkov.core.model.network.Node;
-import org.openmarkov.core.model.network.NodeType;
 import org.openmarkov.core.model.network.Variable;
-import org.openmarkov.core.model.network.VariableType;
 import org.openmarkov.core.model.network.potential.Potential;
 import org.openmarkov.core.model.network.potential.PotentialRole;
 import org.openmarkov.core.model.network.potential.TablePotential;
 import org.openmarkov.core.model.network.potential.operation.DiscretePotentialOperations;
 import org.openmarkov.core.model.network.potential.operation.PotentialOperations;
 import org.openmarkov.inference.huginPropagation.ClusterPropagation.StorageLevel;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * A <code>ClusterOfVariables</code> is a node in a <code>ClusterForest</code>.
@@ -146,7 +142,12 @@ public abstract class ClusterOfVariables
     // [a.m.] public TablePotential collectEvidence (StorageLevel storageLevel)
     {
 
-        // TODO: strategy here?!?!
+        /* TODO: strategy here?!?! Yes,it should be here... OK. So, let's see: it should
+        check the nodesbeing eliminated
+        inside each clique, follow the order (check javier's email regarding the firts node
+        // in the first branch
+        // then , like getArcReversalPolicy in CRemoveNodeAREdit
+        */
 
         if (upgoingMessage != null)
         { // It has been calculated before
