@@ -143,11 +143,12 @@ public abstract class ClusterForest extends Graph<ClusterOfVariables>
         return variableEliminationOrder;
     }
     
-    protected void addVariableEliminationOrder (Variable variable, Boolean decisionVariable){
-        if (decisionVariable) {
-            decisionVariables.add(variable);
-        }
+    protected void addVariableEliminationOrder (Variable variable){
         variableEliminationOrder.add(variable);
+    }
+
+    public void setDecisionVariables(ArrayList<Variable> decisionVariables) {
+        this.decisionVariables = decisionVariables;
     }
 
     protected void emptyVariableEliminationOrder () {

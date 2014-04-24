@@ -66,7 +66,7 @@ public class HuginForest extends ClusterForest
      * @throws NonProjectablePotentialException
      * @throws DoEditException
      */
-    public HuginForest (ProbNet markovNet, EliminationHeuristic heuristic)
+    public HuginForest (ProbNet markovNet, EliminationHeuristic heuristic, ArrayList<Variable> decisionVariables)
         throws DoEditException,
         NonProjectablePotentialException,
         WrongCriterionException
@@ -95,7 +95,6 @@ public class HuginForest extends ClusterForest
      * @param markovNet <code>MarkovNet</code>.
      * @param heuristic <code>EliminationHeuristic</code>.
      * @param queryNodes <code>ArrayList</code> of <code>Node</code>.
-     * @param pNESupport <code>PNESupport</code>.
      * @throws WrongCriterionException
      * @throws NonProjectablePotentialException
      * @throws CanNotDoEditException
@@ -104,7 +103,8 @@ public class HuginForest extends ClusterForest
      */
     public HuginForest (ProbNet markovNet,
                         EliminationHeuristic heuristic,
-                        List<Node> queryNodes)
+                        List<Node> queryNodes,
+                        ArrayList<Variable> decisionVariables)
         throws ConstraintViolationException,
         CanNotDoEditException,
         NonProjectablePotentialException,
@@ -214,10 +214,11 @@ public class HuginForest extends ClusterForest
     @SuppressWarnings("unused")
     private ClusterForest createForest (ProbNet markovNet,
                                         EliminationHeuristic heuristic,
-                                        ArrayList<Node> queryNodes)
+                                        ArrayList<Node> queryNodes,
+                                        ArrayList<Variable> decisionVariables)
         throws Exception
     {
-        return new HuginForest (markovNet, heuristic, queryNodes);
+        return new HuginForest (markovNet, heuristic, queryNodes, decisionVariables);
     }
 
     /**

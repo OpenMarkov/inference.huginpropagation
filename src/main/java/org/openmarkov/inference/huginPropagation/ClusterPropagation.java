@@ -108,7 +108,8 @@ public abstract class ClusterPropagation extends InferenceAlgorithm
      */
     protected abstract ClusterForest createForest (ProbNet markovNet,
                                                    EliminationHeuristic heuristic,
-                                                   List<Node> queryNodes)
+                                                   List<Node> queryNodes,
+                                                   ArrayList<Variable> decisionVariables)
         throws ConstraintViolationException,
         CanNotDoEditException,
         NonProjectablePotentialException,
@@ -124,7 +125,8 @@ public abstract class ClusterPropagation extends InferenceAlgorithm
      * @throws DoEditException
      */
     protected abstract ClusterForest createForest (ProbNet markovNet,
-                                                   EliminationHeuristic heuristic)
+                                                   EliminationHeuristic heuristic,
+                                                   ArrayList<Variable> decisionVariables)
         throws DoEditException,
         NonProjectablePotentialException,
         WrongCriterionException;
@@ -488,7 +490,8 @@ public abstract class ClusterPropagation extends InferenceAlgorithm
             }
             
 		    // With both the markov network and the heuristic, a cluster forest is created
-            clusterForest = createForest (markovNet, heuristic);
+            clusterForest = createForest (markovNet, heuristic, (ArrayList<Variable>) probNet.getVariables(NodeType.DECISION));
+
 
             // TODO: send elimination order???
             // TODO: include in the compilation of prior potentials a sum of the utility potentials...

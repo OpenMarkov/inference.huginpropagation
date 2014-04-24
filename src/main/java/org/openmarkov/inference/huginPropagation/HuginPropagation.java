@@ -6,18 +6,15 @@
 
 package org.openmarkov.inference.huginPropagation;
 
-import java.util.List;
-
-import org.openmarkov.core.exception.CanNotDoEditException;
-import org.openmarkov.core.exception.ConstraintViolationException;
-import org.openmarkov.core.exception.DoEditException;
-import org.openmarkov.core.exception.NonProjectablePotentialException;
-import org.openmarkov.core.exception.NotEvaluableNetworkException;
-import org.openmarkov.core.exception.WrongCriterionException;
+import org.openmarkov.core.exception.*;
 import org.openmarkov.core.inference.annotation.InferenceAnnotation;
 import org.openmarkov.core.inference.heuristic.EliminationHeuristic;
 import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.ProbNet;
+import org.openmarkov.core.model.network.Variable;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Create objects for Hugin algorithm inference. This class is nearly empty
@@ -61,14 +58,15 @@ public class HuginPropagation extends ClusterPropagation
      * @return A <code>HuginForest</code> */
     protected ClusterForest createForest (ProbNet markovNet,
                                           EliminationHeuristic heuristic,
-                                          List<Node> queryNodes)
+                                          List<Node> queryNodes,
+                                          ArrayList<Variable> decisionVariables)
         throws ConstraintViolationException,
         CanNotDoEditException,
         NonProjectablePotentialException,
         WrongCriterionException,
         DoEditException
     {
-        return new HuginForest (markovNet, heuristic, queryNodes);
+        return new HuginForest (markovNet, heuristic, queryNodes,decisionVariables);
     }
 
     @Override
@@ -79,12 +77,13 @@ public class HuginPropagation extends ClusterPropagation
      *   destroyed.
      * @param heuristic <code>EliminationHeuristic</code> */
     protected ClusterForest createForest (ProbNet markovNet,
-                                          EliminationHeuristic heuristic)
+                                          EliminationHeuristic heuristic,
+                                          ArrayList<Variable> decisionVariables)
         throws DoEditException,
         NonProjectablePotentialException,
         WrongCriterionException
     {
-        return new HuginForest (markovNet, heuristic);
+        return new HuginForest (markovNet, heuristic,decisionVariables);
     }
 
     /**
@@ -95,13 +94,12 @@ public class HuginPropagation extends ClusterPropagation
      * @throws WrongCriterionException
      * @throws NonProjectablePotentialException
      * @throws DoEditException
-     * @throws NotEnoughMemoryException
      */
-    protected ClusterForest createForest (ProbNet markovNet)
+    protected ClusterForest createForest (ProbNet markovNet,List<Variable> decisionVariables)
         throws DoEditException,
         NonProjectablePotentialException,
         WrongCriterionException
     {
-        return new HuginForest (markovNet, heuristic);
+        return new HuginForest (markovNet, heuristic, (ArrayList<Variable>) decisionVariables);
     }
 }
