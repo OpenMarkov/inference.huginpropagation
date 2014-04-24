@@ -96,13 +96,13 @@
             <version>0.1.5-SNAPSHOT</version>
         </dependency>
 
-        <!-- To be removed 
+        <!-- To be removed -->
         <dependency>
             <groupId>org.openmarkov</groupId>
             <artifactId>org.openmarkov.inference.heuristic.inversePartialOrderElimination</artifactId>
             <version>0.0.1-SNAPSHOT</version>
         </dependency>
--->
+
 
     </dependencies>
 

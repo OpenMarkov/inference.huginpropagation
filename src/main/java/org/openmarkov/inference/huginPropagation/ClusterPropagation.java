@@ -6,36 +6,13 @@
 
 package org.openmarkov.inference.huginPropagation;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.LinkedHashMap;
-import java.util.List;
-
 import org.openmarkov.core.action.PNESupport;
-import org.openmarkov.core.exception.CanNotDoEditException;
-import org.openmarkov.core.exception.ConstraintViolationException;
-import org.openmarkov.core.exception.DoEditException;
-import org.openmarkov.core.exception.IncompatibleEvidenceException;
-import org.openmarkov.core.exception.InvalidStateException;
-import org.openmarkov.core.exception.NodeNotFoundException;
-import org.openmarkov.core.exception.NonProjectablePotentialException;
-import org.openmarkov.core.exception.NormalizeNullVectorException;
-import org.openmarkov.core.exception.NotEvaluableNetworkException;
-import org.openmarkov.core.exception.UnexpectedInferenceException;
-import org.openmarkov.core.exception.WrongCriterionException;
-import org.openmarkov.core.exception.WrongGraphStructureException;
+import org.openmarkov.core.exception.*;
 import org.openmarkov.core.inference.InferenceAlgorithm;
 import org.openmarkov.core.inference.PartialOrder;
 import org.openmarkov.core.inference.heuristic.EliminationHeuristic;
 import org.openmarkov.core.inference.heuristic.HeuristicFactory;
-import org.openmarkov.core.model.network.EvidenceCase;
-import org.openmarkov.core.model.network.Finding;
-import org.openmarkov.core.model.network.Node;
-import org.openmarkov.core.model.network.NodeType;
-import org.openmarkov.core.model.network.ProbNet;
-import org.openmarkov.core.model.network.UtilMarkovNet;
-import org.openmarkov.core.model.network.Variable;
-import org.openmarkov.core.model.network.VariableType;
+import org.openmarkov.core.model.network.*;
 import org.openmarkov.core.model.network.potential.EvidencePotentials;
 import org.openmarkov.core.model.network.potential.Potential;
 import org.openmarkov.core.model.network.potential.PotentialRole;
@@ -44,6 +21,10 @@ import org.openmarkov.core.model.network.potential.operation.DiscretePotentialOp
 import org.openmarkov.core.model.network.type.BayesianNetworkType;
 import org.openmarkov.core.model.network.type.InfluenceDiagramType;
 import org.openmarkov.inference.heuristic.minimalFillIn.MinimalFillIn;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
 //import org.openmarkov.inference.heuristic.inversePartialOrderElimination.InversePartialOrderElimination;
 /**
  * This abstract class defines the basic operations to create a
@@ -107,6 +88,8 @@ public abstract class ClusterPropagation extends InferenceAlgorithm
             @Override
             public EliminationHeuristic getHeuristic(ProbNet probNet, List<List<Variable>> variables) {
                 return new MinimalFillIn(probNet, variables);
+                // TODO: remove. Just testing purposes
+                //return new InversePartialOrderElimination(probNet, variables);
             }
         });
     }
@@ -172,13 +155,13 @@ public abstract class ClusterPropagation extends InferenceAlgorithm
     /**
      * Creates a <code>ClusterForest</code>, introduce the evidence and for each
      * root cluster collects the evidence and distribute the evidence.
-     * @see org.openmarkov.networks.ClusterOfVariables #collectEvidence(int)
-     * @see org.openmarkov.networks.ClusterOfVariables #distributeEvidence(int)
+     * @see org.openmarkov.inference.huginPropagation.ClusterOfVariables #collectEvidence(int)
+     * @see org.openmarkov.inference.huginPropagation.ClusterOfVariables #distributeEvidence(int)
      * @param variablesOfInterest
-     * @param evidence
      * @return A <code>HashMap</code> with a potential for each variable
      *         identified by the variable name
      */
+    // * @param evidence
     @Override
     public HashMap<Variable, TablePotential> getProbsAndUtilities (List<Variable> variablesOfInterest)
         throws IncompatibleEvidenceException
@@ -229,18 +212,22 @@ public abstract class ClusterPropagation extends InferenceAlgorithm
         
         // Compile prior potentials... What happens when this faces utility nodes... ???
         // we cannot yet "maximize", can we?
+        // TODO: check if neccesary to send to compilePriorPotentials clusterForestVariableEliminationOrder. Now, it is NOT done!
         if (!netCompiled)
         {
             compilePriorPotentials ();
         }
+        // TODO: check if necessary to send to compilePriorPotentials clusterForestVariableEliminationOrder. Now, it is done, in the call in propagateProbabilities ()
         if(!isEvidencePropagated)
         {
             // propagates evidence
             propagateProbabilities ();
         }
-        
-       LinkedHashMap<Variable, VariableType> clusterForestVariableEliminationOrder = clusterForest.getVariableEliminationOrder();
-        
+
+        /*
+       LinkedHashMap<Variable, Integer> clusterForestVariableEliminationOrder = clusterForest.getVariableEliminationOrder();
+
+        // TODO: check this possibility...
         // If there is no elimination order, we are not dealing with and 
         // strong junction tree
         if (clusterForestVariableEliminationOrder != null) {
@@ -248,7 +235,7 @@ public abstract class ClusterPropagation extends InferenceAlgorithm
         		
         	}
         }
-
+        */
         
         // gets the posterior probability of each variable
         List<Variable> variablesNoEvidence = new ArrayList<Variable> (variablesOfInterest);
@@ -317,12 +304,12 @@ public abstract class ClusterPropagation extends InferenceAlgorithm
     /**
      * Creates the <code>clusterForest</code>, introduces evidence and calls
      * <code>collectEvidence</code> in all the root clusters
-     * @param queryVariables <code>ArrayList</code> of <code>Variable</code>
-     * @param evidenceCase <code>EvidenceCase</code>
+     * @param variables <code>ArrayList</code> of <code>Variable</code>
      * @return One marginalized potential with the
      *         <code>variablesOfInterest</code> join probability table.
      *         <code>Potential</code>
      */
+    //  * @param evidenceCase <code>EvidenceCase</code>
     @Override
     public TablePotential getJointProbability (List<Variable> variables)
     {
@@ -394,6 +381,7 @@ public abstract class ClusterPropagation extends InferenceAlgorithm
             // collects the evidence and assigns the resulting potential
             // as the posterior potential of this root cluster
             // am TablePotential collectedEvidence = cluster.collectEvidence (storageLevel);
+            // TODO: send elimination order??? I am keen to think yes
             List<TablePotential> collectedEvidence = cluster.collectEvidence (storageLevel);
             cluster.setPosteriorPotential (collectedEvidence);
             cluster.distributeEvidence (storageLevel);
@@ -501,7 +489,9 @@ public abstract class ClusterPropagation extends InferenceAlgorithm
             
 		    // With both the markov network and the heuristic, a cluster forest is created
             clusterForest = createForest (markovNet, heuristic);
-            
+
+            // TODO: send elimination order???
+            // TODO: include in the compilation of prior potentials a sum of the utility potentials...
             // Multiply prior potentials in each clique to form one prior potential
             for (ClusterOfVariables rootCluster : clusterForest.getRootClusters ()) {
                 rootCluster.compilePriorPotentials ();
@@ -544,7 +534,6 @@ public abstract class ClusterPropagation extends InferenceAlgorithm
 
 		//Maybe this step is not necessary, because "pre & post" or "only post"?
         List<List<Variable>> projectedOrderVariables = null;
-
 
 		projectedOrderVariables = partialOrder.projectPartialOrder(queryVariables, evidenceVariables, conditioningVariables, variablesToEliminate);
 

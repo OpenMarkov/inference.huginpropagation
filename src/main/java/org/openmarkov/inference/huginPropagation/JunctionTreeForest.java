@@ -9,6 +9,7 @@ package org.openmarkov.inference.huginPropagation;
 import org.openmarkov.core.exception.*;
 import org.openmarkov.core.inference.heuristic.EliminationHeuristic;
 import org.openmarkov.core.model.network.Node;
+import org.openmarkov.core.model.network.NodeType;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.potential.Potential;
@@ -78,6 +79,7 @@ public class JunctionTreeForest extends ClusterForest {
             NonProjectablePotentialException,
             WrongCriterionException {
         super();
+        int eliminationPosition = 1;
         this.markovNet = markovNet;
         // esf // this.logger = Logger.getLogger(HuginForest.class);
         orphanCliques = new HashMap<>();
@@ -88,14 +90,16 @@ public class JunctionTreeForest extends ClusterForest {
         // register the created heuristic as listener
         this.markovNet.getPNESupport().addUndoableEditListener(heuristic);
         while (variableToDelete != null) {
-            addVariableEliminationOrder(variableToDelete, variableToDelete.getVariableType());
+            addVariableEliminationOrder(variableToDelete, this.markovNet.getNode(variableToDelete).getNodeType() == NodeType.DECISION);
+            eliminationPosition++;
             removeMarkovNetNode(variableToDelete);
             variableToDelete = heuristic.getVariableToDelete();
         }
         // unregister heuristic
         this.markovNet.getPNESupport().removeUndoableEditListener(heuristic);
         // The markov network is optimized
-        // From clusterforest -> cliqueforest... (Another class ?!?!?!?!?!?!)
+        // From clusterforest -> cliqueforest...
+        // TODO: Another class ?!?!?!?!?!?!
         convertClusterForestToCliqueForest();
     }
 
@@ -126,6 +130,7 @@ public class JunctionTreeForest extends ClusterForest {
             WrongCriterionException,
             DoEditException {
         super();
+        int eliminationPosition = 1;
         this.markovNet = markovNet;
         markovNet.marry(queryNodes);
         List<Node> probQueryNodes = queryNodes;
@@ -135,7 +140,8 @@ public class JunctionTreeForest extends ClusterForest {
         // eliminate variables
         Variable variableToDelete = heuristic.getVariableToDelete();
         while (variableToDelete != null) {
-            addVariableEliminationOrder(variableToDelete, variableToDelete.getVariableType());
+            addVariableEliminationOrder(variableToDelete, this.markovNet.getNode(variableToDelete).getNodeType() == NodeType.DECISION);
+            eliminationPosition++;
             removeMarkovNetNode(variableToDelete);
             variableToDelete = heuristic.getVariableToDelete();
         }
@@ -173,7 +179,7 @@ public class JunctionTreeForest extends ClusterForest {
         List<ClusterOfVariables> rootCliques = super.getRootClusters();
         List<Variable> emptySeparator = new ArrayList<>();
 
-        // TODO: check if the algorithm complies next assertion:
+        // TODO: check if the algorithm complies next assertion
         // in order not to rely in "order" from the leaves to the root, the
         // iteration works up towards down and down towards up.
 

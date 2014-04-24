@@ -6,18 +6,15 @@
 
 package org.openmarkov.inference.huginPropagation;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.LinkedHashMap;
+import org.openmarkov.core.model.graph.Graph;
+import org.openmarkov.core.model.network.Variable;
+import org.openmarkov.core.model.network.potential.Potential;
+
 import java.util.List;
 import java.util.Map;
-
-import org.openmarkov.core.model.graph.Graph;
-import org.openmarkov.core.model.graph.Link;
-import org.openmarkov.core.model.network.Node;
-import org.openmarkov.core.model.network.Variable;
-import org.openmarkov.core.model.network.VariableType;
-import org.openmarkov.core.model.network.potential.Potential;
+import java.util.LinkedHashMap;
+import java.util.ArrayList;
+import java.util.HashMap;
 
 /**
  * Represent a tree of <code>ClustersOfVariable</code>.
@@ -41,10 +38,9 @@ public abstract class ClusterForest extends Graph<ClusterOfVariables>
 
     
     /** Order of elimination of variables */
-   // protected List<Variable> variableEliminationOrder = null;
-    // Map with insertion-order
-    protected LinkedHashMap <Variable, VariableType> variableEliminationOrder = null;
-    
+    // An ArrayList keeps the insertion order
+    protected ArrayList <Variable> variableEliminationOrder = new ArrayList<>();
+    protected ArrayList <Variable> decisionVariables = new ArrayList<>();
 
     // Constructors
     /** Empty constructor */
@@ -52,7 +48,6 @@ public abstract class ClusterForest extends Graph<ClusterOfVariables>
     {
         rootClusters = new ArrayList<ClusterOfVariables> ();
         variables2Clusters = new HashMap<Variable, ClusterOfVariables> ();
-        variableEliminationOrder = new LinkedHashMap<Variable, VariableType>(); // initialization variable elimination order map
     }
 
     /** @param rootCluster <code>ClusterOfVariables</code> */
@@ -144,16 +139,22 @@ public abstract class ClusterForest extends Graph<ClusterOfVariables>
      * @return The collection stored in this class: <code>ArrayList</code> of
      *         <code>VariableEliminationOrder</code>
      */
-    protected LinkedHashMap<Variable, VariableType> getVariableEliminationOrder () {
+    protected ArrayList<Variable> getVariableEliminationOrder () {
         return variableEliminationOrder;
     }
     
-    protected void addVariableEliminationOrder (Variable variable, VariableType variableType){
-    	variableEliminationOrder.put(variable,variableType);
+    protected void addVariableEliminationOrder (Variable variable, Boolean decisionVariable){
+        if (decisionVariable) {
+            decisionVariables.add(variable);
+        }
+        variableEliminationOrder.add(variable);
     }
 
     protected void emptyVariableEliminationOrder () {
         variableEliminationOrder.clear();
     }
 
+    public ArrayList<Variable> getDecisionVariables() {
+        return decisionVariables;
+    }
 }
