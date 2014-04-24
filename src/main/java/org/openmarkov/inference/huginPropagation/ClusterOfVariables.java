@@ -427,6 +427,19 @@ public abstract class ClusterOfVariables
             chanceMarginalizedMaximizedPotential = posteriorPotential.get(probabilityPotentialPosition);
             utilityMarginalizedMaximizedPotential = posteriorPotential.get(utilityPotentialPosition);
 
+            // TODO: should it work, to respect elim - max - elim - max order!!! YES !!!
+            chanceMarginalizedMaximizedPotential = DiscretePotentialOperations.marginalize(chanceMarginalizedMaximizedPotential, clusterForestVariableEliminationOrder.get(0));
+            utilityMarginalizedMaximizedPotential = DiscretePotentialOperations.marginalize(utilityMarginalizedMaximizedPotential, clusterForestVariableEliminationOrder.get(0));
+
+            chanceMarginalizedMaximizedPotential = (TablePotential) DiscretePotentialOperations.maximize(chanceMarginalizedMaximizedPotential, clusterForestVariableEliminationOrder.get(1))[0];
+            utilityMarginalizedMaximizedPotential = (TablePotential) DiscretePotentialOperations.maximize(utilityMarginalizedMaximizedPotential, clusterForestVariableEliminationOrder.get(1))[0];
+
+            chanceMarginalizedMaximizedPotential = DiscretePotentialOperations.marginalize(chanceMarginalizedMaximizedPotential, clusterForestVariableEliminationOrder.get(2));
+            utilityMarginalizedMaximizedPotential = DiscretePotentialOperations.marginalize(utilityMarginalizedMaximizedPotential, clusterForestVariableEliminationOrder.get(2));
+
+            chanceMarginalizedMaximizedPotential = (TablePotential) DiscretePotentialOperations.maximize(chanceMarginalizedMaximizedPotential, clusterForestVariableEliminationOrder.get(3))[0];
+            utilityMarginalizedMaximizedPotential = (TablePotential) DiscretePotentialOperations.maximize(utilityMarginalizedMaximizedPotential, clusterForestVariableEliminationOrder.get(3))[0];
+
             // First, we start with the marginalization
             for (Variable chanceVariable : chanceVariablesBeingEliminatedOrdered) {
                 chanceMarginalizedMaximizedPotential = DiscretePotentialOperations.marginalize(chanceMarginalizedMaximizedPotential, chanceVariable);
