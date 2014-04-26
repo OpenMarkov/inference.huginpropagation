@@ -241,8 +241,18 @@ public abstract class ClusterPropagation extends InferenceAlgorithm
         
         // gets the posterior probability of each variable
         List<Variable> variablesNoEvidence = new ArrayList<Variable> (variablesOfInterest);
+
+        // artasom
+        List<Variable> variablesOfInterestNoDecisionNoUtility = new ArrayList<Variable> (variablesOfInterest);
+        variablesOfInterestNoDecisionNoUtility.removeAll(probNet.getVariables(NodeType.DECISION));
+        variablesOfInterestNoDecisionNoUtility.removeAll(probNet.getVariables(NodeType.UTILITY));
+        variablesNoEvidence.removeAll(probNet.getVariables(NodeType.DECISION));
+        variablesNoEvidence.removeAll(probNet.getVariables(NodeType.UTILITY));
+        // artasom
+
         variablesNoEvidence.removeAll (evidence.getVariables ());
-        for (Variable variable : variablesOfInterest)
+        //for (Variable variable : variablesOfInterest)
+        for (Variable variable : variablesOfInterestNoDecisionNoUtility)
         {
             ClusterOfVariables cluster = clusterForest.getCluster (variable);
             List<Variable> variablesToKeep = new ArrayList<Variable> (1);
@@ -250,13 +260,18 @@ public abstract class ClusterPropagation extends InferenceAlgorithm
             
             
             
-            /*
 
-            ESTA MAL!!!
 
+
+            // TODO: this is necessary for SJT???
+ /*
             individualProbabilities.put (variable,
                                          (TablePotential) DiscretePotentialOperations.marginalize (cluster.getPosteriorPotential (storageLevel),
                                                                                                    variablesToKeep));*/
+            individualProbabilities.put (variable,
+                    DiscretePotentialOperations.marginalize (cluster.getPosteriorPotential (storageLevel).get(0),
+                            variablesToKeep));
+
         }
         // Normalize potentials in individualProbabilities
         for (Variable variable : variablesNoEvidence)

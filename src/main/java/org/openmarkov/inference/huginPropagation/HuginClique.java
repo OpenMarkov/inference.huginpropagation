@@ -6,16 +6,16 @@
 
 package org.openmarkov.inference.huginPropagation;
 
-import java.util.ArrayList;
-import java.util.Iterator;
-import java.util.List;
-
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.VariableType;
 import org.openmarkov.core.model.network.potential.Potential;
 import org.openmarkov.core.model.network.potential.TablePotential;
 import org.openmarkov.core.model.network.potential.operation.DiscretePotentialOperations;
 import org.openmarkov.inference.huginPropagation.ClusterPropagation.StorageLevel;
+
+import java.util.ArrayList;
+import java.util.Iterator;
+import java.util.List;
 
 /**
  * Contains a set of variables. The main difference with
@@ -66,7 +66,8 @@ public class HuginClique extends ClusterOfVariables
      * @param storageLevel <code>int</code>
      * @throws <code>PotentialOperationException</code>
      * */
-    public void distributeEvidence (StorageLevel storageLevel)
+    // TODO: this method is not adapted at all to SJT. If needed.
+     public void distributeEvidence (StorageLevel storageLevel)
     {
         for (ClusterOfVariables childClique : getChildren ())
         {
@@ -86,16 +87,25 @@ public class HuginClique extends ClusterOfVariables
             	probabilityPotentialFound = !upgoingChildMessageProbability.isUtility();
             }
                        
-            /*
+            // [a.m.]
+            /*TablePotential division = DiscretePotentialOperations.divide (posteriorMarginalized,
+                                                                     upgoingChildMessage);*/
             TablePotential division = DiscretePotentialOperations.divide (posteriorMarginalized,
-                                                                     upgoingChildMessage);
+                    upgoingChildMessage.get(0));
             List<TablePotential> potentials = new ArrayList<TablePotential> ();
             potentials.add (division);
-            potentials.add (childClique.getPosteriorPotential (storageLevel));
-            childClique.setPosteriorPotential (DiscretePotentialOperations.multiply (potentials));
-            childClique.distributeEvidence (storageLevel);
-            
+            // TODO: review this part, I don't get it... when childClique.getPosteriorPotential (storageLevel) is not null ???
+            // NOTE: it seems it is not null in the recursive part of the method
+            // [a.m.] potentials.add (childClique.getPosteriorPotential (storageLevel));
+            if (childClique.posteriorPotential != null) {
+                potentials.add(childClique.getPosteriorPotential(storageLevel).get(0));
+            }
+            // [a.m.] childClique.setPosteriorPotential (DiscretePotentialOperations.multiply (potentials));
+            List <TablePotential> childCliquePosteriorPotential = new ArrayList<>();
+            childCliquePosteriorPotential.add(DiscretePotentialOperations.multiply (potentials));
+            childClique.setPosteriorPotential(childCliquePosteriorPotential);
 
+            childClique.distributeEvidence (storageLevel);
 
             ArrayList<TablePotential> auxPotentials = new ArrayList<> ();
             auxPotentials.add (division);
@@ -104,11 +114,10 @@ public class HuginClique extends ClusterOfVariables
             // a.m. auxPotentials.add (oldChildPosteriorPotential);
             auxPotentials.addAll (oldChildPosteriorPotential);
             // a.m. childClique.setPosteriorPotential (DiscretePotentialOperations.multiply (auxPotentials));
-            childClique.setPosteriorPotential ((List<TablePotential>) DiscretePotentialOperations.multiply (auxPotentials));
+            childCliquePosteriorPotential.clear();
+            childCliquePosteriorPotential.add(DiscretePotentialOperations.multiply(auxPotentials));
+            childClique.setPosteriorPotential(childCliquePosteriorPotential);
             childClique.distributeEvidence (storageLevel);
-            */
-            
-            
         }
     }
 
