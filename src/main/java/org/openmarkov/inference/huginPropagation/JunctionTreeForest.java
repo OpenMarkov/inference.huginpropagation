@@ -282,9 +282,11 @@ public class JunctionTreeForest extends ClusterForest {
                 }
                 // There is not absortion, the separator must be checked
                 else {
+                    /*
                     System.out.println("Hugin clique: " + huginClique);
                     System.out.println("Hugin clique neighbour: " + huginCliqueNeighbor);
                     System.out.println("--");
+                    */
                     neighbourChild = isChild(huginCliqueNeighbor, huginClique);
                     originalSeparatorVariables = neighbourChild ? huginCliqueNeighbor.getSeparatorVariables() : huginClique.getSeparatorVariables();
                     updatedSeparatorVariables = new ArrayList<>();

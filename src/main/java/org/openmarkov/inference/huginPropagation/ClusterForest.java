@@ -9,10 +9,10 @@ package org.openmarkov.inference.huginPropagation;
 import org.openmarkov.core.model.graph.Graph;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.potential.Potential;
+import org.openmarkov.core.model.network.potential.TablePotential;
 
 import java.util.List;
 import java.util.Map;
-import java.util.LinkedHashMap;
 import java.util.ArrayList;
 import java.util.HashMap;
 
@@ -41,6 +41,30 @@ public abstract class ClusterForest extends Graph<ClusterOfVariables>
     // An ArrayList keeps the insertion order
     protected ArrayList <Variable> variableEliminationOrder = new ArrayList<>();
     protected ArrayList <Variable> decisionVariables = new ArrayList<>();
+
+    // ** OUTPUTS OF THE RESOLUTION PHASE **//
+    private HashMap<Variable, String> strategy = new HashMap<>();
+    private TablePotential globalUtility;
+
+    protected HashMap<Variable, String> getStrategy() {
+        return strategy;
+    }
+
+    protected void setStrategy(HashMap<Variable, String> strategy) {
+        this.strategy = strategy;
+    }
+
+    protected void addPolicyToStrategy (Variable variable, String stateName) {
+        this.strategy.put(variable, stateName);
+    }
+
+    protected TablePotential getGlobalUtility() {
+        return globalUtility;
+    }
+
+    protected void setGlobalUtility (TablePotential globalUtility) {
+        this.globalUtility = globalUtility;
+    }
 
     // Constructors
     /** Empty constructor */

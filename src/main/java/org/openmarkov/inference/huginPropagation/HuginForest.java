@@ -60,8 +60,6 @@ public class HuginForest extends ClusterForest
      * The <code>MarkovNet</code> received will be destroyed.
      * @param markovNet <code>MarkovNet</code>.
      * @param heuristic <code>EliminationHeuristic</code>.
-     * @param logFile <code>LogFile</code>.
-     * @param pNESupport <code>PNESupport</code>.
      * @throws WrongCriterionException
      * @throws NonProjectablePotentialException
      * @throws DoEditException

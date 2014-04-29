@@ -61,6 +61,16 @@ public abstract class ClusterPropagation extends InferenceAlgorithm
      */
     protected StorageLevel storageLevel = StorageLevel.MEDIUM;
 
+    public HashMap<Variable, String> getStrategy() {
+        return clusterForest.getStrategy();
+    }
+
+    @Override
+    public TablePotential getGlobalUtility() throws IncompatibleEvidenceException,
+            UnexpectedInferenceException {
+        return clusterForest.getGlobalUtility();
+    }
+
     // Constructor
     /**
      * @param probNet <code>ProbNet</code>.
@@ -139,14 +149,6 @@ public abstract class ClusterPropagation extends InferenceAlgorithm
     }
 
     @Override
-    public TablePotential getGlobalUtility ()
-        throws IncompatibleEvidenceException
-    {
-        // TODO Auto-generated method stub
-        return null;
-    }
-
-    @Override
     public HashMap<Variable, TablePotential> getProbsAndUtilities ()
         throws IncompatibleEvidenceException
     {
@@ -192,29 +194,6 @@ public abstract class ClusterPropagation extends InferenceAlgorithm
 	}
         */
 
-        
-        // DUDA: ORDEN DE ELIMINACIÓN NECESARIO???
-        
-        // EL ORDEN HAY QUE IMPLEMENTARLO EN ???
-        
-        // *******  
-        // propagateProbabilities()
-        // *********
-        
-        
-        // Sí, el orden de eliminación es importante... Es
-        // necesario seguir el que se ha establcido en la creación del bosque
-        
-        // Básicamente parece lo mismo (quizá salvo el orden) y comprobar si marginalizar o maximizar... ¿Se lo tragará el sistema?
-        // porque claro... No es "individualProbabilities.put" o sí...Mmmm.
-        
-        
-        
-        
-        
-        // Compile prior potentials... What happens when this faces utility nodes... ???
-        // we cannot yet "maximize", can we?
-        // TODO: check if neccesary to send to compilePriorPotentials clusterForestVariableEliminationOrder. Now, it is NOT done!
         if (!netCompiled)
         {
             compilePriorPotentials ();
@@ -257,11 +236,6 @@ public abstract class ClusterPropagation extends InferenceAlgorithm
             ClusterOfVariables cluster = clusterForest.getCluster (variable);
             List<Variable> variablesToKeep = new ArrayList<Variable> (1);
             variablesToKeep.add (variable);
-            
-            
-            
-
-
 
             // TODO: this is necessary for SJT???
  /*
@@ -628,5 +602,5 @@ public abstract class ClusterPropagation extends InferenceAlgorithm
 		}
 
 	}
-	
+
 }

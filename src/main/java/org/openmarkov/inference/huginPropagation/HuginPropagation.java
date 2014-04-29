@@ -24,8 +24,8 @@ import java.util.List;
  * @author fjdiez
  * @version 1.0
  * @since OpenMarkov 1.0
- * @see openmarkov.graphs.Graph
- * @see openmarkov.inference.heuristics.CanoMoralElimination
+ * @see org.openmarkov.core.model.graph
+ * @see org.openmarkov.inference.heuristic.CanoMoralElimination
  * @see openmarkov.networks.EvidenceCase
  * @see openmarkov.networks.Finding
  */

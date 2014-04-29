@@ -201,9 +201,9 @@ public abstract class ClusterOfVariables
         // that all the potentials (chance and utility)
         // have been reduced to one per clique
 
-    	List<TablePotential> utilityPriorPotentials = new ArrayList<>();
+    	//List<TablePotential> utilityPriorPotentials = new ArrayList<>();
 
-        utilityPriorPotentials.add(priorPotentials.get(utilityPotentialPosition));
+        //utilityPriorPotentials.add(priorPotentials.get(utilityPotentialPosition));
     	/*
         for (TablePotential pPotential : potentials) {
     		if (pPotential.getPotentialRole() == PotentialRole.UTILITY) {
@@ -293,7 +293,11 @@ public abstract class ClusterOfVariables
         ArrayList<Variable> clusterForestDecisionVariables = clusterForest.getDecisionVariables();
         ArrayList<Variable> clusterForestVariableEliminationOrder = clusterForest.getVariableEliminationOrder();
 
-            // Todo: this will not fit merging SJT & HuginForest... It will be null or size 0 (HuginForest) and still need to come in...
+        List<GTablePotential<Choice>> gResult;
+        String policy;
+        int[] configuration = null;
+
+        // Todo: this will not fit merging SJT & HuginForest... It will be null or size 0 (HuginForest) and still need to come in...
             if (clusterForestVariableEliminationOrder != null) {
                 if (clusterForestVariableEliminationOrder.size() > 0) {
 
@@ -328,11 +332,19 @@ public abstract class ClusterOfVariables
                     chanceMarginalizedMaximizedPotential = posteriorPotential.get(probabilityPotentialPosition);
                     utilityMarginalizedMaximizedPotential = posteriorPotential.get(utilityPotentialPosition);
 
-                    List<GTablePotential<Choice>> gResult = new ArrayList<>();
+                    gResult = new ArrayList<>();
 
                     for (Variable variable : variablesBeingEliminatedOrdered) { // chanceVariablesBeingEliminatedOrdered) {
                         if (clusterForestDecisionVariables.contains(variable)) {
                             chanceMarginalizedMaximizedPotential = (TablePotential) DiscretePotentialOperations.maximize(chanceMarginalizedMaximizedPotential, variable)[0];
+
+                            // Add policy to ClusterForest
+                            policy = getStrongJunctionTreePolicy(utilityMarginalizedMaximizedPotential,variable);
+                            this.clusterForest.addPolicyToStrategy(variable,policy);
+                            /* configuration = utilityPotential.getConfiguration(maxValuePos);
+                            protected policy = variable.getStateName(configuration[variablePos]);
+                            this.strategy.put(variable, variable.getStateName(evidence.getState(variable))); */
+
                             utilityMarginalizedMaximizedPotential = (TablePotential) DiscretePotentialOperations.maximize(utilityMarginalizedMaximizedPotential, variable)[0];
                             gResult.add((GTablePotential<Choice>) DiscretePotentialOperations.maximize(utilityMarginalizedMaximizedPotential, variable)[1]);
                         } else {
@@ -361,6 +373,11 @@ public abstract class ClusterOfVariables
                             upgoingMessage.get(probabilityPotentialPosition)));*/
                         upgoingMessage.set(utilityPotentialPosition, DiscretePotentialOperations.divide(utilityMarginalizedMaximizedPotential,
                                 chanceMarginalizedMaximizedPotential));
+                    }
+
+                    // Store global utility if it is the root clique
+                    if (isRootClique) {
+                        this.clusterForest.setGlobalUtility(utilityMarginalizedMaximizedPotential);
                     }
 
                 }
@@ -400,6 +417,53 @@ public abstract class ClusterOfVariables
         return collectedEvidence;
     }
 
+    /**
+     * @param utilityPotential The utility potentials already summed up
+     * @param variable (decision that is being eliminated)
+     * @return A string with the decision and the value that maximizes the decision that is being removed in the ProbNet
+     */
+    private String getStrongJunctionTreePolicy(TablePotential utilityPotential, Variable variable) {
+
+        List<Variable> variables;
+        int[] configuration = null;
+        double[] values;
+        double maxValue;
+        int maxValuePos;
+        int variablePos; // Position of the variable in the potential
+        String policy = null;
+
+
+        // If the potential of the utility is null is because this decision variable
+        // has already an imposed policy
+        // Or it can be the last variable, so the utility will not be null
+        if (utilityPotential != null && utilityPotential.getVariables().contains(variable)) {
+            variables = utilityPotential.getVariables();
+            variablePos = variables.indexOf(variable);
+
+            values = utilityPotential.getValues();
+
+            maxValue = values[0];
+            maxValuePos = 0;
+
+            // Finding the position of the maximum utility
+            for (int iValues = 1; iValues<values.length ; iValues++) {
+                if (values[iValues] > maxValue) {
+                    maxValue = values[iValues];
+                    maxValuePos = iValues;
+                }
+            }
+
+            configuration = utilityPotential.getConfiguration(maxValuePos);
+
+            //policy = variable.getName() + "=" + variable.getStateName(configuration[variablePos]);
+            policy = variable.getStateName(configuration[variablePos]);
+        }
+
+        return policy;
+
+
+    }
+
     List<TablePotential> getPotentials (List<List<TablePotential>> potentials, PotentialRole potentialRole) {
         List<TablePotential> potentialsByRole = new ArrayList<>();
         int position;
@@ -411,7 +475,10 @@ public abstract class ClusterOfVariables
         }
 
         for (List<TablePotential> potential : potentials) {
-            potentialsByRole.add(potential.get(position));
+            // If the potential does not exist, it is because it is a nill potential
+            if (potential.size() > position) {
+                potentialsByRole.add(potential.get(position));
+            }
         }
         return potentialsByRole;
     }
@@ -612,16 +679,20 @@ public abstract class ClusterOfVariables
             	TablePotential priorPotential = DiscretePotentialOperations.multiply (priorPotentials);
                 priorPotentials.clear ();
                 priorPotentials.add (priorPotential);
-
-                // @@@
-                // artasom
-                // Utilities are added
+            }
+            // @@@
+            // artasom
+            // Utilities are added
+            if (utilityPriorPotentials.size() > 1) {
                 TablePotential utilityPriorPotential = DiscretePotentialOperations.sum(utilityPriorPotentials);
                 priorPotentials.add(utilityPriorPotential);
-                // artasom
-                // @@@
-
             }
+            // The utility needs to be put back
+            else {
+                priorPotentials.add(utilityPriorPotentials.get(0));
+            }
+            // artasom
+            // @@@
         }
         else
         { // no root clique, with separator
