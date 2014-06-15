@@ -99,8 +99,7 @@ public class JunctionTreeForest extends ClusterForest {
         // unregister heuristic
         this.markovNet.getPNESupport().removeUndoableEditListener(heuristic);
         // The markov network is optimized
-        // From clusterforest -> cliqueforest...
-        // TODO: Another class ?!?!?!?!?!?!
+        // From clusterforest -> cliqueforest
         convertClusterForestToCliqueForest();
     }
 

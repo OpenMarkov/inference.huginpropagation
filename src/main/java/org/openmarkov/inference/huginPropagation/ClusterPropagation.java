@@ -12,8 +12,6 @@ import org.openmarkov.core.inference.InferenceAlgorithm;
 import org.openmarkov.core.inference.PartialOrder;
 import org.openmarkov.core.inference.heuristic.EliminationHeuristic;
 import org.openmarkov.core.inference.heuristic.HeuristicFactory;
-import org.openmarkov.core.io.ProbNetWriter;
-import org.openmarkov.core.io.format.annotation.FormatManager;
 import org.openmarkov.core.model.network.*;
 import org.openmarkov.core.model.network.potential.EvidencePotentials;
 import org.openmarkov.core.model.network.potential.Potential;
@@ -23,8 +21,6 @@ import org.openmarkov.core.model.network.potential.operation.DiscretePotentialOp
 import org.openmarkov.core.model.network.type.BayesianNetworkType;
 import org.openmarkov.core.model.network.type.InfluenceDiagramType;
 import org.openmarkov.inference.heuristic.minimalFillIn.MinimalFillIn;
-
-import java.util.Date;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -464,9 +460,6 @@ public abstract class ClusterPropagation extends InferenceAlgorithm
         		drawInformationalLinks(probNet);
         	}
 
-
-            WriteTemporalNetwork(probNet);
-
             ProbNet markovNet = UtilMarkovNet.buildMarkovNet (probNet.getPotentials ());
             
             if (probNet.getNetworkType ().equals (InfluenceDiagramType.getUniqueInstance ())) {
@@ -578,7 +571,6 @@ public abstract class ClusterPropagation extends InferenceAlgorithm
 			// The informational links have to be drawn from the previous decision to the following one.
 			// Thus, we need the variables ordered.
 			PartialOrder partialOrder = new PartialOrder(probNet);
-
 			// Once we have them, we can iterate over them to draw the links
 			for (List<Variable> partialOrderList : partialOrder.getOrder()) {
 				variable = partialOrderList.get(0);
@@ -600,25 +592,7 @@ public abstract class ClusterPropagation extends InferenceAlgorithm
 				}
 			}
 		} catch (WrongGraphStructureException | NodeNotFoundException e) {
-			// TODO Auto-generated catch block
 			e.printStackTrace();
 		}
-
 	}
-
-    private void WriteTemporalNetwork (ProbNet probNet) {
-        String fileExtension = "pgmx";
-        // Instantiate a Date object
-        Date date = new Date(System.currentTimeMillis());
-        String dateString = date.toString();
-        FormatManager formatManager = FormatManager.getInstance ();
-        ProbNetWriter probNetWriter = formatManager.getProbNetWriter (fileExtension);
-        try {
-            probNetWriter.writeProbNet("/Users/artasom/0Markov/0decimalerrors/temporal" + date + ".pgmx", probNet, new ArrayList<EvidenceCase>());
-        } catch (WriterException e) {
-            e.printStackTrace();
-        }
-
-    }
-
 }
