@@ -66,7 +66,6 @@ public class HuginClique extends ClusterOfVariables
      * @param storageLevel <code>int</code>
      * @throws <code>PotentialOperationException</code>
      * */
-    // TODO: this method is not adapted at all to SJT. If needed.
      public void distributeEvidence (StorageLevel storageLevel)
     {
         for (ClusterOfVariables childClique : getChildren ())
@@ -94,7 +93,6 @@ public class HuginClique extends ClusterOfVariables
                     upgoingChildMessage.get(0));
             List<TablePotential> potentials = new ArrayList<TablePotential> ();
             potentials.add (division);
-            // TODO: review this part, I don't get it... when childClique.getPosteriorPotential (storageLevel) is not null ???
             // NOTE: it seems it is not null in the recursive part of the method
             // [a.m.] potentials.add (childClique.getPosteriorPotential (storageLevel));
             if (childClique.posteriorPotential != null) {

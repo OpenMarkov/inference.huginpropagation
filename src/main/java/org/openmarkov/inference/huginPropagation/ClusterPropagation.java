@@ -12,6 +12,8 @@ import org.openmarkov.core.inference.InferenceAlgorithm;
 import org.openmarkov.core.inference.PartialOrder;
 import org.openmarkov.core.inference.heuristic.EliminationHeuristic;
 import org.openmarkov.core.inference.heuristic.HeuristicFactory;
+import org.openmarkov.core.io.ProbNetWriter;
+import org.openmarkov.core.io.format.annotation.FormatManager;
 import org.openmarkov.core.model.network.*;
 import org.openmarkov.core.model.network.potential.EvidencePotentials;
 import org.openmarkov.core.model.network.potential.Potential;
@@ -21,6 +23,8 @@ import org.openmarkov.core.model.network.potential.operation.DiscretePotentialOp
 import org.openmarkov.core.model.network.type.BayesianNetworkType;
 import org.openmarkov.core.model.network.type.InfluenceDiagramType;
 import org.openmarkov.inference.heuristic.minimalFillIn.MinimalFillIn;
+
+import java.util.Date;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -372,7 +376,6 @@ public abstract class ClusterPropagation extends InferenceAlgorithm
             // collects the evidence and assigns the resulting potential
             // as the posterior potential of this root cluster
             // am TablePotential collectedEvidence = cluster.collectEvidence (storageLevel);
-            // TODO: send elimination order??? I am keen to think yes
             List<TablePotential> collectedEvidence = cluster.collectEvidence (storageLevel);
             cluster.setPosteriorPotential (collectedEvidence);
             cluster.distributeEvidence (storageLevel);
@@ -460,7 +463,10 @@ public abstract class ClusterPropagation extends InferenceAlgorithm
         	if (probNet.getNetworkType ().equals (InfluenceDiagramType.getUniqueInstance ())) {
         		drawInformationalLinks(probNet);
         	}
-        	
+
+
+            WriteTemporalNetwork(probNet);
+
             ProbNet markovNet = UtilMarkovNet.buildMarkovNet (probNet.getPotentials ());
             
             if (probNet.getNetworkType ().equals (InfluenceDiagramType.getUniqueInstance ())) {
@@ -481,9 +487,6 @@ public abstract class ClusterPropagation extends InferenceAlgorithm
 		    // With both the markov network and the heuristic, a cluster forest is created
             clusterForest = createForest (markovNet, heuristic, (ArrayList<Variable>) probNet.getVariables(NodeType.DECISION));
 
-
-            // TODO: send elimination order???
-            // TODO: include in the compilation of prior potentials a sum of the utility potentials...
             // Multiply prior potentials in each clique to form one prior potential
             for (ClusterOfVariables rootCluster : clusterForest.getRootClusters ()) {
                 rootCluster.compilePriorPotentials ();
@@ -602,5 +605,20 @@ public abstract class ClusterPropagation extends InferenceAlgorithm
 		}
 
 	}
+
+    private void WriteTemporalNetwork (ProbNet probNet) {
+        String fileExtension = "pgmx";
+        // Instantiate a Date object
+        Date date = new Date(System.currentTimeMillis());
+        String dateString = date.toString();
+        FormatManager formatManager = FormatManager.getInstance ();
+        ProbNetWriter probNetWriter = formatManager.getProbNetWriter (fileExtension);
+        try {
+            probNetWriter.writeProbNet("/Users/artasom/0Markov/0decimalerrors/temporal" + date + ".pgmx", probNet, new ArrayList<EvidenceCase>());
+        } catch (WriterException e) {
+            e.printStackTrace();
+        }
+
+    }
 
 }

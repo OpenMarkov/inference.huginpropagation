@@ -12,6 +12,7 @@ import org.openmarkov.core.inference.heuristic.EliminationHeuristic;
 import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.Variable;
+import org.openmarkov.core.model.network.potential.Intervention;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -44,6 +45,11 @@ public class HuginPropagation extends ClusterPropagation
         throws NotEvaluableNetworkException
     {
         super (probNet);
+    }
+
+    @Override
+    public Intervention getOptimalStrategy() throws IncompatibleEvidenceException, UnexpectedInferenceException {
+        return null;
     }
 
     // Methods
