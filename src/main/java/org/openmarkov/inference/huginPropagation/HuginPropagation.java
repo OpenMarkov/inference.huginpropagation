@@ -11,13 +11,17 @@ import java.util.List;
 import org.openmarkov.core.exception.CanNotDoEditException;
 import org.openmarkov.core.exception.ConstraintViolationException;
 import org.openmarkov.core.exception.DoEditException;
+import org.openmarkov.core.exception.IncompatibleEvidenceException;
 import org.openmarkov.core.exception.NonProjectablePotentialException;
 import org.openmarkov.core.exception.NotEvaluableNetworkException;
+import org.openmarkov.core.exception.UnexpectedInferenceException;
 import org.openmarkov.core.exception.WrongCriterionException;
 import org.openmarkov.core.inference.annotation.InferenceAnnotation;
 import org.openmarkov.core.inference.heuristic.EliminationHeuristic;
 import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.ProbNet;
+import org.openmarkov.core.model.network.potential.Intervention;
+import org.openmarkov.core.model.network.type.BayesianNetworkType;
 
 /**
  * Create objects for Hugin algorithm inference. This class is nearly empty
@@ -104,4 +108,16 @@ public class HuginPropagation extends ClusterPropagation
     {
         return new HuginForest (markovNet, heuristic);
     }
+    
+	public static void checkEvaluability(ProbNet probNet) throws NotEvaluableNetworkException {
+		if(!probNet.getNetworkType().equals(BayesianNetworkType.getUniqueInstance()))
+			throw new NotEvaluableNetworkException("Hugin propagation can currently only evaluate Bayesian networks.");
+	}
+
+	@Override
+	public Intervention getOptimalStrategy() throws IncompatibleEvidenceException,
+			UnexpectedInferenceException {
+		// TODO Auto-generated method stub
+		return null;
+	}
 }
