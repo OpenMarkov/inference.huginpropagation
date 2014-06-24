@@ -17,6 +17,7 @@ import org.openmarkov.core.model.network.potential.operation.PotentialOperations
 import org.openmarkov.inference.huginPropagation.ClusterPropagation.StorageLevel;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 /**
@@ -202,7 +203,7 @@ public abstract class ClusterOfVariables
         // [a.m.] TablePotential collectedEvidence = null;
         List<TablePotential> collectedEvidence;
 
-        // With the introducction of IDs, the potentials cannot just be multiplied
+        // With the introduction of IDs, the potentials cannot just be multiplied
         //posteriorPotential = DiscretePotentialOperations.multiply (potentials);
         posteriorPotential = new ArrayList<>();
 
@@ -243,7 +244,7 @@ public abstract class ClusterOfVariables
 
         // ϕs = ∑(Cj\s) ϕCj
         // ψs = ∑(Cj\s) ϕCj * ψCj
-        // Where ∑ is marginalization operation. Summation if probability nodes and maximization function for decision nodes
+        // Where ∑ is a "marginalization operation" (jensen1994b). Summation if probability nodes and maximization function for decision nodes
 
         List<Variable> variablesBeingEliminated;
         List<Variable> variablesBeingEliminatedOrdered;
@@ -280,6 +281,12 @@ public abstract class ClusterOfVariables
                 utilityMarginalizedMaximizedPotential = posteriorPotential.get(utilityPotentialPosition);
                 // Initializing the variable that will store the maximization
                 gResult = new ArrayList<>();
+
+                // For the second operation
+                // ψs = ∑(Cj\s) ϕCj * ψCj
+                // we need the multiplication of both potentials
+                utilityMarginalizedMaximizedPotential = DiscretePotentialOperations.multiply(Arrays.asList(chanceMarginalizedMaximizedPotential,utilityMarginalizedMaximizedPotential));
+
                 // We iterate over the variables that are to be eliminated, in order
                 for (Variable variable : variablesBeingEliminatedOrdered) {
                     // Should it be a decision variable
@@ -294,7 +301,8 @@ public abstract class ClusterOfVariables
                         utilityMarginalizedMaximizedPotential = (TablePotential) DiscretePotentialOperations.maximize(utilityMarginalizedMaximizedPotential, variable)[0];
                         gResult.add((GTablePotential<Choice>) DiscretePotentialOperations.maximize(utilityMarginalizedMaximizedPotential, variable)[1]);
                     } else {
-                        // If this branch of the code is reached, the variable is
+                        // If this branch of the code is reached, the variable is a chance node
+                        // and therefore the operation is summation (marginalize in OpenMarkov)
                         chanceMarginalizedMaximizedPotential = DiscretePotentialOperations.marginalize(chanceMarginalizedMaximizedPotential, variable);
                         utilityMarginalizedMaximizedPotential = DiscretePotentialOperations.marginalize(utilityMarginalizedMaximizedPotential, variable);
                     }
@@ -317,8 +325,10 @@ public abstract class ClusterOfVariables
                 if (!isRootClique) {
 /*                    upgoingMessage.set(utilityPotentialPosition, DiscretePotentialOperations.divide(upgoingMessage.get(utilityPotentialPosition),
                             upgoingMessage.get(probabilityPotentialPosition)));*/
+
                     upgoingMessage.set(utilityPotentialPosition, DiscretePotentialOperations.divide(utilityMarginalizedMaximizedPotential,
                             chanceMarginalizedMaximizedPotential));
+
                 }
                 // Store global utility if it is the root clique
                 if (isRootClique) {

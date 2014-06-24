@@ -89,8 +89,11 @@ public class HuginClique extends ClusterOfVariables
             // [a.m.]
             /*TablePotential division = DiscretePotentialOperations.divide (posteriorMarginalized,
                                                                      upgoingChildMessage);*/
-            TablePotential division = DiscretePotentialOperations.divide (posteriorMarginalized,
-                    upgoingChildMessage.get(0));
+            TablePotential division = null;
+
+            division = DiscretePotentialOperations.divide(posteriorMarginalized,
+                        upgoingChildMessage.get(0));
+
             List<TablePotential> potentials = new ArrayList<TablePotential> ();
             potentials.add (division);
             // NOTE: it seems it is not null in the recursive part of the method
