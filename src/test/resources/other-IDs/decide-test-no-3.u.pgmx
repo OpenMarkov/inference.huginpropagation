@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ProbModelXML formatVersion="0.2.0">
+  <ProbNet type="InfluenceDiagram">
+    <Comment><![CDATA[<<Double click to add/modify comment>>]]></Comment>
+    <Variables>
+      <Variable name="Disease" type="finiteStates" role="chance" isInput="false">
+        <Coordinates x="215" y="22" />
+        <Precision>0.01</Precision>
+        <States>
+          <State name="absent" />
+          <State name="present" />
+        </States>
+      </Variable>
+      <Variable name="Test" type="finiteStates" role="chance" isInput="false">
+        <Coordinates x="472" y="87" />
+        <Precision>0.01</Precision>
+        <States>
+          <State name="not done" />
+          <State name="negative" />
+          <State name="positive" />
+        </States>
+      </Variable>
+      <Variable name="Therapy" type="finiteStates" role="decision" isInput="false">
+        <Coordinates x="600" y="156" />
+        <Precision>0.01</Precision>
+        <States>
+          <State name="no" />
+          <State name="yes" />
+        </States>
+      </Variable>
+      <Variable name="Dec:Test" type="finiteStates" role="decision" isInput="false">
+        <Coordinates x="811" y="64" />
+        <Precision>0.01</Precision>
+        <States>
+          <State name="no" />
+          <State name="yes" />
+        </States>
+      </Variable>
+      <Variable name="U" type="numeric" role="utility" isInput="false">
+        <Coordinates x="537" y="322" />
+        <Precision>0.01</Precision>
+        <States>
+          <State name="" />
+        </States>
+      </Variable>
+      <Variable name="U1" type="numeric" role="utility" isInput="false">
+        <Coordinates x="766" y="171" />
+        <Precision>0.01</Precision>
+        <States>
+          <State name="" />
+        </States>
+      </Variable>
+      <Variable name="U2" type="numeric" role="utility" isInput="false">
+        <Coordinates x="878" y="174" />
+        <Precision>0.01</Precision>
+        <States>
+          <State name="" />
+        </States>
+      </Variable>
+      <Variable name="U3" type="numeric" role="utility" isInput="false">
+        <Coordinates x="605" y="327" />
+        <Precision>0.01</Precision>
+        <States>
+          <State name="" />
+        </States>
+      </Variable>
+    </Variables>
+    <Links>
+      <Link directed="true">
+        <Variable name="Disease" />
+        <Variable name="Test" />
+      </Link>
+      <Link directed="true">
+        <Variable name="Disease" />
+        <Variable name="U" />
+      </Link>
+      <Link directed="true">
+        <Variable name="Disease" />
+        <Variable name="U3" />
+      </Link>
+      <Link directed="true">
+        <Variable name="Test" />
+        <Variable name="Therapy" />
+      </Link>
+      <Link directed="true">
+        <Variable name="Therapy" />
+        <Variable name="U" />
+      </Link>
+      <Link directed="true">
+        <Variable name="Therapy" />
+        <Variable name="U3" />
+      </Link>
+      <Link directed="true">
+        <Variable name="Dec:Test" />
+        <Variable name="Test" />
+      </Link>
+      <Link directed="true">
+        <Variable name="Dec:Test" />
+        <Variable name="U1" />
+      </Link>
+      <Link directed="true">
+        <Variable name="Dec:Test" />
+        <Variable name="U2" />
+      </Link>
+    </Links>
+    <Potentials>
+      <Potential type="Table" role="conditionalProbability">
+        <Variables>
+          <Variable name="Disease" />
+        </Variables>
+        <Values>0.93 0.07</Values>
+      </Potential>
+      <Potential type="Table" role="conditionalProbability">
+        <Variables>
+          <Variable name="Test" />
+          <Variable name="Dec:Test" />
+          <Variable name="Disease" />
+        </Variables>
+        <Values>1.0 0.0 0.0 0.0 0.97 0.03 1.0 0.0 0.0 0.0 0.09 0.91</Values>
+      </Potential>
+      <Potential type="Table" role="utility">
+        <UtilityVariable name="U" />
+        <Variables>
+          <Variable name="Therapy" />
+          <Variable name="Disease" />
+        </Variables>
+        <Values>50.0 45.0 15.0 40.0</Values>
+      </Potential>
+      <Potential type="Table" role="utility">
+        <UtilityVariable name="U1" />
+        <Variables>
+          <Variable name="Dec:Test" />
+        </Variables>
+        <Values>0.0 -1.0</Values>
+      </Potential>
+      <Potential type="Table" role="utility">
+        <UtilityVariable name="U2" />
+        <Variables>
+          <Variable name="Dec:Test" />
+        </Variables>
+        <Values>0.0 -1.0</Values>
+      </Potential>
+      <Potential type="Table" role="utility">
+        <UtilityVariable name="U3" />
+        <Variables>
+          <Variable name="Therapy" />
+          <Variable name="Disease" />
+        </Variables>
+        <Values>50.0 45.0 15.0 40.0</Values>
+      </Potential>
+    </Potentials>
+    <AdditionalProperties />
+  </ProbNet>
+</ProbModelXML>
+

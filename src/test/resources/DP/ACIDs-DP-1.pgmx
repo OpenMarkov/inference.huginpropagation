@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ProbModelXML formatVersion="0.2.0">
+  <ProbNet type="InfluenceDiagram">
+    <Variables>
+      <Variable name="X1" type="finiteStates" role="chance" isInput="false">
+        <Coordinates x="50" y="50" />
+        <Unit />
+        <Precision>0.01</Precision>
+        <States>
+          <State name="present" />
+          <State name="absent" />
+        </States>
+      </Variable>
+      <Variable name="X2" type="finiteStates" role="chance" isInput="false">
+        <Coordinates x="130" y="50" />
+        <Unit />
+        <Precision>0.01</Precision>
+        <States>
+          <State name="present" />
+          <State name="absent" />
+        </States>
+      </Variable>
+      <Variable name="D1" type="finiteStates" role="decision" isInput="false">
+        <Coordinates x="210" y="50" />
+        <Unit />
+        <Precision>0.01</Precision>
+        <States>
+          <State name="yes" />
+          <State name="no" />
+        </States>
+      </Variable>
+      <Variable name="U0" type="numeric" role="utility" isInput="false">
+        <Coordinates x="50" y="115" />
+        <Unit />
+        <Precision>0.0</Precision>
+      </Variable>
+    </Variables>
+    <Links>
+      <Link directed="true">
+        <Variable name="X1" />
+        <Variable name="X2" />
+      </Link>
+      <Link directed="true">
+        <Variable name="X1" />
+        <Variable name="U0" />
+      </Link>
+      <Link directed="true">
+        <Variable name="X2" />
+        <Variable name="D1" />
+      </Link>
+      <Link directed="true">
+        <Variable name="D1" />
+        <Variable name="U0" />
+      </Link>
+    </Links>
+    <Potentials>
+      <Potential type="Table" role="conditionalProbability">
+        <Variables>
+          <Variable name="X1" />
+        </Variables>
+        <Values>0.01811 0.98189</Values>
+      </Potential>
+      <Potential type="Table" role="conditionalProbability">
+        <Variables>
+          <Variable name="X2" />
+          <Variable name="X1" />
+        </Variables>
+        <Values>0.40612 0.59388 0.47788 0.52212</Values>
+      </Potential>
+      <Potential type="Table" role="utility">
+        <UtilityVariable name="U0" />
+        <Variables>
+          <Variable name="X1" />
+          <Variable name="D1" />
+        </Variables>
+        <Values>0.7323 0.40182 0.1606 0.77905</Values>
+      </Potential>
+    </Potentials>
+    <AdditionalProperties />
+  </ProbNet>
+</ProbModelXML>

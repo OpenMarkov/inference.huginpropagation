@@ -1,0 +1,354 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ProbModelXML formatVersion="0.2.0">
+  <ProbNet type="InfluenceDiagram">
+    <Variables>
+      <Variable name="X1" type="finiteStates" role="chance" isInput="false">
+        <Coordinates x="50" y="50" />
+        <Unit />
+        <Precision>0.01</Precision>
+        <States>
+          <State name="present" />
+          <State name="absent" />
+        </States>
+      </Variable>
+      <Variable name="X2" type="finiteStates" role="chance" isInput="false">
+        <Coordinates x="130" y="50" />
+        <Unit />
+        <Precision>0.01</Precision>
+        <States>
+          <State name="present" />
+          <State name="absent" />
+        </States>
+      </Variable>
+      <Variable name="D1" type="finiteStates" role="decision" isInput="false">
+        <Coordinates x="210" y="50" />
+        <Unit />
+        <Precision>0.01</Precision>
+        <States>
+          <State name="yes" />
+          <State name="no" />
+        </States>
+      </Variable>
+      <Variable name="X3" type="finiteStates" role="chance" isInput="false">
+        <Coordinates x="290" y="50" />
+        <Unit />
+        <Precision>0.01</Precision>
+        <States>
+          <State name="positive" />
+          <State name="negative" />
+          <State name="notDone" />
+        </States>
+      </Variable>
+      <Variable name="D2" type="finiteStates" role="decision" isInput="false">
+        <Coordinates x="370" y="50" />
+        <Unit />
+        <Precision>0.01</Precision>
+        <States>
+          <State name="yes" />
+          <State name="no" />
+        </States>
+      </Variable>
+      <Variable name="X4" type="finiteStates" role="chance" isInput="false">
+        <Coordinates x="450" y="50" />
+        <Unit />
+        <Precision>0.01</Precision>
+        <States>
+          <State name="positive" />
+          <State name="negative" />
+          <State name="notDone" />
+        </States>
+      </Variable>
+      <Variable name="D3" type="finiteStates" role="decision" isInput="false">
+        <Coordinates x="530" y="50" />
+        <Unit />
+        <Precision>0.01</Precision>
+        <States>
+          <State name="yes" />
+          <State name="no" />
+        </States>
+      </Variable>
+      <Variable name="X5" type="finiteStates" role="chance" isInput="false">
+        <Coordinates x="610" y="50" />
+        <Unit />
+        <Precision>0.01</Precision>
+        <States>
+          <State name="positive" />
+          <State name="negative" />
+          <State name="notDone" />
+        </States>
+      </Variable>
+      <Variable name="D4" type="finiteStates" role="decision" isInput="false">
+        <Coordinates x="690" y="50" />
+        <Unit />
+        <Precision>0.01</Precision>
+        <States>
+          <State name="yes" />
+          <State name="no" />
+        </States>
+      </Variable>
+      <Variable name="X6" type="finiteStates" role="chance" isInput="false">
+        <Coordinates x="770" y="50" />
+        <Unit />
+        <Precision>0.01</Precision>
+        <States>
+          <State name="positive" />
+          <State name="negative" />
+          <State name="notDone" />
+        </States>
+      </Variable>
+      <Variable name="D5" type="finiteStates" role="decision" isInput="false">
+        <Coordinates x="50" y="115" />
+        <Unit />
+        <Precision>0.01</Precision>
+        <States>
+          <State name="yes" />
+          <State name="no" />
+        </States>
+      </Variable>
+      <Variable name="X7" type="finiteStates" role="chance" isInput="false">
+        <Coordinates x="130" y="115" />
+        <Unit />
+        <Precision>0.01</Precision>
+        <States>
+          <State name="positive" />
+          <State name="negative" />
+          <State name="notDone" />
+        </States>
+      </Variable>
+      <Variable name="D6" type="finiteStates" role="decision" isInput="false">
+        <Coordinates x="210" y="115" />
+        <Unit />
+        <Precision>0.01</Precision>
+        <States>
+          <State name="yes" />
+          <State name="no" />
+        </States>
+      </Variable>
+      <Variable name="X8" type="finiteStates" role="chance" isInput="false">
+        <Coordinates x="290" y="115" />
+        <Unit />
+        <Precision>0.01</Precision>
+        <States>
+          <State name="positive" />
+          <State name="negative" />
+          <State name="notDone" />
+        </States>
+      </Variable>
+      <Variable name="D7" type="finiteStates" role="decision" isInput="false">
+        <Coordinates x="370" y="115" />
+        <Unit />
+        <Precision>0.01</Precision>
+        <States>
+          <State name="yes" />
+          <State name="no" />
+        </States>
+      </Variable>
+      <Variable name="X9" type="finiteStates" role="chance" isInput="false">
+        <Coordinates x="450" y="115" />
+        <Unit />
+        <Precision>0.01</Precision>
+        <States>
+          <State name="positive" />
+          <State name="negative" />
+          <State name="notDone" />
+        </States>
+      </Variable>
+      <Variable name="D8" type="finiteStates" role="decision" isInput="false">
+        <Coordinates x="530" y="115" />
+        <Unit />
+        <Precision>0.01</Precision>
+        <States>
+          <State name="yes" />
+          <State name="no" />
+        </States>
+      </Variable>
+      <Variable name="U0" type="numeric" role="utility" isInput="false">
+        <Coordinates x="610" y="115" />
+        <Unit />
+        <Precision>0.0</Precision>
+      </Variable>
+    </Variables>
+    <Links>
+      <Link directed="true">
+        <Variable name="X1" />
+        <Variable name="X2" />
+      </Link>
+      <Link directed="true">
+        <Variable name="X1" />
+        <Variable name="U0" />
+      </Link>
+      <Link directed="true">
+        <Variable name="X1" />
+        <Variable name="X3" />
+      </Link>
+      <Link directed="true">
+        <Variable name="X1" />
+        <Variable name="X4" />
+      </Link>
+      <Link directed="true">
+        <Variable name="X1" />
+        <Variable name="X5" />
+      </Link>
+      <Link directed="true">
+        <Variable name="X1" />
+        <Variable name="X6" />
+      </Link>
+      <Link directed="true">
+        <Variable name="X1" />
+        <Variable name="X7" />
+      </Link>
+      <Link directed="true">
+        <Variable name="X1" />
+        <Variable name="X8" />
+      </Link>
+      <Link directed="true">
+        <Variable name="X1" />
+        <Variable name="X9" />
+      </Link>
+      <Link directed="true">
+        <Variable name="X2" />
+        <Variable name="D1" />
+      </Link>
+      <Link directed="true">
+        <Variable name="D1" />
+        <Variable name="X3" />
+      </Link>
+      <Link directed="true">
+        <Variable name="X3" />
+        <Variable name="D2" />
+      </Link>
+      <Link directed="true">
+        <Variable name="D2" />
+        <Variable name="X4" />
+      </Link>
+      <Link directed="true">
+        <Variable name="X4" />
+        <Variable name="D3" />
+      </Link>
+      <Link directed="true">
+        <Variable name="D3" />
+        <Variable name="X5" />
+      </Link>
+      <Link directed="true">
+        <Variable name="X5" />
+        <Variable name="D4" />
+      </Link>
+      <Link directed="true">
+        <Variable name="D4" />
+        <Variable name="X6" />
+      </Link>
+      <Link directed="true">
+        <Variable name="X6" />
+        <Variable name="D5" />
+      </Link>
+      <Link directed="true">
+        <Variable name="D5" />
+        <Variable name="X7" />
+      </Link>
+      <Link directed="true">
+        <Variable name="X7" />
+        <Variable name="D6" />
+      </Link>
+      <Link directed="true">
+        <Variable name="D6" />
+        <Variable name="X8" />
+      </Link>
+      <Link directed="true">
+        <Variable name="X8" />
+        <Variable name="D7" />
+      </Link>
+      <Link directed="true">
+        <Variable name="D7" />
+        <Variable name="X9" />
+      </Link>
+      <Link directed="true">
+        <Variable name="X9" />
+        <Variable name="D8" />
+      </Link>
+      <Link directed="true">
+        <Variable name="D8" />
+        <Variable name="U0" />
+      </Link>
+    </Links>
+    <Potentials>
+      <Potential type="Table" role="conditionalProbability">
+        <Variables>
+          <Variable name="X1" />
+        </Variables>
+        <Values>0.48657 0.51343</Values>
+      </Potential>
+      <Potential type="Table" role="conditionalProbability">
+        <Variables>
+          <Variable name="X2" />
+          <Variable name="X1" />
+        </Variables>
+        <Values>0.89489 0.10511 0.47949 0.52051</Values>
+      </Potential>
+      <Potential type="Table" role="conditionalProbability">
+        <Variables>
+          <Variable name="X3" />
+          <Variable name="D1" />
+          <Variable name="X1" />
+        </Variables>
+        <Values>0.05024 0.40124 0.54852 0.24331 0.37212 0.38457 0.26115 0.47476 0.26409 0.39476 0.3974 0.20784</Values>
+      </Potential>
+      <Potential type="Table" role="conditionalProbability">
+        <Variables>
+          <Variable name="X4" />
+          <Variable name="D2" />
+          <Variable name="X1" />
+        </Variables>
+        <Values>0.46649 0.5257 0.00781 0.44138 0.43992 0.1187 0.37383 0.46479 0.16138 0.11898 0.67217 0.20885</Values>
+      </Potential>
+      <Potential type="Table" role="conditionalProbability">
+        <Variables>
+          <Variable name="X5" />
+          <Variable name="D3" />
+          <Variable name="X1" />
+        </Variables>
+        <Values>0.43112 0.26941 0.29947 0.59609 0.13977 0.26414 0.19379 0.75603 0.05018 0.16685 0.11182 0.72133</Values>
+      </Potential>
+      <Potential type="Table" role="conditionalProbability">
+        <Variables>
+          <Variable name="X6" />
+          <Variable name="D4" />
+          <Variable name="X1" />
+        </Variables>
+        <Values>0.39491 0.24671 0.35838 0.54406 0.38497 0.07097 0.06606 0.71955 0.21439 0.52878 0.3194 0.15182</Values>
+      </Potential>
+      <Potential type="Table" role="conditionalProbability">
+        <Variables>
+          <Variable name="X7" />
+          <Variable name="D5" />
+          <Variable name="X1" />
+        </Variables>
+        <Values>0.24111 0.36369 0.3952 0.41855 0.12513 0.45632 0.30061 0.62714 0.07225 0.26741 0.63728 0.09531</Values>
+      </Potential>
+      <Potential type="Table" role="conditionalProbability">
+        <Variables>
+          <Variable name="X8" />
+          <Variable name="D6" />
+          <Variable name="X1" />
+        </Variables>
+        <Values>0.16302 0.50322 0.33376 0.14863 0.47133 0.38004 0.18172 0.4776 0.34068 0.52555 0.35702 0.11743</Values>
+      </Potential>
+      <Potential type="Table" role="conditionalProbability">
+        <Variables>
+          <Variable name="X9" />
+          <Variable name="D7" />
+          <Variable name="X1" />
+        </Variables>
+        <Values>0.42659 0.31945 0.25396 0.64235 0.10643 0.25122 0.39718 0.44572 0.1571 0.6428 0.2039 0.1533</Values>
+      </Potential>
+      <Potential type="Table" role="utility">
+        <UtilityVariable name="U0" />
+        <Variables>
+          <Variable name="X1" />
+          <Variable name="D8" />
+        </Variables>
+        <Values>0.15798 0.86863 0.43886 0.25211</Values>
+      </Potential>
+    </Potentials>
+    <AdditionalProperties />
+  </ProbNet>
+</ProbModelXML>

@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ProbModelXML formatVersion="0.2.0">
+  <ProbNet type="InfluenceDiagram">
+    <Comment><![CDATA[<html>
+  <head>
+    
+  </head>
+  <body>
+    Oil Wildcatter problem 
+    http://www.hugin.com/technology/samples/oil-wildcatter
+  </body>
+</html>]]></Comment>
+    <Variables>
+      <Variable name="Oil contents" type="finiteStates" role="chance" isInput="false">
+        <Coordinates x="424" y="69" />
+        <Precision>0.01</Precision>
+        <States>
+          <State name="soak" />
+          <State name="wet" />
+          <State name="dry" />
+        </States>
+      </Variable>
+      <Variable name="Seismic results" type="finiteStates" role="chance" isInput="false">
+        <Coordinates x="433" y="151" />
+        <Precision>0.01</Precision>
+        <States>
+          <State name="diff" />
+          <State name="open" />
+          <State name="closed" />
+        </States>
+      </Variable>
+      <Variable name="Test" type="finiteStates" role="decision" isInput="false">
+        <Coordinates x="143" y="125" />
+        <Precision>0.01</Precision>
+        <States>
+          <State name="no" />
+          <State name="yes" />
+        </States>
+      </Variable>
+      <Variable name="Drill" type="finiteStates" role="decision" isInput="false">
+        <Coordinates x="447" y="281" />
+        <Precision>0.01</Precision>
+        <States>
+          <State name="no" />
+          <State name="sí" />
+        </States>
+      </Variable>
+      <Variable name="Cost" type="numeric" role="utility" isInput="false">
+        <Coordinates x="177" y="252" />
+        <Precision>0.01</Precision>
+        <States>
+          <State name="" />
+        </States>
+      </Variable>
+      <Variable name="Reward" type="numeric" role="utility" isInput="false">
+        <Coordinates x="663" y="164" />
+        <Precision>0.01</Precision>
+        <States>
+          <State name="" />
+        </States>
+      </Variable>
+    </Variables>
+    <Links>
+      <Link directed="true">
+        <Variable name="Oil contents" />
+        <Variable name="Seismic results" />
+      </Link>
+      <Link directed="true">
+        <Variable name="Oil contents" />
+        <Variable name="Reward" />
+      </Link>
+      <Link directed="true">
+        <Variable name="Seismic results" />
+        <Variable name="Drill" />
+      </Link>
+      <Link directed="true">
+        <Variable name="Test" />
+        <Variable name="Seismic results" />
+      </Link>
+      <Link directed="true">
+        <Variable name="Test" />
+        <Variable name="Cost" />
+      </Link>
+      <Link directed="true">
+        <Variable name="Test" />
+        <Variable name="Drill" />
+      </Link>
+      <Link directed="true">
+        <Variable name="Drill" />
+        <Variable name="Reward" />
+      </Link>
+    </Links>
+    <Potentials>
+      <Potential type="Table" role="conditionalProbability">
+        <Variables>
+          <Variable name="Oil contents" />
+        </Variables>
+        <Values>0.2 0.3 0.5</Values>
+      </Potential>
+      <Potential type="Table" role="conditionalProbability">
+        <Variables>
+          <Variable name="Seismic results" />
+          <Variable name="Test" />
+          <Variable name="Oil contents" />
+        </Variables>
+        <Values>0.3333333333 0.3333333333 0.3333333333 0.1 0.4 0.5 0.3333333333 0.3333333333 0.3333333333 0.3 0.4 0.3 0.3333333333 0.3333333333 0.3333333333 0.6 0.3 0.1</Values>
+      </Potential>
+      <Potential type="Table" role="utility">
+        <UtilityVariable name="Cost" />
+        <Variables>
+          <Variable name="Test" />
+        </Variables>
+        <Values>0.0 -10.0</Values>
+      </Potential>
+      <Potential type="Table" role="utility">
+        <UtilityVariable name="Reward" />
+        <Variables>
+          <Variable name="Oil contents" />
+          <Variable name="Drill" />
+        </Variables>
+        <Values>0.0 0.0 0.0 200.0 50.0 -70.0</Values>
+      </Potential>
+    </Potentials>
+    <AdditionalProperties />
+  </ProbNet>
+</ProbModelXML>
+

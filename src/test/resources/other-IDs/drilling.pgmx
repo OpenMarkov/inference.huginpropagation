@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ProbModelXML formatVersion="0.2.0">
+  <ProbNet type="InfluenceDiagram">
+    <Comment><![CDATA[<<Pulse dos veces para incluir/modificar comentario>>]]></Comment>
+    <Variables>
+      <Variable name="Seismic Structure" type="finiteStates" role="chance" isInput="false">
+        <Coordinates x="394" y="351" />
+        <Precision>0.01</Precision>
+        <States>
+          <State name="close" />
+          <State name="open" />
+          <State name="none" />
+        </States>
+      </Variable>
+      <Variable name="AmountOil" type="finiteStates" role="chance" isInput="false">
+        <Coordinates x="746" y="403" />
+        <Precision>0.01</Precision>
+        <States>
+          <State name="soaking" />
+          <State name="wet" />
+          <State name="dry" />
+        </States>
+      </Variable>
+      <Variable name="TestResult" type="finiteStates" role="chance" isInput="false">
+        <Coordinates x="242" y="210" />
+        <Precision>0.01</Precision>
+        <States>
+          <State name="close" />
+          <State name="open" />
+          <State name="none" />
+        </States>
+      </Variable>
+      <Variable name="Test" type="finiteStates" role="decision" isInput="false">
+        <Coordinates x="124" y="103" />
+        <Precision>0.01</Precision>
+        <States>
+          <State name="testNo" />
+          <State name="testYes" />
+        </States>
+      </Variable>
+      <Variable name="Drill" type="finiteStates" role="decision" isInput="false">
+        <Coordinates x="528" y="204" />
+        <Precision>0.01</Precision>
+        <States>
+          <State name="noDrill" />
+          <State name="drill" />
+        </States>
+      </Variable>
+      <Variable name="Profit" type="numeric" role="utility" isInput="false">
+        <Coordinates x="751" y="77" />
+        <Precision>0.01</Precision>
+        <States>
+          <State name="" />
+        </States>
+      </Variable>
+    </Variables>
+    <Links>
+      <Link directed="true">
+        <Variable name="Seismic Structure" />
+        <Variable name="TestResult" />
+      </Link>
+      <Link directed="true">
+        <Variable name="AmountOil" />
+        <Variable name="Seismic Structure" />
+      </Link>
+      <Link directed="true">
+        <Variable name="AmountOil" />
+        <Variable name="Profit" />
+      </Link>
+      <Link directed="true">
+        <Variable name="Test" />
+        <Variable name="Profit" />
+      </Link>
+      <Link directed="true">
+        <Variable name="Test" />
+        <Variable name="TestResult" />
+      </Link>
+      <Link directed="true">
+        <Variable name="Drill" />
+        <Variable name="Profit" />
+      </Link>
+      <Link directed="true">
+        <Variable name="TestResult" />
+        <Variable name="Drill" />
+      </Link>
+    </Links>
+    <Potentials>
+      <Potential type="Table" role="conditionalProbability">
+        <Variables>
+          <Variable name="Seismic Structure" />
+          <Variable name="AmountOil" />
+        </Variables>
+        <Values>0.5 0.4 0.1 0.3 0.4 0.3 0.1 0.3 0.6</Values>
+      </Potential>
+      <Potential type="Table" role="conditionalProbability">
+        <Variables>
+          <Variable name="AmountOil" />
+        </Variables>
+        <Values>0.2 0.3 0.5</Values>
+      </Potential>
+      <Potential type="Table" role="conditionalProbability">
+        <Variables>
+          <Variable name="TestResult" />
+          <Variable name="Test" />
+          <Variable name="Seismic Structure" />
+        </Variables>
+        <Values>0.3333333333 0.3333333333 0.3333333333 1.0 0.0 0.0 0.3333333333 0.3333333333 0.3333333333 0.0 1.0 0.0 0.3333333333 0.3333333333 0.3333333333 0.0 0.0 1.0</Values>
+      </Potential>
+      <Potential type="Table" role="utility">
+        <UtilityVariable name="Profit" />
+        <Variables>
+          <Variable name="AmountOil" />
+          <Variable name="Test" />
+          <Variable name="Drill" />
+        </Variables>
+        <Values>0.0 0.0 0.0 -10000.0 -10000.0 -10000.0 200000.0 50000.0 -70000.0 190000.0 40000.0 -80000.0</Values>
+      </Potential>
+    </Potentials>
+    <AdditionalProperties />
+  </ProbNet>
+</ProbModelXML>
+

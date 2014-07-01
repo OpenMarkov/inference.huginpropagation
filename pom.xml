@@ -117,6 +117,14 @@
             <type>test-jar</type>
         </dependency>
 
+        <dependency>
+            <!-- The parser used to read the network BN-two-diseases.pgmx. -->
+            <!-- See http://www.cisiad.uned.es/ProbModelXML -->
+            <groupId>org.openmarkov</groupId>
+            <artifactId>org.openmarkov.io.probmodelxml</artifactId>
+            <version>0.1.5-SNAPSHOT</version>
+        </dependency>
+
     </dependencies>
 
 	<repositories>

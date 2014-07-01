@@ -98,8 +98,6 @@ public abstract class ClusterPropagation extends InferenceAlgorithm
             @Override
             public EliminationHeuristic getHeuristic(ProbNet probNet, List<List<Variable>> variables) {
                 return new MinimalFillIn(probNet, variables);
-                // TODO: remove. Just testing purposes
-                //return new InversePartialOrderElimination(probNet, variables);
             }
         });
     }
@@ -172,52 +170,18 @@ public abstract class ClusterPropagation extends InferenceAlgorithm
     {
         // to be returned
         HashMap<Variable, TablePotential> individualProbabilities = new HashMap<> ();
-        
-        
-        
-        // TODO: strategy. Here or in propagateProbabilities()????
-        // Strategy ???? 
-        /*
-         * de crremovedecionnodeve edit
-         * 
-	@Override
-	protected TablePotential marginalizePotentials(List<TablePotential> potentials) {
-
-		TablePotential[] newPotentials = DiscretePotentialOperations.multiplyAndMaximizeUniformly(
-				potentials, variable);
-		TablePotential newPotential = newPotentials[0];
-		if (DiscretePotentialOperations.isThereAUtilityPotential(potentials)) {
-			// Save the policy
-			policy = newPotentials[1];
-		}
-		return newPotential;
-	}
-        */
 
         if (!netCompiled)
         {
             compilePriorPotentials ();
         }
-        // TODO: check if necessary to send to compilePriorPotentials clusterForestVariableEliminationOrder. Now, it is done, in the call in propagateProbabilities ()
+
         if(!isEvidencePropagated)
         {
             // propagates evidence
             propagateProbabilities ();
         }
 
-        /*
-       LinkedHashMap<Variable, Integer> clusterForestVariableEliminationOrder = clusterForest.getVariableEliminationOrder();
-
-        // TODO: check this possibility...
-        // If there is no elimination order, we are not dealing with and 
-        // strong junction tree
-        if (clusterForestVariableEliminationOrder != null) {
-        	if (clusterForestVariableEliminationOrder.size() > 0) {
-        		
-        	}
-        }
-        */
-        
         // gets the posterior probability of each variable
         List<Variable> variablesNoEvidence = new ArrayList<Variable> (variablesOfInterest);
 
@@ -237,7 +201,7 @@ public abstract class ClusterPropagation extends InferenceAlgorithm
             List<Variable> variablesToKeep = new ArrayList<Variable> (1);
             variablesToKeep.add (variable);
 
-            // TODO: this is necessary for SJT???
+            // TODO: check if this is this is necessary for SJT
  /*
             individualProbabilities.put (variable,
                                          (TablePotential) DiscretePotentialOperations.marginalize (cluster.getPosteriorPotential (storageLevel),
@@ -561,38 +525,38 @@ public abstract class ClusterPropagation extends InferenceAlgorithm
 		// TODO Auto-generated method stub
 		return null;
 	}   
-	
-	// To use when decisions appear in the network
-	private void drawInformationalLinks(ProbNet probNet) {
-		try {
-			// Auxiliary variables to create the link
-			Variable variable = null;
-			Variable firstLinkVariable = null;
-			// The informational links have to be drawn from the previous decision to the following one.
-			// Thus, we need the variables ordered.
-			PartialOrder partialOrder = new PartialOrder(probNet);
-			// Once we have them, we can iterate over them to draw the links
-			for (List<Variable> partialOrderList : partialOrder.getOrder()) {
-				variable = partialOrderList.get(0);
-				// If the first element of the list is a decision, we will see if we have to make a link
-				if (probNet.getNode(variable).getNodeType() == NodeType.DECISION) {
-					// If the first element of the new link is not set, the located variable will be it
-					if (firstLinkVariable == null) {
-						firstLinkVariable = variable;
-					}
-					else {
-						// if a link does not exist
-						if (probNet.getLink(probNet.getNode(firstLinkVariable), probNet.getNode(variable), true) == null) {
-							// a new link has to be made 
-							probNet.addLink(firstLinkVariable, variable, true);
-						}
-						// and the second variable of the link, will be first variable for the following link
-						firstLinkVariable = variable;
-					}
-				}
-			}
-		} catch (WrongGraphStructureException | NodeNotFoundException e) {
-			e.printStackTrace();
-		}
-	}
+
+    // To use when decisions appear in the network
+    private void drawInformationalLinks(ProbNet probNet) {
+        // First, we retrieve the decision variables from the network
+        List<Variable> decisionVariables = probNet.getVariables(NodeType.DECISION);
+        // We need some auxiliary variables
+        List<Variable> orderedDecisionVariables;
+        Variable upperDecisionVariable;
+        Node upperDecisionNode;
+        Variable lowerDecisionVariable;
+        Node lowerDecisionNode;
+
+        // It's only necessary to add "no forgetting arcs" when there is more than one decision node
+        if (decisionVariables.size() > 1) {
+            // If so, we order the decision variables
+            orderedDecisionVariables = ProbNetOperations.sortTopologically(probNet, decisionVariables);
+            // There is no need to treat the last decision, as it does not have decisions after it
+            for (int i = 0; i < orderedDecisionVariables.size() - 1; i++) {
+                // The "upper" variable is the one that is before in the order
+                upperDecisionVariable = orderedDecisionVariables.get(i);
+                // We retrieve also its node
+                upperDecisionNode = probNet.getNode(upperDecisionVariable);
+                // And then, the "lower" decision, that comes after the "upperNode"
+                lowerDecisionVariable = orderedDecisionVariables.get(i + 1);
+                // We retrieve also its node
+                lowerDecisionNode = probNet.getNode(lowerDecisionVariable);
+                // Should the upper decision not be a father of the lower decision.
+                if (!lowerDecisionNode.isParent(upperDecisionNode)) {
+                    // a new link is created for the former has to be a father of the latter
+                    probNet.addLink(upperDecisionNode, lowerDecisionNode,true);
+                }
+            }
+        }
+    }
 }
