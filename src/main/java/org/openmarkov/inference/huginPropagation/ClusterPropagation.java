@@ -25,7 +25,7 @@ import org.openmarkov.inference.heuristic.minimalFillIn.MinimalFillIn;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
-//import org.openmarkov.inference.heuristic.inversePartialOrderElimination.InversePartialOrderElimination;
+
 /**
  * This abstract class defines the basic operations to create a
  * <code>ClusterForest</code> given a <code>ProbNet</code> and to obtain the

@@ -14,7 +14,6 @@ import org.openmarkov.core.model.network.potential.operation.DiscretePotentialOp
 import org.openmarkov.inference.huginPropagation.ClusterPropagation.StorageLevel;
 
 import java.util.ArrayList;
-import java.util.Iterator;
 import java.util.List;
 
 /**
@@ -46,78 +45,38 @@ public class HuginClique extends ClusterOfVariables
         this.separatorVariables = separatorVariables;
     }
 
-    /**
-	 * @param junctionTreeForest A Junction Tree Forest
-	 * @param cliqueVariables Variables of the clique
-	 * @param separatorVariables Variables that are in the separator
-	 * 
-	 * TO COMPILE !
-	 * 
-	 */
-	public HuginClique(JunctionTreeForest junctionTreeForest,
-			List<Variable> cliqueVariables, List<Variable> separatorVariables) {
-        super (junctionTreeForest, cliqueVariables);
-        name = clusterNamePrefix + (junctionTreeForest.getNumNodes () - 1);
-        this.separatorVariables = separatorVariables;
-	}
-
-	// Methods
-    /**
-     * @param storageLevel <code>int</code>
-     * @throws <code>PotentialOperationException</code>
+    // Methods
+    /** @param storageLevel <code>int</code>
+     * throws <code>PotentialOperationException</code>
      * */
-     public void distributeEvidence (StorageLevel storageLevel)
+    public void distributeEvidence (StorageLevel storageLevel)
     {
+        // To adapt message
+        List<TablePotential> posteriorPotential = new ArrayList<>();
         for (ClusterOfVariables childClique : getChildren ())
         {
             // [a.m.] Potential upgoingChildMessage = childClique.getUpgoingMessage (storageLevel);
-            List<TablePotential> upgoingChildMessage = childClique.getUpgoingMessage (storageLevel);
-            //Potential posteriorMarginalized = DiscretePotentialOperations.marginalize (posteriorPotential,
-            //                                                                           childClique.getSeparatorVariables ());
-            Potential posteriorMarginalized = DiscretePotentialOperations.marginalize (posteriorPotential.get(0),
+            List<Potential> upgoingChildMessage = new ArrayList<>();
+            upgoingChildMessage.add(probabilityPotentialPosition,childClique.getUpgoingMessage (storageLevel).get(probabilityPotentialPosition));
+
+            /* [a.m.] Potential posteriorMarginalized = DiscretePotentialOperations.marginalize (posteriorPotential,
+                    childClique.getSeparatorVariables ()); */
+
+            Potential posteriorMarginalized = DiscretePotentialOperations.marginalize (posteriorPotential.get(probabilityPotentialPosition),
                     childClique.getSeparatorVariables ());
-            
-            boolean probabilityPotentialFound = false;
-            Potential upgoingChildMessageProbability = null;
-            Iterator<TablePotential> upgoingChildMessageIterator = upgoingChildMessage.iterator();
-           
-            while (upgoingChildMessageIterator.hasNext() && !probabilityPotentialFound) {
-            	upgoingChildMessageProbability = upgoingChildMessageIterator.next();
-            	probabilityPotentialFound = !upgoingChildMessageProbability.isUtility();
-            }
-                       
-            // [a.m.]
-            /*TablePotential division = DiscretePotentialOperations.divide (posteriorMarginalized,
-                                                                     upgoingChildMessage);*/
-            TablePotential division = null;
 
-            division = DiscretePotentialOperations.divide(posteriorMarginalized,
-                        upgoingChildMessage.get(0));
 
-            List<TablePotential> potentials = new ArrayList<TablePotential> ();
+            TablePotential division = DiscretePotentialOperations.divide (posteriorMarginalized,
+                    upgoingChildMessage.get(0));
+            List<TablePotential> potentials =  new ArrayList<TablePotential> ();
             potentials.add (division);
-            // NOTE: it seems it is not null in the recursive part of the method
             // [a.m.] potentials.add (childClique.getPosteriorPotential (storageLevel));
-            if (childClique.posteriorPotential != null) {
-                potentials.add(childClique.getPosteriorPotential(storageLevel).get(0));
-            }
+            potentials.add (childClique.getPosteriorPotential (storageLevel).get(probabilityPotentialPosition));
             // [a.m.] childClique.setPosteriorPotential (DiscretePotentialOperations.multiply (potentials));
-            List <TablePotential> childCliquePosteriorPotential = new ArrayList<>();
-            childCliquePosteriorPotential.add(DiscretePotentialOperations.multiply (potentials));
-            childClique.setPosteriorPotential(childCliquePosteriorPotential);
+            posteriorPotential.clear();
+            posteriorPotential.add(probabilityPotentialPosition,DiscretePotentialOperations.multiply(potentials));
+            childClique.setPosteriorPotential(posteriorPotential);
 
-            childClique.distributeEvidence (storageLevel);
-
-            ArrayList<TablePotential> auxPotentials = new ArrayList<> ();
-            auxPotentials.add (division);
-            // a.m. TablePotential oldChildPosteriorPotential = childClique.getPosteriorPotential (storageLevel);
-            List<TablePotential> oldChildPosteriorPotential = childClique.getPosteriorPotential (storageLevel);
-            // a.m. auxPotentials.add (oldChildPosteriorPotential);
-            auxPotentials.addAll (oldChildPosteriorPotential);
-            // a.m. childClique.setPosteriorPotential (DiscretePotentialOperations.multiply (auxPotentials));
-            childCliquePosteriorPotential.clear();
-            childCliquePosteriorPotential.add(DiscretePotentialOperations.multiply(auxPotentials));
-            childClique.setPosteriorPotential(childCliquePosteriorPotential);
             childClique.distributeEvidence (storageLevel);
         }
     }
@@ -129,7 +88,11 @@ public class HuginClique extends ClusterOfVariables
      */
     public boolean containsAll (List<Variable> variablesList)
     {
-        return variables.containsAll(variablesList);
+        if (variables.containsAll (variablesList))
+        {
+            return true;
+        }
+        return false;
     }
 
     /**

@@ -60,14 +60,16 @@ public class HuginForest extends ClusterForest
      * The <code>MarkovNet</code> received will be destroyed.
      * @param markovNet <code>MarkovNet</code>.
      * @param heuristic <code>EliminationHeuristic</code>.
+     * @param logFile <code>LogFile</code>.
+     * @param pNESupport <code>PNESupport</code>.
      * @throws WrongCriterionException
      * @throws NonProjectablePotentialException
      * @throws DoEditException
      */
-    public HuginForest (ProbNet markovNet, EliminationHeuristic heuristic, ArrayList<Variable> decisionVariables)
-        throws DoEditException,
-        NonProjectablePotentialException,
-        WrongCriterionException
+    public HuginForest (ProbNet markovNet, EliminationHeuristic heuristic)
+            throws DoEditException,
+            NonProjectablePotentialException,
+            WrongCriterionException
     {
         super ();
         this.markovNet = markovNet;
@@ -93,6 +95,7 @@ public class HuginForest extends ClusterForest
      * @param markovNet <code>MarkovNet</code>.
      * @param heuristic <code>EliminationHeuristic</code>.
      * @param queryNodes <code>ArrayList</code> of <code>Node</code>.
+     * @param pNESupport <code>PNESupport</code>.
      * @throws WrongCriterionException
      * @throws NonProjectablePotentialException
      * @throws CanNotDoEditException
@@ -101,19 +104,17 @@ public class HuginForest extends ClusterForest
      */
     public HuginForest (ProbNet markovNet,
                         EliminationHeuristic heuristic,
-                        List<Node> queryNodes,
-                        ArrayList<Variable> decisionVariables)
-        throws ConstraintViolationException,
-        CanNotDoEditException,
-        NonProjectablePotentialException,
-        WrongCriterionException,
-        DoEditException
+                        List<Node> queryNodes)
+            throws ConstraintViolationException,
+            CanNotDoEditException,
+            NonProjectablePotentialException,
+            WrongCriterionException,
+            DoEditException
     {
         super ();
         this.markovNet = markovNet;
-        markovNet.marry(queryNodes);
-        List<Node> probQueryNodes = queryNodes;
-        orphanCliques = new HashMap<> ();
+        markovNet.marry (queryNodes);
+        orphanCliques = new HashMap<Variable, List<HuginClique>> ();
         // eliminate variables
         Variable variableToDelete = heuristic.getVariableToDelete ();
         while (variableToDelete != null)
@@ -144,7 +145,7 @@ public class HuginForest extends ClusterForest
         Set<HuginClique> auxOrphanCliques = new HashSet<HuginClique> ();
         for (List<HuginClique> array : orphanCliques.values ())
         {
-        	auxOrphanCliques.addAll(array);
+            auxOrphanCliques.addAll(array);
         }
         nodes.addAll (auxOrphanCliques);
         return nodes;
@@ -212,19 +213,18 @@ public class HuginForest extends ClusterForest
     @SuppressWarnings("unused")
     private ClusterForest createForest (ProbNet markovNet,
                                         EliminationHeuristic heuristic,
-                                        ArrayList<Node> queryNodes,
-                                        ArrayList<Variable> decisionVariables)
-        throws Exception
+                                        ArrayList<Node> queryNodes)
+            throws Exception
     {
-        return new HuginForest (markovNet, heuristic, queryNodes, decisionVariables);
+        return new HuginForest (markovNet, heuristic, queryNodes);
     }
 
     /**
      * When adding a clique to the <code>HuginForest</code> looks for the orphan
      * cliques than can be connected as children of that clique
      * @param clique A Hugin clique to be added to the <code>HuginForest</code>
+     * @param clique
      * @param cliqueVariables
-     * @param variablesToDelete
      */
     private void relocateOrphanCliques (HuginClique clique,
                                         List<Variable> cliqueVariables)
@@ -271,8 +271,8 @@ public class HuginForest extends ClusterForest
             else
             {
                 if ((cliqueVariable.separatorVariables != null)
-                    && (!cliqueVariable.separatorVariables.contains (variable))
-                    && ((clique.separatorVariables == null) || (clique.separatorVariables.contains (variable))))
+                        && (!cliqueVariable.separatorVariables.contains (variable))
+                        && ((clique.separatorVariables == null) || (clique.separatorVariables.contains (variable))))
                 {
                     variables2Clusters.put (variable, clique);
                 }
@@ -283,9 +283,9 @@ public class HuginForest extends ClusterForest
     /** @param variable <code>Variable</code>
      * @param heuristic <code>EliminationHeuristic</code> */
     protected void removeMarkovNetNode (Variable variable)
-        throws DoEditException,
-        NonProjectablePotentialException,
-        WrongCriterionException
+            throws DoEditException,
+            NonProjectablePotentialException,
+            WrongCriterionException
     {
         Node markovNetNode = markovNet.getNode (variable);
         List<Node> neighborNodes = markovNetNode.getNeighbors ();
@@ -306,7 +306,7 @@ public class HuginForest extends ClusterForest
         // classifies the nodes into separator nodes and nodes to be deleted
         for (Node neighbor : cliqueNodes)
         {
-			if (ProbNetOperations.hasNeighborsOutside(markovNet, neighbor, cliqueNodes))            {
+            if (ProbNetOperations.hasNeighborsOutside(markovNet, neighbor, cliqueNodes))            {
                 separatorNodes.add (neighbor);
                 separatorVariables.add (neighbor.getVariable ());
             }
@@ -328,8 +328,8 @@ public class HuginForest extends ClusterForest
             potentialsToRemove = new ArrayList<Potential> ();
             for (Potential auxPot : separatorNode.getPotentials ())
             {
-            	TablePotential potential = (TablePotential)auxPot;
-            	List<Variable> potentialVariables = potential.getVariables ();
+                TablePotential potential = (TablePotential)auxPot;
+                List<Variable> potentialVariables = potential.getVariables ();
                 if (clique.containsAll (potentialVariables))
                 {
                     potentialsToRemove.add (potential);
@@ -347,9 +347,9 @@ public class HuginForest extends ClusterForest
         {
             for (Potential auxPot : nodeToDelete.getPotentials ())
             {
-            	TablePotential potential = (TablePotential)auxPot;
+                TablePotential potential = (TablePotential)auxPot;
                 clique.addPriorPotential (potential);
-            }            
+            }
             RemoveMarkovNetNodeEdit deleteMarkovNetNodeEdit = new RemoveMarkovNetNodeEdit (markovNet, nodeToDelete);
             try
             {
@@ -369,7 +369,7 @@ public class HuginForest extends ClusterForest
         {
             addOrphanClique (clique);
         }
-    }        
+    }
 
     /**
      * Returns the orphanCliques.

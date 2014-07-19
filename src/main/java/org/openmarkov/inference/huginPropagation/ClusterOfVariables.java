@@ -34,8 +34,8 @@ public abstract class ClusterOfVariables
     public static int              collectEvidenceInvocations    = 0;
     public static int              distributeEvidenceInvocations = 0;
 
-    private static final int probabilityPotentialPosition = 0;
-    private static final int utilityPotentialPosition = 1;
+    protected static final int probabilityPotentialPosition = 0;
+    protected static final int utilityPotentialPosition = 1;
 
     /** Used to form the cluster's name. */
     protected static String        clusterNamePrefix             = "Cluster.";
