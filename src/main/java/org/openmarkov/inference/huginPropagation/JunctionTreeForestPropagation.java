@@ -37,10 +37,10 @@ public class JunctionTreeForestPropagation extends ClusterPropagation
      * @param pNESupport <code>PNESupport</code>
      * @throws ConstraintViolationException
      */
-    public JunctionTreeForestPropagation (ProbNet probNet)
+    public JunctionTreeForestPropagation (ProbNet probNet, String networkType)
         throws NotEvaluableNetworkException
     {
-        super (probNet);
+        super (probNet, networkType);
     }
 
     @Override

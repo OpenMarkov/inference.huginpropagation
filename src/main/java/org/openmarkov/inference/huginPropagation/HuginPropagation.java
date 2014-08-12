@@ -49,10 +49,10 @@ public class HuginPropagation extends ClusterPropagation
      * @throws ConstraintViolationException
      * @throws NotEvaluableNetworkException
      */
-    public HuginPropagation (ProbNet probNet)
+    public HuginPropagation (ProbNet probNet, String networkType)
             throws NotEvaluableNetworkException
     {
-        super (probNet);
+        super (probNet, networkType);
     }
 
     // Methods

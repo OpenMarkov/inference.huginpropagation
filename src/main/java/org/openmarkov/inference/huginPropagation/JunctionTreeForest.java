@@ -42,19 +42,7 @@ public class JunctionTreeForest extends ClusterForest {
     /** Used to build the <code>ClusterForest</code>. */
     protected ProbNet                                   markovNet;
 
-
-    /**
-     * It is a variable that exists during the construction of the
-     * <code>JunctionTreeForest</code>.
-     * It is the junctionTreeCliques that are calculated after the
-     * triangulation. This cliques need to be
-     */
-    // TODO: esf
-    // private HashMap<Integer, ClusterOfVariables> junctionTreeCliques;
-
-    // TODO: esf
-    //To store the inverse partial order
-    private List<Variable> inversePartialOrder;
+    private boolean LIMID;
 
     // Constructors
     /*
@@ -307,9 +295,6 @@ public class JunctionTreeForest extends ClusterForest {
         }
 
     }
-
-
-    // Methods
 
     // Methods
     /**

@@ -33,29 +33,13 @@ public class JunctionTreeClique extends ClusterOfVariables
 
     // Constructor
     /**
-     * @param huginForest <code>HuginForest</code>
-     * @param cliqueVariables <code>ArrayList</code> of <code>Variable</code>
-     * @param separatorVariables <code>ArrayList</code> of <code>Variable</code>
-     */
-    public JunctionTreeClique(HuginForest huginForest,
-                              List<Variable> cliqueVariables,
-                              List<Variable> separatorVariables)
-    {
-        super (huginForest, cliqueVariables);
-        name = clusterNamePrefix + (huginForest.getNumNodes () - 1);
-        this.separatorVariables = separatorVariables;
-    }
-
-    /**
 	 * @param junctionTreeForest A Junction Tree Forest
 	 * @param cliqueVariables Variables of the clique
 	 * @param separatorVariables Variables that are in the separator
-	 *
-	 * TO COMPILE !
-	 *
 	 */
 	public JunctionTreeClique(JunctionTreeForest junctionTreeForest,
-                              List<Variable> cliqueVariables, List<Variable> separatorVariables) {
+                              List<Variable> cliqueVariables,
+                              List<Variable> separatorVariables) {
         super (junctionTreeForest, cliqueVariables);
         name = clusterNamePrefix + (junctionTreeForest.getNumNodes () - 1);
         this.separatorVariables = separatorVariables;
@@ -64,8 +48,8 @@ public class JunctionTreeClique extends ClusterOfVariables
 	// Methods
     /**
      * @param storageLevel <code>int</code>
-     * @throws <code>PotentialOperationException</code>
-     * */
+     */
+     // TODO: method barely adapted. It is not treating utility yet, as the method is not being used with IDs, yet.
      public void distributeEvidence (StorageLevel storageLevel)
     {
         for (ClusterOfVariables childClique : getChildren ())
@@ -74,11 +58,11 @@ public class JunctionTreeClique extends ClusterOfVariables
             List<TablePotential> upgoingChildMessage = childClique.getUpgoingMessage (storageLevel);
             //Potential posteriorMarginalized = DiscretePotentialOperations.marginalize (posteriorPotential,
             //                                                                           childClique.getSeparatorVariables ());
-            Potential posteriorMarginalized = DiscretePotentialOperations.marginalize (posteriorPotential.get(0),
+            Potential posteriorMarginalized = DiscretePotentialOperations.marginalize (posteriorPotential.get(probabilityPotentialPosition),
                     childClique.getSeparatorVariables ());
             
             boolean probabilityPotentialFound = false;
-            Potential upgoingChildMessageProbability = null;
+            Potential upgoingChildMessageProbability;
             Iterator<TablePotential> upgoingChildMessageIterator = upgoingChildMessage.iterator();
            
             while (upgoingChildMessageIterator.hasNext() && !probabilityPotentialFound) {
@@ -89,17 +73,15 @@ public class JunctionTreeClique extends ClusterOfVariables
             // [a.m.]
             /*TablePotential division = DiscretePotentialOperations.divide (posteriorMarginalized,
                                                                      upgoingChildMessage);*/
-            TablePotential division = null;
+            TablePotential division = DiscretePotentialOperations.divide(posteriorMarginalized,
+                        upgoingChildMessage.get(probabilityPotentialPosition));
 
-            division = DiscretePotentialOperations.divide(posteriorMarginalized,
-                        upgoingChildMessage.get(0));
-
-            List<TablePotential> potentials = new ArrayList<TablePotential> ();
+            List<TablePotential> potentials = new ArrayList<> ();
             potentials.add (division);
             // NOTE: it seems it is not null in the recursive part of the method
             // [a.m.] potentials.add (childClique.getPosteriorPotential (storageLevel));
             if (childClique.posteriorPotential != null) {
-                potentials.add(childClique.getPosteriorPotential(storageLevel).get(0));
+                potentials.add(childClique.getPosteriorPotential(storageLevel).get(probabilityPotentialPosition));
             }
             // [a.m.] childClique.setPosteriorPotential (DiscretePotentialOperations.multiply (potentials));
             List <TablePotential> childCliquePosteriorPotential = new ArrayList<>();

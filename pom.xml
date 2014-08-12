@@ -91,11 +91,25 @@
 			<artifactId>junit</artifactId>
 			<version>4.10</version>
 		</dependency>
+
         <dependency>
             <groupId>org.openmarkov</groupId>
             <artifactId>org.openmarkov.inference.heuristic.simpleElimination</artifactId>
             <version>0.1.5-SNAPSHOT</version>
         </dependency>
+
+        <dependency>
+            <groupId>org.openmarkov</groupId>
+            <artifactId>org.openmarkov.inference.heuristic.canoAndMoral</artifactId>
+            <version>0.1.5-SNAPSHOT</version>
+        </dependency>
+
+        <dependency>
+            <groupId>org.openmarkov</groupId>
+            <artifactId>org.openmarkov.inference.heuristic.minimalCliqueSize</artifactId>
+            <version>0.1.5-SNAPSHOT</version>
+        </dependency>
+
 
         <!-- To be removed -->
         <dependency>

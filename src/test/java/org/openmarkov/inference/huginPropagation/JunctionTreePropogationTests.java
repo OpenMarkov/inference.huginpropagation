@@ -41,9 +41,12 @@ public class JunctionTreePropogationTests { //extends InferenceAlgorithmTests {
     private PGMXReader pgmxReader;
     private ProbNet probNet;
     private HashMap<String,Double> influenceDiagramsExpectedUtilities = new HashMap<>();
-    private HashMap<String,Double> influenceDiagramsExpectedUtilitiesError = new HashMap<>();
+    private HashMap<String,Double> influenceDiagramsExpectedUtilitiesTest = new HashMap<>();
 
-    private static final boolean checkErrorID = false;
+    private static final boolean checkTestID = true;
+
+    //private static final String networkType = "InfluenceDiagram";
+    private static final String networkType = "LIMID";
 
     // Initialization
     @Before
@@ -78,12 +81,15 @@ public class JunctionTreePropogationTests { //extends InferenceAlgorithmTests {
         influenceDiagramsExpectedUtilities.put("other-IDs/diagnosis-problem.pgmx",96.006);
         influenceDiagramsExpectedUtilities.put("other-IDs/drilling.pgmx",22500.00);
         influenceDiagramsExpectedUtilities.put("other-IDs/drilling_2utilities.pgmx",22.5);
+        // Test area
+        ////influenceDiagramsExpectedUtilitiesTest.put("other-IDs/id_jensen1994b_minimalLIMID.pgmx",98.40973061679536);
+        influenceDiagramsExpectedUtilitiesTest.put("other-IDs/nilsson2000MinimalLimid.pgmx",22.5);
     }
 
 
     //@Override
     public InferenceAlgorithm buildInferenceAlgorithm(ProbNet probNet) throws NotEvaluableNetworkException {
-        return new JunctionTreeForestPropagation(probNet);
+        return new JunctionTreeForestPropagation(probNet,networkType);
     }
 
 /*    //@Test
@@ -163,8 +169,8 @@ public class JunctionTreePropogationTests { //extends InferenceAlgorithmTests {
 
         HashMap<String,Double> influenceDiagrams = new HashMap<>();
 
-        if (checkErrorID)
-            influenceDiagrams = influenceDiagramsExpectedUtilitiesError;
+        if (checkTestID)
+            influenceDiagrams = influenceDiagramsExpectedUtilitiesTest;
         else
             influenceDiagrams = influenceDiagramsExpectedUtilities;
 
@@ -182,7 +188,7 @@ public class JunctionTreePropogationTests { //extends InferenceAlgorithmTests {
                     pgmxReader = new PGMXReader();
                     probNet = pgmxReader.loadProbNet(file, bayesNetworkName).getProbNet();
 
-                    inferenceAlgorithmJTF = new JunctionTreeForestPropagation(probNet);
+                    inferenceAlgorithmJTF = new JunctionTreeForestPropagation(probNet,networkType);
                     inferenceAlgorithmJTF.getProbsAndUtilities();
                     inferenceMeu = inferenceAlgorithmJTF.getGlobalUtility().values[0];
                     assertEquals(expectedInferenceMeu, inferenceMeu, maxError);
@@ -200,7 +206,6 @@ public class JunctionTreePropogationTests { //extends InferenceAlgorithmTests {
             table = potential.tableProject(null, null).get(0);
         } catch (NonProjectablePotentialException
                 | WrongCriterionException e) {
-            // TODO Auto-generated catch block
             e.printStackTrace();
         }
         return table;
