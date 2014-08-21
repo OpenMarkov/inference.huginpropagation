@@ -28,6 +28,7 @@ import org.openmarkov.inference.heuristic.minimalFillIn.MinimalFillIn;
 import org.openmarkov.inference.heuristic.minimalCliqueSize.minimalCliqueSize;
 import org.openmarkov.inference.heuristic.canoAndMoral.CanoMoralElimination;
 import org.openmarkov.inference.heuristic.simpleElimination.SimpleElimination;
+import org.openmarkov.inference.huginPropagation.action.RemoveMarkovNetNodeEdit;
 
 
 import java.util.*;
@@ -69,6 +70,9 @@ public abstract class ClusterPropagation extends InferenceAlgorithm
 
     protected String networkType;
 
+    // Variable to store the decisions of the original netowrk in order (necessary for LIMIDs)
+    protected List<Variable> probNetDecisionsOrdered;
+
     public HashMap<Variable, String> getStrategy() {
         return clusterForest.getStrategy();
     }
@@ -104,6 +108,8 @@ public abstract class ClusterPropagation extends InferenceAlgorithm
 
         this.networkType = networkType;
 
+        probNetDecisionsOrdered = new ArrayList<>(ProbNetOperations.sortTopologically(probNet, probNet.getVariables(NodeType.DECISION)));
+
         switch (this.networkType) {
             case "BayesianNetwork":
             case "InfluenceDiagram":
@@ -115,6 +121,9 @@ public abstract class ClusterPropagation extends InferenceAlgorithm
                 });
                 break;
             case "LIMID":
+                // The reduced soluble LIMID is calculated here because otherwise
+                // the order of the decisions would be wrong
+                this.probNet = reduceSolubleLIMID(this.probNet);
                 setHeuristicFactory(new HeuristicFactory() {
                     @Override
                     public EliminationHeuristic getHeuristic(ProbNet probNet, List<List<Variable>> variables) {
@@ -141,7 +150,8 @@ public abstract class ClusterPropagation extends InferenceAlgorithm
     protected abstract ClusterForest createForest (ProbNet markovNet,
                                                    EliminationHeuristic heuristic,
                                                    List<Node> queryNodes,
-                                                   ArrayList<Variable> decisionVariables)
+                                                   ArrayList<Variable> decisionVariables,
+                                                   String networkType)
             throws ConstraintViolationException,
             CanNotDoEditException,
             NonProjectablePotentialException,
@@ -158,7 +168,8 @@ public abstract class ClusterPropagation extends InferenceAlgorithm
      */
     protected abstract ClusterForest createForest (ProbNet markovNet,
                                                    EliminationHeuristic heuristic,
-                                                   ArrayList<Variable> decisionVariables)
+                                                   ArrayList<Variable> decisionVariables,
+                                                   String networkType)
             throws DoEditException,
             NonProjectablePotentialException,
             WrongCriterionException;
@@ -202,53 +213,52 @@ public abstract class ClusterPropagation extends InferenceAlgorithm
 
         if(!isEvidencePropagated)
         {
-            // propagates evidence
-            propagateProbabilities ();
+            propagateProbabilities();
         }
 
-        // gets the posterior probability of each variable
-        List<Variable> variablesNoEvidence = new ArrayList<> (variablesOfInterest);
+        if (networkType.compareTo("BayesianNetwork") == 0) {
+            // gets the posterior probability of each variable
+            List<Variable> variablesNoEvidence = new ArrayList<>(variablesOfInterest);
 
-        // artasom
-        List<Variable> variablesOfInterestNoDecisionNoUtility = new ArrayList<> (variablesOfInterest);
-        variablesOfInterestNoDecisionNoUtility.removeAll(probNet.getVariables(NodeType.DECISION));
-        variablesOfInterestNoDecisionNoUtility.removeAll(probNet.getVariables(NodeType.UTILITY));
-        variablesNoEvidence.removeAll(probNet.getVariables(NodeType.DECISION));
-        variablesNoEvidence.removeAll(probNet.getVariables(NodeType.UTILITY));
-        // artasom
+            // artasom
+            List<Variable> variablesOfInterestNoDecisionNoUtility = new ArrayList<>(variablesOfInterest);
+            variablesOfInterestNoDecisionNoUtility.removeAll(probNet.getVariables(NodeType.DECISION));
+            variablesOfInterestNoDecisionNoUtility.removeAll(probNet.getVariables(NodeType.UTILITY));
+            variablesNoEvidence.removeAll(probNet.getVariables(NodeType.DECISION));
+            variablesNoEvidence.removeAll(probNet.getVariables(NodeType.UTILITY));
+            // artasom
 
-        variablesNoEvidence.removeAll (evidence.getVariables ());
-        //for (Variable variable : variablesOfInterest)
-        for (Variable variable : variablesOfInterestNoDecisionNoUtility)
-        {
-            ClusterOfVariables cluster = clusterForest.getCluster (variable);
-            List<Variable> variablesToKeep = new ArrayList<> (1);
-            variablesToKeep.add (variable);
+            variablesNoEvidence.removeAll(evidence.getVariables());
+            //for (Variable variable : variablesOfInterest)
+            for (Variable variable : variablesOfInterestNoDecisionNoUtility) {
+                ClusterOfVariables cluster = clusterForest.getCluster(variable);
+                List<Variable> variablesToKeep = new ArrayList<>(1);
+                variablesToKeep.add(variable);
 
-            // TODO: check if this is this is necessary for SJT
+                // TODO: check if this is this is necessary for SJT
  /*
             individualProbabilities.put (variable,
                                          (TablePotential) DiscretePotentialOperations.marginalize (cluster.getPosteriorPotential (storageLevel),
                                                                                                    variablesToKeep));*/
-            individualProbabilities.put (variable,
-                    DiscretePotentialOperations.marginalize (cluster.getPosteriorPotential (storageLevel).get(0),
-                            variablesToKeep));
+                individualProbabilities.put(variable,
+                        DiscretePotentialOperations.marginalize(cluster.getPosteriorPotential(storageLevel, networkType).get(0),
+                                variablesToKeep));
 
-        }
-        // Normalize potentials in individualProbabilities
-        for (Variable variable : variablesNoEvidence)
-        {
-            try
-            {
-                individualProbabilities.put (variable, DiscretePotentialOperations.normalize (individualProbabilities.get (variable)));
             }
-            catch (NormalizeNullVectorException e)
-            {
-                throw new IncompatibleEvidenceException ("Incompatible evidence");
+            // Normalize potentials in individualProbabilities
+            for (Variable variable : variablesNoEvidence) {
+                try {
+                    individualProbabilities.put(variable, DiscretePotentialOperations.normalize(individualProbabilities.get(variable)));
+                } catch (NormalizeNullVectorException e) {
+                    throw new IncompatibleEvidenceException("Incompatible evidence");
+                }
             }
+            return EvidencePotentials.addEvidencePotentials(individualProbabilities,
+                    variablesOfInterest, evidence);
         }
-        return EvidencePotentials.addEvidencePotentials (individualProbabilities,
-                variablesOfInterest, evidence);
+        else {
+            return null;
+        }
     }
 
 
@@ -355,14 +365,78 @@ public abstract class ClusterPropagation extends InferenceAlgorithm
 
     private void propagateProbabilities ()
     {
-        for (ClusterOfVariables cluster : clusterForest.getRootClusters ())
-        {
-            // collects the evidence and assigns the resulting potential
-            // as the posterior potential of this root cluster
-            // am TablePotential collectedEvidence = cluster.collectEvidence (storageLevel);
-            List<TablePotential> collectedEvidence = cluster.collectEvidence (storageLevel);
-            cluster.setPosteriorPotential (collectedEvidence);
-            cluster.distributeEvidence (storageLevel);
+        switch (networkType) {
+            // propagates evidence, according to the type of network in use
+            case "BayesianNetwork":
+            case "InfluenceDiagram":
+                // collects the evidence and assigns the resulting potential
+                // as the posterior potential of this root cluster
+                // am TablePotential collectedEvidence = cluster.collectEvidence (storageLevel);
+                for (ClusterOfVariables cluster : clusterForest.getRootClusters ()) {
+                    List<TablePotential> collectedEvidence = cluster.collectEvidence (storageLevel,networkType,null);
+                    cluster.setPosteriorPotential (collectedEvidence);
+                    cluster.distributeEvidence (storageLevel,networkType);
+                }
+                break;
+            case "LIMID":
+                // We retrieve all the decision variables in topological order, as we will iterate over them
+                List<Variable> decisionOrderReversed = probNetDecisionsOrdered;
+                List<Variable> decisionFamily;
+                // of which the order has to be flipped over, as they need to be went over in reverse order
+                Collections.reverse(decisionOrderReversed);
+                // Now, the decisions are iterated. Each one of the will be a "root" of the junction tree in
+                // the recollection of evidence. So, in each iteration we hace to direct
+                // all the nodes to the "root" node
+                ClusterOfVariables decisionCluster;
+                // We will iterate again over the tree, so certain variables have to be set up
+                clusterForest.emptyDecisionRootTreated();
+                for (Variable decision : decisionOrderReversed) {
+                    // We get the clique that has the fa(decision), that will be the new "root", and for that
+                    // the list is initialized
+                    decisionFamily = new ArrayList<>();
+                    // Then decision is added
+                    decisionFamily.add(decision);
+                    // along with all its parents variables
+                    for (Node decisionParentNode : probNet.getNode(decision).getParents()) {
+                        decisionFamily.add(decisionParentNode.getVariable());
+                    }
+                    // And an appropriated cluster is looked for
+                    decisionCluster = clusterForest.getClusterContainsFamily(decisionFamily);
+                    // And we let the cluster forest know which decision variable of the SPU iteration is being treated
+                    clusterForest.setDecisionRootBeingTreatedVariable(decision);
+                    // If the same "root" was already considered a root, it is because it also
+                    // hold the family of another decision, and therefore is not need of message passing
+                    // TODO: this is not correct. It is true that there is no need for message passing
+                    // TODO: but the calculation is necessary. The trail should be stopped inside, shouldn't it?
+                    //if (!clusterForest.getDecisionRootTreated().contains(decisionCluster)) {
+                        // We will iterate again over the tree, so certain variables have to be set up
+                        clusterForest.emptyVisitedCliques();
+                        // We let the cluster forest know which decision is being treated as root
+                        clusterForest.setDecisionRootBeingTreated(decisionCluster);
+                        // And which it neighbours are
+                        clusterForest.addDecisionRootBeingTreatedNeighbours(decisionCluster.getParents());
+                        clusterForest.addDecisionRootBeingTreatedNeighbours(decisionCluster.getChildren());
+                        // And the information of its family
+                        clusterForest.setDecisionRootBeingTreatedFamily(decisionFamily);
+                        // As well as the information of whether it is the last decision or not
+                        clusterForest.setIsLastDecision(decisionOrderReversed.
+                                get(decisionOrderReversed.size()-1).getName().
+                                compareTo(decision.getName()) == 0);
+                        // The evidence will be collected
+                        List<TablePotential> collectedEvidence = decisionCluster.
+                                collectEvidence(storageLevel,networkType,null);
+                        decisionCluster.setPosteriorPotential(collectedEvidence);
+                        // TODO: check if LIMIDs need to distribute the evidence
+                        /* decisionCluster.distributeEvidence(storageLevel, networkType); */
+                        // We need to empty the upgoing messages (mailboxes in nilsson2000) for the next iteration
+                        for (ClusterOfVariables cliqueVisited : clusterForest.getVisitedCliques()) {
+                            cliqueVisited.upgoingMessage = null;
+                        }
+                        // A new decision has been treated as root, and it is necessary to know this later
+                        clusterForest.addDecisionRootTreated(decisionCluster);
+                    //}
+                }
+                break;
         }
         isEvidencePropagated = true;
     }
@@ -442,7 +516,8 @@ public abstract class ClusterPropagation extends InferenceAlgorithm
     {
         try
         {
-            // If they are decisions, the informational links must be drawn
+            // If there are decisions, and we are not dealing with the LIMID version of an ID,
+            // the informational links must be drawn
             if (probNet.getNetworkType ().equals (InfluenceDiagramType.getUniqueInstance ()) &&
                     networkType.compareTo("InfluenceDiagram") == 0) {
                 drawInformationalLinks(probNet);
@@ -451,7 +526,6 @@ public abstract class ClusterPropagation extends InferenceAlgorithm
             ProbNet markovNet = UtilMarkovNet.buildMarkovNet (probNet.getPotentials ());
 
             if (probNet.getNetworkType ().equals (InfluenceDiagramType.getUniqueInstance ())) {
-                PartialOrder partialOrder = new PartialOrder(probNet);
                 // Build list of variables to eliminate
                 List<Variable> variablesToEliminate = probNet.getChanceAndDecisionVariables();
                 // Evidence variables are removed from the list
@@ -461,6 +535,7 @@ public abstract class ClusterPropagation extends InferenceAlgorithm
                 // The heuristic will be chosen depending on which type of network we are dealing with
                 switch (networkType) {
                     case "InfluenceDiagram":
+                        PartialOrder partialOrder = new PartialOrder(probNet);
                         // An heuristic is obtained taking in count different variables
                         heuristic = influenceDiagramHeuristic(markovNet, new ArrayList<Variable>(), new ArrayList<Variable>(), new ArrayList<Variable>(), variablesToEliminate, partialOrder);
                         break;
@@ -477,7 +552,7 @@ public abstract class ClusterPropagation extends InferenceAlgorithm
                 heuristic = bayesianNetworkHeuristic(markovNet);
             }
             // With both the markov network and the heuristic, a cluster forest is created
-            clusterForest = createForest (markovNet, heuristic, (ArrayList<Variable>) probNet.getVariables(NodeType.DECISION));
+            clusterForest = createForest (markovNet, heuristic, (ArrayList<Variable>) probNet.getVariables(NodeType.DECISION),networkType);
             // Multiply prior potentials in each clique to form one prior potential
             for (ClusterOfVariables rootCluster : clusterForest.getRootClusters ()) {
                 rootCluster.compilePriorPotentials ();
@@ -490,6 +565,7 @@ public abstract class ClusterPropagation extends InferenceAlgorithm
             e.printStackTrace ();
         }
     }
+
 
     /**
      * Creates an heuristic associated to <code>network</code>
@@ -519,8 +595,8 @@ public abstract class ClusterPropagation extends InferenceAlgorithm
      * @return <code>EliminationHeuristic</code>
      */
     private EliminationHeuristic influenceDiagramHeuristic(ProbNet markovNetworkInference,
-                                                  List<Variable> queryVariables, List<Variable> evidenceVariables,
-                                                  List<Variable> conditioningVariables,  List<Variable> variablesToEliminate, PartialOrder partialOrder) {
+                                                           List<Variable> queryVariables, List<Variable> evidenceVariables,
+                                                           List<Variable> conditioningVariables,  List<Variable> variablesToEliminate, PartialOrder partialOrder) {
 
         //Maybe this step is not necessary, because "pre & post" or "only post"?
         List<List<Variable>> projectedOrderVariables;
@@ -714,6 +790,306 @@ public abstract class ClusterPropagation extends InferenceAlgorithm
         }
         // The calculated moralized network is returned
         return moralProbNet;
+    }
+
+    // TODO: to put this in the core
+    /**
+     * [nilsson2000, page 439]
+     * @param probNet a soluble LIMID
+     * @return A minimal version of the soluble LIMID where all the nodes that are non requisites
+     * have been removed
+     */
+    public static ProbNet reduceSolubleLIMID(ProbNet probNet) {
+        ProbNet reducedLIMID = probNet.copy();
+
+        boolean nonRequisite;
+
+        List<Variable> decisionVariables = reducedLIMID.getVariables(NodeType.DECISION);
+        List<Variable> orderedDecisionVariables;
+        Node orderedDecisionNode;
+
+        List<Node> decisionParents;
+        List<Node> familyDecisionNode;
+        List<Node> descendantUtilityNodes;
+        Iterator descendantUtilityNodesIterator;
+
+        List<Node> aSet;
+        List<Node> bSet;
+        List<Node> cSet;
+
+        if (decisionVariables.size() > 1) {
+            orderedDecisionVariables = ProbNetOperations.sortTopologically(reducedLIMID, decisionVariables);
+        }
+        else {
+            orderedDecisionVariables = decisionVariables;
+        }
+
+        // For every decision node i, moving from decision node k to 1, meaning in reverse order,
+        // there must be removed the arcs from non-requisite parents of decision node i.
+        for (int i = orderedDecisionVariables.size() -1 ; i >= 0 ; i--) {
+
+            orderedDecisionNode = reducedLIMID.getNode(orderedDecisionVariables.get(i));
+
+            // The non-requisite parents are those that do satisfy the following condition:
+            // A node n that belong to the group pa(d)
+            // u ⊥ n | (fa(d) \ {n})
+            // for every utility node that u that belong to the group de(d)
+
+            // In other words, a node n that is a parent of a decision node d that is d-separated
+            // of every utility node that is a descendant of that decision node d given the family of d without the
+            // node n, is said to be a non-requisite
+
+
+            decisionParents = reducedLIMID.getParents(orderedDecisionNode);
+            familyDecisionNode = new ArrayList<>(decisionParents);
+            familyDecisionNode.add(orderedDecisionNode);
+
+            descendantUtilityNodes = getUtilityNodesDescendant(reducedLIMID,orderedDecisionNode);
+
+            // We iterate over the parents of the decision node
+            for (Node decisionParent : decisionParents) {
+                nonRequisite = true;
+                descendantUtilityNodesIterator = descendantUtilityNodes.iterator();
+                // The parent has to be d-separated from every utility descendant of the
+                // decision to be a non-requisite
+                while (descendantUtilityNodesIterator.hasNext() && nonRequisite) {
+                    // aSet: u
+                    aSet = Arrays.asList((Node)descendantUtilityNodesIterator.next());
+                    // bSet: n
+                    bSet = Arrays.asList(decisionParent);
+                    // cSet: (fa(d) \ {n})
+                    cSet = new ArrayList<>(familyDecisionNode);
+                    cSet.remove(decisionParent);
+                    // The node will be a non-requisite if is d-separated from the utility, given the cSet
+                    nonRequisite = dSeparared(aSet,bSet,cSet);
+                }
+                // If the parent is a non-requisite, its link to the decision can be removed
+                if (nonRequisite) {
+                    reducedLIMID.removeLink(decisionParent,orderedDecisionNode,true);
+                }
+            }
+        }
+
+        return reducedLIMID;
+    }
+
+    // TODO: to put this in the core
+    private static List<Node> getUtilityNodesDescendant(ProbNet probNet, Node node) {
+
+        Stack<Node> descendantNodes = new Stack<> ();
+        List<Node> descendantUtilityNodes = new ArrayList<>();
+
+        descendantNodes.push (node);
+        while(!descendantNodes.isEmpty ()) {
+            Node descendantNode = descendantNodes.pop();
+            // Should the descendant be an utility node, it is added to the list
+            if(descendantNode.getNodeType() == NodeType.UTILITY) {
+                descendantUtilityNodes.add(descendantNode);
+            }
+            // The children of the descendant are added to the stack
+            for(Node descendant : probNet.getChildren (descendantNode)) {
+                descendantNodes.push(descendant);
+            }
+        }
+        return descendantUtilityNodes;
+    }
+
+    // TODO: to put this in the core
+
+    /**
+     *
+     * Adapted from [koller2009, algorithm 3.1]
+     *
+     * A trail (t) (a sequence of nodes that are connected
+     * by arcs, not necessarily following the directions) from
+     * node (a) to node (b) in a DAG (D) is said to be blocked
+     * by S if it contains a node (n) ∈ (t) such that either n ∈ S
+     * and arcs of (t) do not meet head-to-head at n, or n and
+     * all its descendants are not in S, and arcs of (t) meet
+     * head-to-head at n. A trail that is not blocked by S is
+     * said to be active. Two subsets A and B of nodes are
+     * d-separated by S if all trails from A to B are blocked
+     * by S.
+     *
+     * A path between two nodes is always active
+     *
+     * There are four kinds of paths when three nodes are involved.
+     *
+     * Three of them are:
+     *
+     * A -> N -> C
+     * A <- N <- C
+     * A <- N -> C
+     *
+     * In this kind of paths, if N belongs to S, the path is
+     * blocked by S. Or,in other words, the path is active iif N is not active
+     *
+     * The last option is:
+     *
+     * A -> N <- C
+     *
+     * In this case, if N and its descendants are not in S, the
+     * path is blocked by S.
+     *
+     * @param aSet One of the vertex of the path
+     * @param bSet The other vertex of the path
+     * @param cSet The set of observed variables
+     *
+     */
+
+    // Básicamente, en los tres primeros casos,
+    // Si en el camino que pasa por X los enlaces no se encuentran
+    // cabeza con cabeza y X no pertenece a C, el camino está activo
+
+    // Si en el camino que pasa por X los enlaces se encuentran
+    // cabeza con cabeza y si X o alguno de sus descendientes
+    // pertenece a C, el camino está activo.
+
+    // Pag. 74 Koller, algoritmo.
+
+    // Es más fácil si se entiende a C como las vbles observadas...
+
+    public static boolean dSeparared(List<Node> aSet, List<Node> bSet, List<Node> cSet) {
+
+        boolean dSeparated = true;
+
+        Iterator<Node> aIterator = aSet.iterator();
+
+        while (dSeparated && aIterator.hasNext()) {
+            Iterator<Node> bIterator = bSet.iterator();
+
+            // Base case, if A and B are directly connected, the path is open and they are not d-separated
+
+            Iterator<Node> rIterator = reachableNodes(aIterator.next(), cSet).iterator();
+            while (dSeparated && bIterator.hasNext()) {
+                Node b = bIterator.next();
+                while (dSeparated && rIterator.hasNext()) {
+                    if (b.equals(rIterator.next())) {
+                        dSeparated = false;
+                    }
+                }
+            }
+        }
+
+        return dSeparated;
+
+    }
+
+    // TODO: to put this in the core
+    private enum Direction {
+        UP, DOWN
+    }
+
+    // TODO: to put this in the core
+    private static class NodeDirection {
+        private Node node;
+        private Direction direction;
+
+        public NodeDirection (Node node, Direction direction) {
+            this.node = node;
+            this.direction = direction;
+        }
+
+        protected Node getNode() {
+            return node;
+        }
+
+        protected Direction getDirection() {
+            return direction;
+        }
+
+    }
+
+    // TODO: to put this in the core
+    /**
+     * Adapted from [koller2009, algorithm 3.1]
+     * @param a Source node
+     * @param cSet Set of observations
+     * @return A list of rechable variables
+     */
+    public static List<Node> reachableNodes(Node a, List<Node> cSet) {
+
+        List<Node> reachableNodes = new ArrayList<>(); //List of reachable nodes
+        Stack<Node> nodesToVisit = new Stack<>(); //List of nodes to be visited
+        Node nodeToVisit;
+
+        Stack<NodeDirection> nodesDirection = new Stack<>();
+
+        List<NodeDirection> visitedNodesDirection = new ArrayList<>(); //List of visited nodes
+
+        NodeDirection nodeDirection;
+
+        List<Node> ancestorsC = new ArrayList<>(); //List of ancestors of the nodes of cSet
+
+        nodesToVisit.addAll(cSet);
+
+        // Phase I from [koller2009]: Insert all ancestors of Z into V
+        while(!nodesToVisit.isEmpty()) {
+            nodeToVisit = nodesToVisit.pop();
+            if (!ancestorsC.contains(nodeToVisit)) {
+                for (Node nodeToVisitParent : nodeToVisit.getParents()) {
+                    if (!nodesToVisit.contains(nodeToVisitParent)) {
+                        nodesToVisit.add(nodeToVisitParent);
+                    }
+                }
+            }
+            if (!ancestorsC.contains(nodeToVisit)) {
+                ancestorsC.add(nodeToVisit);
+            }
+        }
+
+        //Phase II from [koller2009]: traverse active trails starting from X
+        nodesDirection.clear();
+        nodesDirection.push(new NodeDirection(a, Direction.UP));
+        visitedNodesDirection.clear();
+        reachableNodes.clear();
+
+        while (!nodesDirection.isEmpty()) {
+            nodeDirection = nodesDirection.pop();
+            if (!visitedNodesDirection.contains(nodeDirection)) {
+                if (!cSet.contains(nodeDirection.getNode())) {
+                    if (!reachableNodes.contains(nodeDirection.getNode())) {
+                        reachableNodes.add(nodeDirection.getNode()); // Y is reachable
+                    }
+                }
+                visitedNodesDirection.add(nodeDirection); //Mark (Y,d) as visited
+                if (nodeDirection.getDirection().equals(Direction.UP) &&
+                        !cSet.contains(nodeDirection.getNode())) { // Trail up trought Y active if Y not in Z
+                    // for each Z that belongs to Y's fathers
+                    for (Node nodeDirectionParent : nodeDirection.getNode().getParents()) {
+                        // Y's parents to be visited form bottom
+                        nodesDirection.add(new NodeDirection(nodeDirectionParent, Direction.UP));
+                    }
+                    // for each Z that belongs to Y's children
+                    for (Node nodeDirectionChild : nodeDirection.getNode().getChildren()) {
+                        // Y's children to be visited form top
+                        nodesDirection.add(new NodeDirection(nodeDirectionChild, Direction.DOWN));
+                    }
+                }
+            } else if (nodeDirection.getDirection().equals(Direction.DOWN))
+            { //Trails down through Y
+                if (!cSet.contains(nodeDirection.getNode())) {
+                    // Downward trails to Y's children are active
+                    // for each Z that belongs to Y's children
+                    for (Node nodeDirectionChild : nodeDirection.getNode().getChildren()) {
+                        // Y's children to be visited form top
+                        nodesDirection.add(new NodeDirection(nodeDirectionChild, Direction.DOWN));
+                    }
+                }
+                if (ancestorsC.contains(nodeDirection.getNode())) { // v-structure trails are active
+                    // Y's parents to be visited form bottom
+                    // for each Z that belongs to Y's fathers
+                    for (Node nodeDirectionParent : nodeDirection.getNode().getParents()) {
+                        // Y's parents to be visited form bottom
+                        nodesDirection.add(new NodeDirection(nodeDirectionParent, Direction.UP));
+                    }
+                }
+            }
+        }
+
+
+        return reachableNodes;
+
     }
 
     public String toString ()

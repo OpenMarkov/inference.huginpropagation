@@ -10,6 +10,7 @@ import org.openmarkov.core.exception.*;
 import org.openmarkov.core.inference.heuristic.EliminationHeuristic;
 import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.ProbNet;
+import org.openmarkov.core.model.network.ProbNetOperations;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.potential.Potential;
 import org.openmarkov.core.model.network.potential.TablePotential;
@@ -61,13 +62,15 @@ public class JunctionTreeForest extends ClusterForest {
      * @throws NonProjectablePotentialException
      * @throws DoEditException
      */
-    public JunctionTreeForest(ProbNet markovNet, EliminationHeuristic heuristic, ArrayList<Variable> decisionVariables)
+    public JunctionTreeForest(ProbNet markovNet, EliminationHeuristic heuristic,
+                              ArrayList<Variable> decisionVariables,
+                              String networkType)
             throws DoEditException,
             NonProjectablePotentialException,
             WrongCriterionException {
         super();
-        int eliminationPosition = 1;
         this.markovNet = markovNet;
+        //// ProbNet markovNetCopy = markovNet.copy();
         // esf // this.logger = Logger.getLogger(JunctionTreeForest.class);
         orphanCliques = new HashMap<>();
         // store decision variables
@@ -80,14 +83,12 @@ public class JunctionTreeForest extends ClusterForest {
         this.markovNet.getPNESupport().addUndoableEditListener(heuristic);
         while (variableToDelete != null) {
             addVariableEliminationOrder(variableToDelete);
-            eliminationPosition++;
             removeMarkovNetNode(variableToDelete);
             variableToDelete = heuristic.getVariableToDelete();
         }
         // unregister heuristic
         this.markovNet.getPNESupport().removeUndoableEditListener(heuristic);
-        // The markov network is optimized
-        // From clusterforest -> cliqueforest
+
         convertClusterForestToCliqueForest();
     }
 
@@ -223,7 +224,6 @@ public class JunctionTreeForest extends ClusterForest {
                         // And added to the absorbing node prior potentials
                         absorbingNode.addPriorPotential(absorbedNodePotential);
                     }
-
 
                     // Whether the absorbing node absorbs a father or a children
                     // the child(ren) of the absorbed node become children of the absorbing one.

@@ -281,7 +281,7 @@ public class HuginForest extends ClusterForest
     }
 
     /** @param variable <code>Variable</code>
-     * @param heuristic <code>EliminationHeuristic</code> */
+ */
     protected void removeMarkovNetNode (Variable variable)
             throws DoEditException,
             NonProjectablePotentialException,

@@ -49,7 +49,7 @@ public class HuginClique extends ClusterOfVariables
     /** @param storageLevel <code>int</code>
      * throws <code>PotentialOperationException</code>
      * */
-    public void distributeEvidence (StorageLevel storageLevel)
+    public void distributeEvidence (StorageLevel storageLevel, String networkType)
     {
         // To adapt message
         List<TablePotential> posteriorPotential = new ArrayList<>();
@@ -57,7 +57,7 @@ public class HuginClique extends ClusterOfVariables
         {
             // [a.m.] Potential upgoingChildMessage = childClique.getUpgoingMessage (storageLevel);
             List<Potential> upgoingChildMessage = new ArrayList<>();
-            upgoingChildMessage.add(probabilityPotentialPosition,childClique.getUpgoingMessage (storageLevel).get(probabilityPotentialPosition));
+            upgoingChildMessage.add(probabilityPotentialPosition,childClique.getUpgoingMessage (storageLevel,networkType).get(probabilityPotentialPosition));
 
             /* [a.m.] Potential posteriorMarginalized = DiscretePotentialOperations.marginalize (posteriorPotential,
                     childClique.getSeparatorVariables ()); */
@@ -71,13 +71,13 @@ public class HuginClique extends ClusterOfVariables
             List<TablePotential> potentials =  new ArrayList<TablePotential> ();
             potentials.add (division);
             // [a.m.] potentials.add (childClique.getPosteriorPotential (storageLevel));
-            potentials.add (childClique.getPosteriorPotential (storageLevel).get(probabilityPotentialPosition));
+            potentials.add (childClique.getPosteriorPotential (storageLevel,networkType).get(probabilityPotentialPosition));
             // [a.m.] childClique.setPosteriorPotential (DiscretePotentialOperations.multiply (potentials));
             posteriorPotential.clear();
             posteriorPotential.add(probabilityPotentialPosition,DiscretePotentialOperations.multiply(potentials));
             childClique.setPosteriorPotential(posteriorPotential);
 
-            childClique.distributeEvidence (storageLevel);
+            childClique.distributeEvidence (storageLevel,networkType);
         }
     }
 

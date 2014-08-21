@@ -17,8 +17,7 @@ import org.openmarkov.core.model.network.potential.operation.PotentialOperations
 import org.openmarkov.inference.huginPropagation.ClusterPropagation.StorageLevel;
 
 import java.io.IOException;
-import java.util.ArrayList;
-import java.util.List;
+import java.util.*;
 
 /**
  * A <code>ClusterOfVariables</code> is a node in a <code>ClusterForest</code>.
@@ -76,8 +75,11 @@ public abstract class ClusterOfVariables
 
     private ClusterForest clusterForest = null;
 
-    ArrayList<Variable> clusterForestDecisionVariables = null;
-    ArrayList<Variable> clusterForestVariableEliminationOrder = null;
+    private ArrayList<Variable> clusterForestDecisionVariables = null;
+    private ArrayList<Variable> clusterForestVariableEliminationOrder = null;
+
+    private boolean isLIMID = false;
+    private double utilityLIMID = 0.0;
 
     // Constructor
     /**
@@ -109,6 +111,12 @@ public abstract class ClusterOfVariables
     public List<ClusterOfVariables> getParents ()
     {
         return  clusterForest.getParents(this);
+    }
+
+    /** @return <code>ArrayList</code> of <code>ClusterOfVariables</code> */
+    public List<ClusterOfVariables> getSiblings ()
+    {
+        return  clusterForest.getSiblings(this);
     }
 
     /**
@@ -159,13 +167,37 @@ public abstract class ClusterOfVariables
      * @param storageLevel If its value is 2 the collected evidence is stored in
      *            the <code>posteriorPotential</code> without being marginalized
      *            <code>int</code>
+     *
+     * @param networkType The type of the network to choose which trail has to be followed
+     *
+     * @param previousClique With the introduction of the LIMIDs, the networks are went through not only
+     *                       in an upwards manner following the links because the root changes during the
+     *                       inference and it can receive messages from children or parent. So we need to know which is
+     *                       the other clique in that is participating in the message exchange, in order to
+     *                       know if it is parent or son of the other cliques, and which separator to use.
+     *
+     *
      * @return The marginalized multiplication (<code>Potential</code>).
+     *
+     * This, basically, in two steps, are the same operations requested in nilsson2000 to be performed:
+     *
+     * combination of two potentials:
+     * πW1 ⊗ πW2 = (Pw1*Pw2,Uw1+Uw2)
+     *
+     * The marginalization of potential W over W1:
+     * π(w↓w1) = [(∑(Cw\w1)Pw,(∑(Cw\w1)Pw*Uw / ∑(Cw\w1)Pw)]
+     *
+     * Actually, in nilsson2000 they show the operations in only one step, and they do not specify which
+     * are the operations performed in the mailbox (read, in the separators)
      */
-    public List<TablePotential> collectEvidence(StorageLevel storageLevel)
+    public List<TablePotential> collectEvidence(StorageLevel storageLevel,
+                                                String networkType,
+                                                ClusterOfVariables previousClique)
     // [a.m.] public TablePotential collectEvidence (StorageLevel storageLevel)
     {
 
         List<TablePotential> auxiliaryPotentialsList;
+        List<Variable> cliqueSeparator;
 
         if (upgoingMessage != null)
         { // It has been calculated before
@@ -193,15 +225,96 @@ public abstract class ClusterOfVariables
             potentials.add(potList);
         }
 
+        List<ClusterOfVariables> trail = new ArrayList<>();
+
+        isLIMID = networkType.compareTo("LIMID") == 0;
+
+        switch (networkType) {
+            /*
+            In the case of BayesianNetwork and InfluenceDiagram, we are following the regular links
+            of the tree, and therefore, as we start with a real root in the tree, just following
+            its children and the children of them we can achieve the desired result.
+            In other words, recursively invokes collectEvidence on its children and add the collected potentials
+             */
+            case "BayesianNetwork":
+            case "InfluenceDiagram":
+                trail = getChildren();
+                break;
+            /*
+            When facing the LIMID version of an ID, the situation is different. In the tree proposed in nilsson2000
+            the tree is not directed because the roots will be, in as many consecutive steps as decisions are
+            in the LIMID, nodes that contain fa(root_decision_node). So, as it seemed rather less
+            time consuming than copying the whole tree again, and redirecting all the links for each decision,
+            the iterative process for LIMIDs is not the same. Here, as the "root" can have parents and children,
+            all of them will be followed, unless already visited. And for each children and parent, the same
+            situation will follow, all their parents and children will be visited.
+            In other words, recursively invokes collectEvidence on its children and parents
+            and add the collected potentials.
+            The case base has three ways to be reached.
+                1. Either a trail ends if there are no children or parents or there are but they have already
+                   been visited,
+                2. or a trail is blocked and no longer went through if on it there is a node that is neighbour C
+                   of the root R and their intersection is a subset of pa(root_decision_node),
+                3. or if we have reached a previous root; in this case, this node will be the last to be
+                   considered on this trail.
+             */
+            case "LIMID":
+                // Base cases. In the event of any of them, the trail is blocked.
+                // The "if" statement deals with case bases number 2 and 3
+                // Inside the statement, the base case number 1 is dealt creating the trail and removing visited nodes
+                if (!clusterIntersectionsSubsetParentDecision(this)) {
+
+                    /*
+                    !clusterForest.getDecisionRootTreated().contains(this)
+                        &&
+                     */
+
+                    // Children
+                    trail = getChildren();
+                    // Parents
+                    trail.addAll(getParents());
+                    // Already visited cliques are removed
+                    trail.removeAll(clusterForest.getVisitedCliques());
+                    // And the clique itself is added to the list of visited cliques
+                    clusterForest.addVisitedClique(this);
+                    break;
+                }
+        }
+
         // recursively invokes collectEvidence on its children
         // and add the collected potentials
-        for (ClusterOfVariables child : getChildren ())
+        for (ClusterOfVariables clique : trail) //child : getChildren ())
         {
-            potentials.add(child.collectEvidence(storageLevel));
+            // if the clique that is going to be visited is a children
+            potentials.add(clique.collectEvidence(storageLevel,networkType,this));
         }
 
         // The clique being treated is the root one if it has no separator
-        boolean isRootClique = separatorVariables.size () == 0;
+        boolean isRootClique;
+
+        /*
+        With the introduction of the LIMIDs, the networks are went through not only
+        in an upwards manner following the links because the root changes during the inference
+        and it can receive messages from children or parent.
+        */
+        // We always set the cliqueSeparator to the one of the present clique
+        cliqueSeparator = new ArrayList<>(separatorVariables);
+        // And if the following conditions are met, it is changed:
+        // If we are dealing with a LIMID, the separator will be the one of the node that is the child
+        // in the original network. Even if we are dealingwith the root, this calculation is done,
+        // as it will not be taken in count.
+        // In other words, if the clique is parent of the previous one from where the message comes,
+        // the separator is the child's one
+        if (previousClique != null & isLIMID && getChildren().contains(previousClique)) {
+            cliqueSeparator = new ArrayList<>(previousClique.getSeparatorVariables());
+        }
+
+        if (!isLIMID) {
+            isRootClique = cliqueSeparator.size() == 0;
+        }
+        else {
+            isRootClique = clusterForest.getDecisionRootBeingTreated().getName().compareTo(this.getName()) == 0;
+        }
 
         // [a.m.] TablePotential collectedEvidence = null;
         List<TablePotential> collectedEvidence;
@@ -214,10 +327,21 @@ public abstract class ClusterOfVariables
         // of the potentials, but appear the first ones in the implementation
         // ϕCi = ϕCi * ϕs
         // The new probability potential is the multiplication of the potentials that are already calculated
-        posteriorPotential.add(probabilityPotentialPosition, DiscretePotentialOperations.multiply(getPotentials(potentials,PotentialRole.CONDITIONAL_PROBABILITY))); //potentials
+        List<TablePotential> chanceRolePotentials = getPotentials(potentials, PotentialRole.CONDITIONAL_PROBABILITY);
+        if (chanceRolePotentials != null) {
+            posteriorPotential.add(probabilityPotentialPosition, DiscretePotentialOperations.multiply(chanceRolePotentials)); //potentials
+        } else {
+            posteriorPotential.add(probabilityPotentialPosition,null);
+        }
         // ψCi = ψCi + (ψs / ϕs)
         // In this case, the division comes already done (see below), so just the sum has to be performed
-        posteriorPotential.add(utilityPotentialPosition, DiscretePotentialOperations.sum(getPotentials(potentials,PotentialRole.UTILITY))); //potentials
+        List<TablePotential> utiltiyRolePotentials = getPotentials(potentials, PotentialRole.UTILITY);
+        if (utiltiyRolePotentials != null) {
+            posteriorPotential.add(utilityPotentialPosition, DiscretePotentialOperations.sum(utiltiyRolePotentials)); //potentials
+        } else {
+            posteriorPotential.add(utilityPotentialPosition,null);
+        }
+
 
 
         // [a/m/]
@@ -226,7 +350,7 @@ public abstract class ClusterOfVariables
 
         upgoingMessage = (isRootClique) ? posteriorPotential
                                        : DiscretePotentialOperations.marginalize (posteriorPotential,
-                                                                                  separatorVariables);
+                                                                                  cliqueSeparator);
 		
         */
 
@@ -253,6 +377,8 @@ public abstract class ClusterOfVariables
         List<Variable> variablesBeingEliminatedOrdered;
         List<Variable> variablesRemaining;
 
+        Variable decision = clusterForest.getDecisionRootBeingTreatedVariable();
+
         TablePotential chanceMarginalizedMaximizedPotential;
         TablePotential utilityMarginalizedMaximizedPotential;
 
@@ -267,8 +393,9 @@ public abstract class ClusterOfVariables
                 // If it is not the root clique, the variables being removed are those that
                 // do not appear int separator. Over this variables, the marginalization will be performed.
                 if (!isRootClique) {
-                    variablesBeingEliminated.removeAll(separatorVariables);
+                    variablesBeingEliminated.removeAll(cliqueSeparator);
                 }
+
                 // Fist, we take the whole variable elimination order
                 variablesRemaining = new ArrayList<>(clusterForestVariableEliminationOrder);
                 // The, we get the variables remaining (those not being eliminated)
@@ -277,36 +404,50 @@ public abstract class ClusterOfVariables
                 variablesBeingEliminatedOrdered = new ArrayList<>(clusterForestVariableEliminationOrder);
                 // And we remove the variables that remain, so we have the variables to be eliminated, in order
                 variablesBeingEliminatedOrdered.removeAll(variablesRemaining);
+
+                // If the network is the LIMID version of an ID and we are dealing with the "root",
+                // the computation will be focused on marginalizing over the family of the decision acting as root;
+                // so the variables being eliminated are all but the family of the decision acting as root.
+                // In the case of LIMIDs, the order of elimination is not important, so we take the same order as
+                // in other cases, to keep the code simpler
+                if (isLIMID && isRootClique) {
+                    variablesBeingEliminatedOrdered.removeAll(clusterForest.getDecisionRootBeingTreatedFamily());
+                }
+
                 // So, at this point, we have the variables that must be marginalized and maximized,
-                // and in order. So we can iterate over the lists, and depending on the nature of the
+                // and in order -if necessary. So we can iterate over the lists, and depending on the nature of the
                 // variable, it will be marginalized or maximized
                 chanceMarginalizedMaximizedPotential = posteriorPotential.get(probabilityPotentialPosition);
                 utilityMarginalizedMaximizedPotential = posteriorPotential.get(utilityPotentialPosition);
+
                 // To re-assign the utility variable in the calculations, if lost
-                Variable utilityVariable = posteriorPotential.get(utilityPotentialPosition).getUtilityVariable();
+                // (TODO: eliminate) checkUtilityVariable(posteriorPotential.get(utilityPotentialPosition));
+                Variable utilityVariable = null;
+                if (posteriorPotential.get(utilityPotentialPosition) != null) {
+                    utilityVariable = posteriorPotential.get(utilityPotentialPosition).getUtilityVariable();
+                }
+
                 // Initializing the variable that will store the maximization
                 gResult = new ArrayList<>();
 
                 // For the second operation
                 // ψs = ∑(Cj\s) ϕCj * ψCj
                 // we need the multiplication of both potentials
-                // @@@
-                // TODO: next lines are test
                 auxiliaryPotentialsList = new ArrayList<>();
                 if (chanceMarginalizedMaximizedPotential != null) {
                     auxiliaryPotentialsList.add(chanceMarginalizedMaximizedPotential);
                 }
                 if (utilityMarginalizedMaximizedPotential != null) {
                     auxiliaryPotentialsList.add(utilityMarginalizedMaximizedPotential);
+                    utilityMarginalizedMaximizedPotential = DiscretePotentialOperations.multiply(auxiliaryPotentialsList);
+                } else {
+                    utilityMarginalizedMaximizedPotential = null;
                 }
-                // @@@
-                utilityMarginalizedMaximizedPotential = DiscretePotentialOperations.multiply(auxiliaryPotentialsList);
+
 
                 // If the utility has lost its variable or its name has changed
-                if (utilityMarginalizedMaximizedPotential.getUtilityVariable() == null ||
-                        (utilityVariable != null && utilityVariable.getName().compareTo(utilityMarginalizedMaximizedPotential.getUtilityVariable().getName()) != 0)) {
-                    // The name from the previous one is taken
-                    utilityMarginalizedMaximizedPotential.setUtilityVariable(utilityVariable);
+                if (utilityMarginalizedMaximizedPotential != null) {
+                    checkUtilityVariable(utilityMarginalizedMaximizedPotential, utilityVariable);
                 }
 
                 // We iterate over the variables that are to be eliminated, in order
@@ -314,23 +455,181 @@ public abstract class ClusterOfVariables
                     // Should it be a decision variable
                     if (clusterForestDecisionVariables.contains(variable)) {
                         // The chance potential has to be maximized,
-                        chanceMarginalizedMaximizedPotential = (TablePotential) DiscretePotentialOperations.maximize(chanceMarginalizedMaximizedPotential, variable)[0];
-                        // then the policy is calculated,
-                        policy = getStrongJunctionTreePolicy(utilityMarginalizedMaximizedPotential,variable);
-                        // and added to the strategy
-                        this.clusterForest.addPolicyToStrategy(variable,policy);
+                        // if it exists (if it is not a dummy potential)
+                        if (chanceMarginalizedMaximizedPotential != null) {
+                            chanceMarginalizedMaximizedPotential = (TablePotential) DiscretePotentialOperations.maximize(chanceMarginalizedMaximizedPotential, variable)[0];
+                        }
+                        // TODO: if we are not dealing with a LIMID, the the policy as calculated if the
+                        // clique holding the policiy is the closes to the root, it may be the root itself
+                        if (!isLIMID && variableClosestToRoot(variable)) {
+                            // the policy is calculated,
+                            policy = getStrongJunctionTreePolicy(utilityMarginalizedMaximizedPotential, variable);
+                            // and added to the strategy
+                            this.clusterForest.addPolicyToStrategy(variable, policy);
+                        }
                         // The same maximization operation is performed over the utility potential
-                        utilityMarginalizedMaximizedPotential = (TablePotential) DiscretePotentialOperations.maximize(utilityMarginalizedMaximizedPotential, variable)[0];
-                        // Policy
+                        if (utilityMarginalizedMaximizedPotential != null) {
+                            utilityMarginalizedMaximizedPotential = (TablePotential) DiscretePotentialOperations.maximize(utilityMarginalizedMaximizedPotential, variable)[0];
+                        }
+                        // TODO: to remove. Just some policy checking
                         gResult.add((GTablePotential<Choice>) DiscretePotentialOperations.maximize(utilityMarginalizedMaximizedPotential, variable)[1]);
                     } else {
                         // If this branch of the code is reached, the variable is a chance node
                         // and therefore the operation is summation (marginalize in OpenMarkov)
-                        chanceMarginalizedMaximizedPotential = DiscretePotentialOperations.marginalize(chanceMarginalizedMaximizedPotential, variable);
-                        utilityMarginalizedMaximizedPotential = DiscretePotentialOperations.marginalize(utilityMarginalizedMaximizedPotential, variable);
+                        if (chanceMarginalizedMaximizedPotential != null) {
+                            chanceMarginalizedMaximizedPotential = DiscretePotentialOperations.marginalize(chanceMarginalizedMaximizedPotential, variable);
+                        }
+                        if (utilityMarginalizedMaximizedPotential != null) {
+                            utilityMarginalizedMaximizedPotential = DiscretePotentialOperations.marginalize(utilityMarginalizedMaximizedPotential, variable);
+                        }
                     }
                 }
-                // The upgoing message is composed of the calcualted potentials
+
+                // If the network type is the LIMID version of the ID and we are dealing with the root clique,
+                // the are some computations to be done. Specifically, steps #3 and #4 of nilsson2000, pg. 442
+                if (isLIMID && isRootClique) {
+                    /*
+                    To compute completely the marginalization π*_fa(d), the utility part of the potential needs
+                    one division that is not necessary at this point for other kinds of networks. This step,
+                    actually, is done later: (ψs / ϕs). But it is done if it is not a root clique. In the case of
+                    the network being a LIMID version of an ID,
+                    we need it done also in the case of root cliques.
+                    But it is avoidable. The reason is just because the operations can be simplified.
+                    To calculate the contraction of the clique, the calculation is:
+                    cont(π) = Pw * Uw
+                    To calculate the marginanized Uw we are dividing the previous calculation of the utility part
+                    of the clique potential by the probability part of it. And then, to calculate the contraction,
+                    we are again multiplying by the same potential. So, basically, to calculate the
+                    contraction we need to do, taking it from the marginalization:
+                    cont(π) = (sum(W\W1) Pw) * (sum(W\W1) Uw*Pw/ sum(W\W1) Pw) = sum(W\W1) Uw*Pw
+                    And this calculation is the calculation already made in the utility part of the potential of
+                    the clique.
+                    So the calculation the contraction C_fa(d) that is calculated in (step #3) in nilsson2000, pg 442,
+                    is not necessary and can be avoided.
+                    */
+                    /*
+                    utilityMarginalizedMaximizedPotential =
+                            DiscretePotentialOperations.divide(utilityMarginalizedMaximizedPotential,chanceMarginalizedMaximizedPotential);
+                    // Then, the contraction C_fa(d) is calculated (step #3)
+                    TablePotential rootContraction =
+                            DiscretePotentialOperations.multiply(Arrays.asList(chanceMarginalizedMaximizedPotential, utilityMarginalizedMaximizedPotential));
+                    */
+
+                    // If the utility has lost its variable or its name has changed
+                    checkUtilityVariable(utilityMarginalizedMaximizedPotential,utilityVariable);
+
+                    // cont(π) = (sum(W\W1) Pw) * (sum(W\W1) Uw*Pw/ sum(W\W1) Pw) = sum(W\W1) Uw*Pw
+                    // This is the value that came from the previous lines of code
+                    TablePotential rootContraction = new TablePotential(utilityMarginalizedMaximizedPotential);
+
+                    // Finally, we face the optimization (step #4). For which first we retrieve decision parents
+                    List<Variable> decisionParents = new ArrayList<>(clusterForest.getDecisionRootBeingTreatedFamily());
+                    decisionParents.remove(clusterForest.getDecisionRootBeingTreatedVariable());
+                    // and then for each one of them, we look for the best configuration
+
+
+
+
+                    // TODO: test we do this just if it the last decision...
+                    if (clusterForest.getIsLastDecision()) {
+                        for (Variable decisionParent : decisionParents) {
+                            // We calculate de decision policy as a potential
+                            // and the maximization of the utility probability
+                            TablePotential[] decisionPolicyAsPotential =
+                                    DiscretePotentialOperations.
+                                            multiplyAndMaximizeUniformly(Arrays.asList(rootContraction), decision);
+                            // The utility has to be updated accordingly to the first part of what the
+                            // method has returned. The utility will be indeed the new "rootContraction" potential
+                            // if the decision has more than one parent.
+                            // Also the chance probability has to be updated.
+                            if (clusterForestDecisionVariables.contains(decisionParent)) {
+                                chanceMarginalizedMaximizedPotential = (TablePotential) DiscretePotentialOperations.
+                                        maximize(chanceMarginalizedMaximizedPotential, decisionParent)[0];
+                                utilityMarginalizedMaximizedPotential = (TablePotential) DiscretePotentialOperations.
+                                        maximize(decisionPolicyAsPotential[0], decisionParent)[0];
+                            } else {
+                                chanceMarginalizedMaximizedPotential = DiscretePotentialOperations.
+                                        marginalize(chanceMarginalizedMaximizedPotential, decisionParent);
+                                utilityMarginalizedMaximizedPotential = DiscretePotentialOperations.
+                                        marginalize(decisionPolicyAsPotential[0], decisionParent);
+                            }
+                            // If we have more than one parent, the utility maximized/marginalized in the last steps,
+                            // will act as "rootContract" for the following iteration
+                            rootContraction = new TablePotential(utilityMarginalizedMaximizedPotential);
+
+                            checkUtilityVariable(rootContraction, utilityVariable);
+                        }
+                    }
+                    // TODO: elaborate. Not last decision, root's probability part has to be updated. Also the utility one!
+                    // TODO: though nothing is said in nilsson2000 about the utilityPart. Aparently their option
+                    // TODO: is to calculate all the policies and the calculate the EU...
+                    else {
+
+
+                                            /*
+                        In the LIMID version of an ID, every time a policy is calculated,
+                        in every clique that contains the family of the decision being treated,
+                        this policy, as a potential, is multiplied in the probability part of the clique
+
+                        The policy as a potential is basically a potential where for every configuration of the
+                        father of the decision, wherever the decision is optimal, the value is 1.0, being the value
+                        0.0 in any other configuration.
+                        */
+                            // variable to store temporarily the chance potentials
+                            List<TablePotential> cliqueChancePriorPotentials = new ArrayList();
+                            // Every clique that contains the family of the decision is iterated
+                            // But only if it os the first parent. The reason is that the method
+                            // multiplyAndMaximizeUniformly
+                            // has calculated the optimum policies for all the fathers of decisions, and
+                            // as we are multiplying this potential in all the cliques that contain the family
+                            // of the decision, this have to be done only the first time.
+
+                                for (ClusterOfVariables clique :
+                                        clusterForest.
+                                                getClustersContainsFamily(clusterForest.getDecisionRootBeingTreatedFamily())) {
+                                    // Its prior potentials are iterated
+                                    for (TablePotential cliquePriorPotential : clique.priorPotentials) {
+                                        // And if they are not utility potentials
+                                        if (cliquePriorPotential.getPotentialRole() != PotentialRole.UTILITY) {
+                                            // they are temporarily stored in a list
+                                            cliqueChancePriorPotentials.add(cliquePriorPotential);
+                                        }
+                                    }
+                                    // All the chance potentials are removed from the prior potentials
+                                    clique.priorPotentials.removeAll(cliqueChancePriorPotentials);
+                                    // TODO: check.
+                                    // So, we are with the root clique. This will be the last clique to be visited again from
+                                    // another trail if any other clique acts as root. So we have to put on it the
+                                    // utility already calculated, as it will not be brought from the original priorPotentials
+                                    // again if it is located further in the trail
+                                    // All the potentials are removed from the prior potentials
+                                    //clique.priorPotentials.clear();
+
+                                    // And then they are iterated
+                                    for (TablePotential cliqueChancePotential : cliqueChancePriorPotentials) {
+                                        // And added again to the prior potentials, multiplied by the policy as a potential
+                                        clique.priorPotentials.add(DiscretePotentialOperations.
+                                                multiply(Arrays.asList(cliqueChancePotential, DiscretePotentialOperations.
+                                                        multiplyAndMaximizeUniformly(Arrays.asList(rootContraction), decision)[1])));
+                                    }
+                                    // If they where not probability prior potentials, the calculated potential is added itself
+                                    if (cliqueChancePriorPotentials == null ||
+                                            (cliqueChancePriorPotentials != null && cliqueChancePriorPotentials.size()==0)) {
+                                        clique.priorPotentials.add(DiscretePotentialOperations.
+                                                multiplyAndMaximizeUniformly(Arrays.asList(rootContraction), decision)[1]);
+                                    }
+                                    // TODO: check. We add the utlilty to the "root" so in can be used later
+                                    //clique.priorPotentials.add(utilityMarginalizedMaximizedPotential);
+                                }
+
+
+
+
+                        }
+
+                }
+
+                // The upgoing message is composed of the calculated potentials
                 upgoingMessage.add(probabilityPotentialPosition, chanceMarginalizedMaximizedPotential);
                 upgoingMessage.add(utilityPotentialPosition, utilityMarginalizedMaximizedPotential);
 
@@ -339,39 +638,43 @@ public abstract class ClusterOfVariables
                 // ψCi = ψCi + (ψs / ϕs)
                 // For the recursion to work properly, we store now the second addend already calculated
                 if (!isRootClique) {
-                    upgoingMessage.set(utilityPotentialPosition, DiscretePotentialOperations.divide(utilityMarginalizedMaximizedPotential,
-                            chanceMarginalizedMaximizedPotential));
+                    if (chanceMarginalizedMaximizedPotential != null && utilityMarginalizedMaximizedPotential != null) {
+                        upgoingMessage.set(utilityPotentialPosition, DiscretePotentialOperations.divide(utilityMarginalizedMaximizedPotential,
+                                chanceMarginalizedMaximizedPotential));
+                    } else {
+                        // no action required as it was already set
+                        // upgoingMessage.set(utilityPotentialPosition, utilityMarginalizedMaximizedPotential);
+                    }
                     // Should it happen that there was not utility potential in the potentials of the clique,
                     // some information of the new utility potential may be lost
                     // If the utility has lost its role (when there was not a utility present in the potentials)
-                    if (upgoingMessage.get(utilityPotentialPosition).getPotentialRole() != PotentialRole.UTILITY) {
-                        upgoingMessage.get(utilityPotentialPosition).setPotentialRole(PotentialRole.UTILITY);
-                    }
-                    // If the utility has lost its variable or its name has changed
-                    if (upgoingMessage.get(utilityPotentialPosition).getUtilityVariable() == null ||
-                            (utilityVariable != null &&
-                                    utilityVariable.getName().
-                                            compareTo(upgoingMessage.get(utilityPotentialPosition).
-                                                    getUtilityVariable().getName()) != 0)) {
-                        // The name from the previous one is taken
-                        upgoingMessage.get(utilityPotentialPosition).setUtilityVariable(utilityVariable);
-                    }
-                    // If it is null and not previous name can be retrieved
-                    else if (upgoingMessage.get(utilityPotentialPosition).getUtilityVariable() == null) {
-                        upgoingMessage.get(utilityPotentialPosition).setUtilityVariable(new Variable("U"));
-                    }
-                }
-                // If we are dealing with the root clique, we have to store global the utility
-                else {
-                    if (utilityMarginalizedMaximizedPotential.getValues()[0] == 0.0) {
-                        System.out.println("0.0");
-                        try {
-                            int a = System.in.read();
-                            System.out.println(a);
-                        } catch (IOException e) {
-                            e.printStackTrace();
+                    if (utilityMarginalizedMaximizedPotential != null) {
+                        if (upgoingMessage.get(utilityPotentialPosition).getPotentialRole() != PotentialRole.UTILITY) {
+                            upgoingMessage.get(utilityPotentialPosition).setPotentialRole(PotentialRole.UTILITY);
+                        }
+                        // If the utility has lost its variable or its name has changed
+                        if (upgoingMessage.get(utilityPotentialPosition).getUtilityVariable() == null ||
+                                (utilityVariable != null &&
+                                        utilityVariable.getName().
+                                                compareTo(upgoingMessage.get(utilityPotentialPosition).
+                                                        getUtilityVariable().getName()) != 0)) {
+                            // The name from the previous one is taken
+                            upgoingMessage.get(utilityPotentialPosition).setUtilityVariable(utilityVariable);
+                        }
+                        // If it is null and not previous name can be retrieved
+                        else {
+                            checkUtilityVariable(upgoingMessage.get(utilityPotentialPosition));
                         }
                     }
+                }
+                // If we are dealing with the root clique, we have to store global the utility,
+                else {
+                    // when this is not a LIMID because the LIMID during all the process has several
+                    // roots or when it is the LIMID and the decision being treated is the last one
+                    //if (!isLIMID || (isLIMID && clusterForest.getIsLastDecision())) {
+                    // TODO: check. It is OK, it's difficult to know sometimes which is the last decision...
+                    // Situation: two decisions in the same clique...
+                    // So it will be stored no matter when in LIMIDs also, and the last one will be the valid one...
                     this.clusterForest.setGlobalUtility(utilityMarginalizedMaximizedPotential);
                 }
             }
@@ -406,273 +709,25 @@ public abstract class ClusterOfVariables
         return collectedEvidence;
     }
 
-    /**
-     * Calculates the marginalized multiplication of: <code>priorPotentials,
-     * evidencePotentials</code> and the recursively collected evidence from
-     * the children of this <code>ClusterOfVariables</code>.
-     *
-     * Explanation of the procedure of the collection of the evidence.
-     * Assuming node Ci precedes Cj in the elimination order,
-     * the absorption of the message of Cj by Ci node,
-     * is done through a message passing through the separator S as follows:
-     *
-     * ϕs = ∑(Cj\s) ϕCj
-     * ψs = ∑(Cj\s) ϕCj * ψCj
-     * ∑ is marginalization operation. Summation in case of probability nodes and
-     * maximization function if decision nodes are being treated
-     *
-     * Then, the message is absorbed by Ci like this
-     * ϕCi = ϕCi * ϕs
-     * ψCi = ψCi + (ψs / ϕs)
-     *
-     * @param storageLevel If its value is 2 the collected evidence is stored in
-     *            the <code>posteriorPotential</code> without being marginalized
-     *            <code>int</code>
-     * @return The marginalized multiplication (<code>Potential</code>).
-     */
-    public List<TablePotential> collectEvidenceLIMIDs (StorageLevel storageLevel)
-    // [a.m.] public TablePotential collectEvidence (StorageLevel storageLevel)
-    {
-
-        List<TablePotential> auxiliaryPotentialsList;
-
-        if (upgoingMessage != null)
-        { // It has been calculated before
-            return upgoingMessage;
+    private void checkUtilityVariable(TablePotential potential) {
+        if (potential.getUtilityVariable() == null) {
+            potential.setUtilityVariable(new Variable("U"));
         }
-        collectEvidenceInvocations++;
-        // adds the prior potentials (only the probability potential) and evidence potentials
-        // a.m. List<TablePotential> potentials = new ArrayList<> (priorPotentials);
-        List<List<TablePotential>> potentials = new ArrayList<> ();
+    }
 
-        potentials.add(priorPotentials);
-
-        /*
-        for (Potential pot:evidencePotentials){
-        	potentials.add((TablePotential)pot);
+    private void checkUtilityVariable(TablePotential utilityPotential, Variable utilityVariable) {
+        // If the utility has lost its variable or its name has changed
+        if (utilityPotential.getUtilityVariable() == null ||
+                (utilityVariable != null &&
+                        utilityVariable.getName().compareTo(utilityPotential.getUtilityVariable().getName()) != 0)) {
+            // The name from the previous one is taken
+            utilityPotential.setUtilityVariable(utilityVariable);
         }
-        */
+    }
 
-        List<TablePotential> potList;
-        // Evidence potentials can be only chance potential
-        for (Potential pot:evidencePotentials){
-            potList = new ArrayList<>();
-            potList.add(probabilityPotentialPosition,(TablePotential)pot);
-            potList.add(utilityPotentialPosition, null);
-            potentials.add(potList);
-        }
-
-        // recursively invokes collectEvidence on its children
-        // and add the collected potentials
-        for (ClusterOfVariables child : getChildren ())
-        {
-            potentials.add(child.collectEvidence(storageLevel));
-        }
-
-        // The clique being treated is the root one if it has no separator
-        boolean isRootClique = separatorVariables.size () == 0;
-
-        // [a.m.] TablePotential collectedEvidence = null;
-        List<TablePotential> collectedEvidence;
-
-        // With the introduction of IDs, the potentials cannot just be multiplied
-        //posteriorPotential = DiscretePotentialOperations.multiply (potentials);
-        posteriorPotential = new ArrayList<>();
-
-        // So, as we are using recursion, the following lines are the last steps of the calculation
-        // of the potentials, but appear the first ones in the implementation
-        // ϕCi = ϕCi * ϕs
-        // The new probability potential is the multiplication of the potentials that are already calculated
-        posteriorPotential.add(probabilityPotentialPosition, DiscretePotentialOperations.multiply(getPotentials(potentials,PotentialRole.CONDITIONAL_PROBABILITY))); //potentials
-        // ψCi = ψCi + (ψs / ϕs)
-        // In this case, the division comes already done (see below), so just the sum has to be performed
-        posteriorPotential.add(utilityPotentialPosition, DiscretePotentialOperations.sum(getPotentials(potentials,PotentialRole.UTILITY))); //potentials
-
-
-        // [a/m/]
-        // upgoing message being adapted to include the utility...
-        /*
-
-        upgoingMessage = (isRootClique) ? posteriorPotential
-                                       : DiscretePotentialOperations.marginalize (posteriorPotential,
-                                                                                  separatorVariables);
-
-        */
-
-        upgoingMessage = new ArrayList<>();
-
-        // @@@
-        // artasom
-        // [a.m.]
-        ////upgoingMessage.addAll (utilityPriorPotentials);
-
-        // TODO: check next statement to armonize HuginForest & Strong Junction Tree in the same class
-        // If there is no elimination order, we are not dealing with and
-        // strong junction tree. if there is, we need to check if more than one chance variable is being eliminated
-        // in which case, there is an order for the marginalization. Also, if there is any
-        // Decision variable being eliminated, we have to maximalize by it.
-
-        // Now, the first part of the calculations is performed
-
-        // ϕs = ∑(Cj\s) ϕCj
-        // ψs = ∑(Cj\s) ϕCj * ψCj
-        // Where ∑ is a "marginalization operation" (jensen1994b). Summation if probability nodes and maximization function for decision nodes
-
-        List<Variable> variablesBeingEliminated;
-        List<Variable> variablesBeingEliminatedOrdered;
-        List<Variable> variablesRemaining;
-
-        TablePotential chanceMarginalizedMaximizedPotential;
-        TablePotential utilityMarginalizedMaximizedPotential;
-
-        List<GTablePotential<Choice>> gResult;
-        String policy;
-
-        // Todo: this will not fit merging SJT & HuginForest... It will be null or size 0 (HuginForest) and still need to come in...
-        if (clusterForestVariableEliminationOrder != null) {
-            if (clusterForestVariableEliminationOrder.size() > 0) {
-                // First, we calculate the variables being eliminated in order
-                variablesBeingEliminated = getVariables();
-                // If it is not the root clique, the variables being removed are those that
-                // do not appear int separator. Over this variables, the marginalization will be performed.
-                if (!isRootClique) {
-                    variablesBeingEliminated.removeAll(separatorVariables);
-                }
-                // Fist, we take the whole variable elimination order
-                variablesRemaining = new ArrayList<>(clusterForestVariableEliminationOrder);
-                // The, we get the variables remaining (those not being eliminated)
-                variablesRemaining.removeAll(variablesBeingEliminated);
-                // Then, we take again the whole variable elimination order
-                variablesBeingEliminatedOrdered = new ArrayList<>(clusterForestVariableEliminationOrder);
-                // And we remove the variables that remain, so we have the variables to be eliminated, in order
-                variablesBeingEliminatedOrdered.removeAll(variablesRemaining);
-                // So, at this point, we have the variables that must be marginalized and maximized,
-                // and in order. So we can iterate over the lists, and depending on the nature of the
-                // variable, it will be marginalized or maximized
-                chanceMarginalizedMaximizedPotential = posteriorPotential.get(probabilityPotentialPosition);
-                utilityMarginalizedMaximizedPotential = posteriorPotential.get(utilityPotentialPosition);
-                // To re-assign the utility variable in the calculations, if lost
-                Variable utilityVariable = posteriorPotential.get(utilityPotentialPosition).getUtilityVariable();
-                // Initializing the variable that will store the maximization
-                gResult = new ArrayList<>();
-
-                // For the second operation
-                // ψs = ∑(Cj\s) ϕCj * ψCj
-                // we need the multiplication of both potentials
-                // @@@
-                // TODO: next lines are test
-                auxiliaryPotentialsList = new ArrayList<>();
-                if (chanceMarginalizedMaximizedPotential != null) {
-                    auxiliaryPotentialsList.add(chanceMarginalizedMaximizedPotential);
-                }
-                if (utilityMarginalizedMaximizedPotential != null) {
-                    auxiliaryPotentialsList.add(utilityMarginalizedMaximizedPotential);
-                }
-                // @@@
-                utilityMarginalizedMaximizedPotential = DiscretePotentialOperations.multiply(auxiliaryPotentialsList);
-
-                // If the utility has lost its variable or its name has changed
-                if (utilityMarginalizedMaximizedPotential.getUtilityVariable() == null ||
-                        (utilityVariable != null && utilityVariable.getName().compareTo(utilityMarginalizedMaximizedPotential.getUtilityVariable().getName()) != 0)) {
-                    // The name from the previous one is taken
-                    utilityMarginalizedMaximizedPotential.setUtilityVariable(utilityVariable);
-                }
-
-                // We iterate over the variables that are to be eliminated, in order
-                for (Variable variable : variablesBeingEliminatedOrdered) {
-                    // Should it be a decision variable
-                    if (clusterForestDecisionVariables.contains(variable)) {
-                        // The chance potential has to be maximized,
-                        chanceMarginalizedMaximizedPotential = (TablePotential) DiscretePotentialOperations.maximize(chanceMarginalizedMaximizedPotential, variable)[0];
-                        // then the policy is calculated,
-                        policy = getStrongJunctionTreePolicy(utilityMarginalizedMaximizedPotential,variable);
-                        // and added to the strategy
-                        this.clusterForest.addPolicyToStrategy(variable,policy);
-                        // The same maximization operation is performed over the utility potential
-                        utilityMarginalizedMaximizedPotential = (TablePotential) DiscretePotentialOperations.maximize(utilityMarginalizedMaximizedPotential, variable)[0];
-                        // Policy
-                        gResult.add((GTablePotential<Choice>) DiscretePotentialOperations.maximize(utilityMarginalizedMaximizedPotential, variable)[1]);
-                    } else {
-                        // If this branch of the code is reached, the variable is a chance node
-                        // and therefore the operation is summation (marginalize in OpenMarkov)
-                        chanceMarginalizedMaximizedPotential = DiscretePotentialOperations.marginalize(chanceMarginalizedMaximizedPotential, variable);
-                        utilityMarginalizedMaximizedPotential = DiscretePotentialOperations.marginalize(utilityMarginalizedMaximizedPotential, variable);
-                    }
-                }
-                // The upgoing message is composed of the calculated potentials
-                upgoingMessage.add(probabilityPotentialPosition, chanceMarginalizedMaximizedPotential);
-                upgoingMessage.add(utilityPotentialPosition, utilityMarginalizedMaximizedPotential);
-
-                // If we are not dealing with the root clique,
-                // later on, in the recursive part of the algorithm, the following operation will be performed:
-                // ψCi = ψCi + (ψs / ϕs)
-                // For the recursion to work properly, we store now the second addend already calculated
-                if (!isRootClique) {
-                    upgoingMessage.set(utilityPotentialPosition, DiscretePotentialOperations.divide(utilityMarginalizedMaximizedPotential,
-                            chanceMarginalizedMaximizedPotential));
-                    // Should it happen that there was not utility potential in the potentials of the clique,
-                    // some information of the new utility potential may be lost
-                    // If the utility has lost its role (when there was not a utility present in the potentials)
-                    if (upgoingMessage.get(utilityPotentialPosition).getPotentialRole() != PotentialRole.UTILITY) {
-                        upgoingMessage.get(utilityPotentialPosition).setPotentialRole(PotentialRole.UTILITY);
-                    }
-                    // If the utility has lost its variable or its name has changed
-                    if (upgoingMessage.get(utilityPotentialPosition).getUtilityVariable() == null ||
-                            (utilityVariable != null &&
-                                    utilityVariable.getName().
-                                            compareTo(upgoingMessage.get(utilityPotentialPosition).
-                                                    getUtilityVariable().getName()) != 0)) {
-                        // The name from the previous one is taken
-                        upgoingMessage.get(utilityPotentialPosition).setUtilityVariable(utilityVariable);
-                    }
-                    // If it is null and not previous name can be retrieved
-                    else if (upgoingMessage.get(utilityPotentialPosition).getUtilityVariable() == null) {
-                        upgoingMessage.get(utilityPotentialPosition).setUtilityVariable(new Variable("U"));
-                    }
-                }
-                // If we are dealing with the root clique, we have to store global the utility
-                else {
-                    if (utilityMarginalizedMaximizedPotential.getValues()[0] == 0.0) {
-                        System.out.println("0.0");
-                        try {
-                            int a = System.in.read();
-                            System.out.println(a);
-                        } catch (IOException e) {
-                            e.printStackTrace();
-                        }
-                    }
-                    this.clusterForest.setGlobalUtility(utilityMarginalizedMaximizedPotential);
-                }
-            }
-        }
-        // We are not dealing with decision or utilities
-        else {
-            upgoingMessage.add(utilityPotentialPosition, null);
-        }
-        // artasom
-        // @@@
-        collectedEvidence = upgoingMessage;
-        switch (storageLevel)
-        {
-            case NO_STORAGE :
-            {
-                // Delete upgoing message
-                upgoingMessage = null;
-                break;
-            }
-            case MEDIUM :
-            {
-                // Delete posterior potential
-                posteriorPotential = null;
-                break;
-            }
-            case FULL :
-            {
-                // Do nothing
-                break;
-            }
-        }
-        return collectedEvidence;
+    private boolean variableClosestToRoot(Variable variable) {
+        boolean closestToRoot = true;
+        return closestToRoot;
     }
 
     /**
@@ -680,6 +735,76 @@ public abstract class ClusterOfVariables
      * @param variable (decision that is being eliminated)
      * @return A string with the decision and the value that maximizes the decision that is being removed in the ProbNet
      */
+    private String getClusterOfVariablesPolicy(TablePotential utilityPotential, Variable variable) {
+
+        List<Variable> variables;
+        int[] configuration;
+        double[] values;
+        double maxValue;
+        int maxValuePos;
+        int variablePos; // Position of the variable in the potential
+        String policy = null;
+
+
+        // If the potential of the utility is null is because this decision variable
+        // has already an imposed policy
+        // Or it can be the last variable, so the utility will not be null
+        if (utilityPotential != null && utilityPotential.getVariables().contains(variable)) {
+            variables = utilityPotential.getVariables();
+            variablePos = variables.indexOf(variable);
+
+            values = utilityPotential.getValues();
+
+            maxValue = values[0];
+            maxValuePos = 0;
+
+            // Finding the position of the maximum utility
+            for (int iValues = 1; iValues<values.length ; iValues++) {
+                if (values[iValues] > maxValue) {
+                    maxValue = values[iValues];
+                    maxValuePos = iValues;
+                }
+            }
+
+            configuration = utilityPotential.getConfiguration(maxValuePos);
+
+            //policy = variable.getName() + "=" + variable.getStateName(configuration[variablePos]);
+            policy = variable.getStateName(configuration[variablePos]);
+        }
+        // The calculated policy is returned
+        return policy;
+    }
+
+    private boolean clusterIntersectionsSubsetParentDecision(ClusterOfVariables clusterOfVariables) {
+        boolean trailBlocked = false;
+        ClusterOfVariables decisionBeingTreated;
+        List<Variable> intersectionVariables;
+        // If the cluster in question is in the neighbours of the decision being treated, it may block the trail
+        if (clusterForest.getDecisionRootBeingTreatedNeighbours().contains(this)) {
+            // The clique that is the present "root"
+            decisionBeingTreated = clusterForest.getDecisionRootBeingTreated();
+            // We retrieve its variables
+            intersectionVariables = decisionBeingTreated.getVariables();
+            // And the retain only those that also appear in the clique being treated, that is neighbour of the root
+            intersectionVariables.retainAll (clusterOfVariables.getVariables());
+            // If the intersection is a subset of the parents of the decision of this step of the SPU,
+            // the trail is blocked. Theorem 5 of nilsson2000.
+            if (clusterForest.getDecisionRootBeingTreatedFamily().containsAll(intersectionVariables)) {
+                trailBlocked = true;
+            }
+        }
+        // Return if the trail should be blocked or not
+        return trailBlocked;
+    }
+
+    /**
+     * @param utilityPotential The utility potentials already summed up
+     * @param variable (decision that is being eliminated)
+     * @return A string with the decision and the value that maximizes the decision that is being removed in the ProbNet
+     */
+    // TODO: check policy calculation. It has to be in the clique closest to the root, it may be the root itself.
+    // TODO: policiy = argmax (Di) SUM [dom(Ci)\Di] ϕCi * ψCi
+    // TODO: NB: The utilityPotential received is already ϕCi * ψCi
     private String getStrongJunctionTreePolicy(TablePotential utilityPotential, Variable variable) {
 
         List<Variable> variables;
@@ -716,10 +841,8 @@ public abstract class ClusterOfVariables
             //policy = variable.getName() + "=" + variable.getStateName(configuration[variablePos]);
             policy = variable.getStateName(configuration[variablePos]);
         }
-
+        // The calculated policy is returned
         return policy;
-
-
     }
 
     List<TablePotential> getPotentials (List<List<TablePotential>> listOfPotentials, PotentialRole potentialRole) {
@@ -742,12 +865,16 @@ public abstract class ClusterOfVariables
         */
         for (List<TablePotential> listOfPotential : listOfPotentials) {
             for (TablePotential potential : listOfPotential) {
-                if (potential.getPotentialRole() == potentialRole) {
-                    potentialsByRole.add(potential);
+                if (potential != null) {
+                    if (potential.getPotentialRole() == potentialRole) {
+                        potentialsByRole.add(potential);
+                    }
                 }
             }
         }
-
+        if (potentialsByRole != null && potentialsByRole.size() == 0) {
+            potentialsByRole = null;
+        }
         return potentialsByRole;
     }
 
@@ -757,7 +884,7 @@ public abstract class ClusterOfVariables
      * from its other children
      * @param storageLevel The level of storage: no storage, medium or full
      */
-    public void distributeEvidence (StorageLevel storageLevel)
+    public void distributeEvidence (StorageLevel storageLevel, String networkType)
     {
         // stores the product of priorPotentials, evidencePotentials, and
         // the downgoingMessage
@@ -777,11 +904,11 @@ public abstract class ClusterOfVariables
             for (ClusterOfVariables otherChild : otherChildren)
             {
                 // [a.m.] potentials.add (otherChild.getUpgoingMessage (storageLevel));
-                potentials.addAll (otherChild.getUpgoingMessage (storageLevel));
+                potentials.addAll (otherChild.getUpgoingMessage (storageLevel,networkType));
             }
             child.setDowngoingPotential (DiscretePotentialOperations.multiplyAndMarginalize (potentials,
                     child.getSeparatorVariables ()));
-            child.setPosteriorPotential (child.getPosteriorPotential (storageLevel));
+            child.setPosteriorPotential (child.getPosteriorPotential (storageLevel,networkType));
         }
     }
 
@@ -813,7 +940,7 @@ public abstract class ClusterOfVariables
     /** @param child <code>ClusterOfVariables</code>.
      * @param storageLevel <code>int</code>. 
      * @return The <code>Potential</code> sended to <code>child</code>. */
-    protected Potential getDowngoingPotential (ClusterOfVariables child, StorageLevel storageLevel)
+    protected Potential getDowngoingPotential (ClusterOfVariables child, StorageLevel storageLevel, String networkType)
             throws Exception
     {
         TablePotential intermediateProduct = getIntermediateProduct ();
@@ -833,7 +960,7 @@ public abstract class ClusterOfVariables
         for (ClusterOfVariables otherChild : otherChildren)
         {
             // [a.m.] potentials.add (otherChild.getUpgoingMessage (storageLevel));
-            potentials.addAll (otherChild.getUpgoingMessage (storageLevel));
+            potentials.addAll (otherChild.getUpgoingMessage (storageLevel,networkType));
         }
         return PotentialOperations.multiplyAndMarginalize (potentials,
                 child.getSeparatorVariables ());
@@ -844,7 +971,7 @@ public abstract class ClusterOfVariables
      * @return posteriorPotential <code>Potential</code>.
      */
     // a.m. public TablePotential getPosteriorPotential (StorageLevel storageLevel)
-    public List<TablePotential> getPosteriorPotential (StorageLevel storageLevel)
+    public List<TablePotential> getPosteriorPotential (StorageLevel storageLevel, String networkType)
     {
         if (posteriorPotential != null)
         {
@@ -859,10 +986,10 @@ public abstract class ClusterOfVariables
         for (ClusterOfVariables child : children)
         {
             // [a.m.] potentials.add (child.collectEvidence (storageLevel));
-            potentials.addAll (child.collectEvidence (storageLevel));
+            potentials.addAll (child.collectEvidence (storageLevel,networkType,null));
         }
         // a.m. return DiscretePotentialOperations.multiply (potentials);
-        return (List<TablePotential>) DiscretePotentialOperations.multiply (potentials);
+        return Arrays.asList(DiscretePotentialOperations.multiply(potentials));
     }
 
     /** @param posteriorPotential <code>Potential</code>. */
@@ -902,14 +1029,14 @@ public abstract class ClusterOfVariables
      * @param storageLevel <code>int</code>.
      * @return upgoingMessage <code>Potential</code>.
      * */
-    public List<TablePotential> getUpgoingMessage (StorageLevel storageLevel)
+    public List<TablePotential> getUpgoingMessage (StorageLevel storageLevel, String networkType)
     // [a.m.] public TablePotential getUpgoingMessage (StorageLevel storageLevel)
     {
         if (upgoingMessage != null)
         {
             return upgoingMessage;
         }
-        return collectEvidence (storageLevel);
+        return collectEvidence (storageLevel,networkType,null);
     }
 
     /** @return name <code>String</code>. */
@@ -1048,8 +1175,10 @@ public abstract class ClusterOfVariables
             out.append(posteriorPotential.toShortString ());
              */
             for (TablePotential pp : posteriorPotential) {
-                out.append(pp.toShortString ());
-                out.append(" * ");
+                if (pp != null) {
+                    out.append(pp.toShortString());
+                    out.append(" * ");
+                }
             }
             out.append(" - ");
         }
@@ -1079,7 +1208,7 @@ public abstract class ClusterOfVariables
             }
             out.append(" - ");
         }
-        if (upgoingMessage != null)
+        if (upgoingMessage != null && upgoingMessage.size () > 0)
         {
             // [a.m.] 
             /*
@@ -1087,13 +1216,15 @@ public abstract class ClusterOfVariables
             out.append(upgoingMessage.toShortString ());
              */
             for (TablePotential um : upgoingMessage) {
-                out.append(um.toShortString ());
-                out.append(" * ");
+                if (um != null) {
+                    out.append(um.toShortString());
+                    out.append(" * ");
+                }
             }
 
             out.append(" - ");
         }
-        if (downgoingMessage != null)
+        if (downgoingMessage != null && downgoingMessage.size () > 0)
         {
             // [a.m.]
             /*
@@ -1101,8 +1232,10 @@ public abstract class ClusterOfVariables
             out.append(downgoingMessage.toShortString ());
             */
             for (TablePotential dm : downgoingMessage) {
-                out.append(dm.toShortString ());
-                out.append(" * ");
+                if (dm != null) {
+                    out.append(dm.toShortString());
+                    out.append(" * ");
+                }
             }
 
             out.append(" - ");

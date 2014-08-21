@@ -43,10 +43,10 @@ public class JunctionTreePropogationTests { //extends InferenceAlgorithmTests {
     private HashMap<String,Double> influenceDiagramsExpectedUtilities = new HashMap<>();
     private HashMap<String,Double> influenceDiagramsExpectedUtilitiesTest = new HashMap<>();
 
-    private static final boolean checkTestID = true;
+    private static final boolean checkTestID = false;
+    //private static final boolean checkTestID = true;
 
-    //private static final String networkType = "InfluenceDiagram";
-    private static final String networkType = "LIMID";
+    private static final String networkType = "InfluenceDiagram";
 
     // Initialization
     @Before
@@ -82,8 +82,10 @@ public class JunctionTreePropogationTests { //extends InferenceAlgorithmTests {
         influenceDiagramsExpectedUtilities.put("other-IDs/drilling.pgmx",22500.00);
         influenceDiagramsExpectedUtilities.put("other-IDs/drilling_2utilities.pgmx",22.5);
         // Test area
-        ////influenceDiagramsExpectedUtilitiesTest.put("other-IDs/id_jensen1994b_minimalLIMID.pgmx",98.40973061679536);
-        influenceDiagramsExpectedUtilitiesTest.put("other-IDs/nilsson2000MinimalLimid.pgmx",22.5);
+        /*influenceDiagramsExpectedUtilitiesTest.put("other-IDs/id_jensen1994b_minimalLIMID.pgmx",98.40973061679536);
+        influenceDiagramsExpectedUtilitiesTest.put("other-IDs/nilsson2000MinimalLimid.pgmx",22.5);*/
+        //influenceDiagramsExpectedUtilitiesTest.put("other-IDs/nilsson2000fig1.pgmx",62.643);
+        influenceDiagramsExpectedUtilitiesTest.put("other-IDs/id_jensen1994b_withinforlinks.pgmx",98.40973061679536);
     }
 
 

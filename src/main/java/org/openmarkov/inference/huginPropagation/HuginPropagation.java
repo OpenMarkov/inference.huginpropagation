@@ -68,7 +68,8 @@ public class HuginPropagation extends ClusterPropagation
     protected ClusterForest createForest (ProbNet markovNet,
                                           EliminationHeuristic heuristic,
                                           List<Node> queryNodes,
-                                          ArrayList<Variable> decisionVariables)
+                                          ArrayList<Variable> decisionVariables,
+                                          String networkType)
             throws ConstraintViolationException,
             CanNotDoEditException,
             NonProjectablePotentialException,
@@ -87,7 +88,8 @@ public class HuginPropagation extends ClusterPropagation
      * @param heuristic <code>EliminationHeuristic</code> */
     protected ClusterForest createForest (ProbNet markovNet,
                                           EliminationHeuristic heuristic,
-                                          ArrayList<Variable> decisionVariables)
+                                          ArrayList<Variable> decisionVariables,
+                                          String networkType)
             throws DoEditException,
             NonProjectablePotentialException,
             WrongCriterionException

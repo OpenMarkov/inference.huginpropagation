@@ -61,7 +61,8 @@ public class JunctionTreeForestPropagation extends ClusterPropagation
     protected ClusterForest createForest (ProbNet markovNet,
                                           EliminationHeuristic heuristic,
                                           List<Node> queryNodes,
-                                          ArrayList<Variable> decisionVariables)
+                                          ArrayList<Variable> decisionVariables,
+                                          String networkType)
         throws ConstraintViolationException,
         CanNotDoEditException,
         NonProjectablePotentialException,
@@ -80,12 +81,13 @@ public class JunctionTreeForestPropagation extends ClusterPropagation
      * @param heuristic <code>EliminationHeuristic</code> */
     protected ClusterForest createForest (ProbNet markovNet,
                                           EliminationHeuristic heuristic,
-                                          ArrayList<Variable> decisionVariables)
+                                          ArrayList<Variable> decisionVariables,
+                                          String networkType)
         throws DoEditException,
         NonProjectablePotentialException,
         WrongCriterionException
     {
-        return new JunctionTreeForest (markovNet, heuristic,decisionVariables);
+        return new JunctionTreeForest (markovNet, heuristic,decisionVariables,networkType);
     }
 
     /**
@@ -97,11 +99,11 @@ public class JunctionTreeForestPropagation extends ClusterPropagation
      * @throws NonProjectablePotentialException
      * @throws DoEditException
      */
-    protected ClusterForest createForest (ProbNet markovNet, ArrayList<Variable> decisionVariables)
+    protected ClusterForest createForest (ProbNet markovNet, ArrayList<Variable> decisionVariables, String networkType)
         throws DoEditException,
         NonProjectablePotentialException,
         WrongCriterionException
     {
-        return new JunctionTreeForest (markovNet, heuristic, decisionVariables);
+        return new JunctionTreeForest (markovNet, heuristic, decisionVariables,networkType);
     }
 }

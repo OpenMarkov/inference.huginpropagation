@@ -50,12 +50,12 @@ public class JunctionTreeClique extends ClusterOfVariables
      * @param storageLevel <code>int</code>
      */
      // TODO: method barely adapted. It is not treating utility yet, as the method is not being used with IDs, yet.
-     public void distributeEvidence (StorageLevel storageLevel)
+     public void distributeEvidence (StorageLevel storageLevel, String networkType)
     {
         for (ClusterOfVariables childClique : getChildren ())
         {
             // [a.m.] Potential upgoingChildMessage = childClique.getUpgoingMessage (storageLevel);
-            List<TablePotential> upgoingChildMessage = childClique.getUpgoingMessage (storageLevel);
+            List<TablePotential> upgoingChildMessage = childClique.getUpgoingMessage (storageLevel,networkType);
             //Potential posteriorMarginalized = DiscretePotentialOperations.marginalize (posteriorPotential,
             //                                                                           childClique.getSeparatorVariables ());
             Potential posteriorMarginalized = DiscretePotentialOperations.marginalize (posteriorPotential.get(probabilityPotentialPosition),
@@ -81,26 +81,26 @@ public class JunctionTreeClique extends ClusterOfVariables
             // NOTE: it seems it is not null in the recursive part of the method
             // [a.m.] potentials.add (childClique.getPosteriorPotential (storageLevel));
             if (childClique.posteriorPotential != null) {
-                potentials.add(childClique.getPosteriorPotential(storageLevel).get(probabilityPotentialPosition));
+                potentials.add(childClique.getPosteriorPotential(storageLevel,networkType).get(probabilityPotentialPosition));
             }
             // [a.m.] childClique.setPosteriorPotential (DiscretePotentialOperations.multiply (potentials));
             List <TablePotential> childCliquePosteriorPotential = new ArrayList<>();
             childCliquePosteriorPotential.add(DiscretePotentialOperations.multiply (potentials));
             childClique.setPosteriorPotential(childCliquePosteriorPotential);
 
-            childClique.distributeEvidence (storageLevel);
+            childClique.distributeEvidence (storageLevel,networkType);
 
             ArrayList<TablePotential> auxPotentials = new ArrayList<> ();
             auxPotentials.add (division);
             // a.m. TablePotential oldChildPosteriorPotential = childClique.getPosteriorPotential (storageLevel);
-            List<TablePotential> oldChildPosteriorPotential = childClique.getPosteriorPotential (storageLevel);
+            List<TablePotential> oldChildPosteriorPotential = childClique.getPosteriorPotential (storageLevel,networkType);
             // a.m. auxPotentials.add (oldChildPosteriorPotential);
             auxPotentials.addAll (oldChildPosteriorPotential);
             // a.m. childClique.setPosteriorPotential (DiscretePotentialOperations.multiply (auxPotentials));
             childCliquePosteriorPotential.clear();
             childCliquePosteriorPotential.add(DiscretePotentialOperations.multiply(auxPotentials));
             childClique.setPosteriorPotential(childCliquePosteriorPotential);
-            childClique.distributeEvidence (storageLevel);
+            childClique.distributeEvidence (storageLevel,networkType);
         }
     }
 
