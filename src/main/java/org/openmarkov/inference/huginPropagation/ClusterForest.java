@@ -36,21 +36,28 @@ public abstract class ClusterForest extends Graph<ClusterOfVariables>
 
     /** Order of elimination of variables */
     // An ArrayList keeps the insertion order
-    protected ArrayList <Variable> variableEliminationOrder = new ArrayList<>();
-    protected ArrayList <Variable> decisionVariables = new ArrayList<>();
+    protected List <Variable> variableEliminationOrder = new ArrayList<>();
+    protected List <Variable> decisionVariables = new ArrayList<>();
     // Axuliary variables for the LIMID version of IDs
-    private ArrayList<ClusterOfVariables> visitedCliques = new ArrayList<>();
-    private ArrayList<ClusterOfVariables> decisionRootTreated = new ArrayList<>();
+    private List<ClusterOfVariables> visitedCliques = new ArrayList<>();
+    private List<ClusterOfVariables> decisionRootTreated = new ArrayList<>();
     private ClusterOfVariables decisionRootBeingTreated;
     private Variable decisionRootBeingTreatedVariable;
-    private ArrayList <Variable> decisionRootBeingTreatedFamily;
-    private ArrayList<ClusterOfVariables> decisionRootBeingTreatedNeighbours = new ArrayList<>();
+    private List <Variable> decisionRootBeingTreatedFamily;
+    private List<ClusterOfVariables> decisionRootBeingTreatedNeighbours = new ArrayList<>();
 
+    private List<TablePotential> allPreviousUtilities = new ArrayList<>();
+    private List<TablePotential> allPolicies = new ArrayList<>();
+
+    private boolean isFirstDecision;
     private boolean isLastDecision = false;
+    private ClusterOfVariables previousRoot;
+    private List<Variable> decisionRootAlredyTreatedVariable = new ArrayList<>();
 
     // ** OUTPUTS OF THE RESOLUTION PHASE **//
     private HashMap<Variable, String> strategy = new HashMap<>();
     private TablePotential globalUtility;
+    private boolean pathCalculated;
 
     protected HashMap<Variable, String> getStrategy() {
         return strategy;
@@ -199,7 +206,7 @@ public abstract class ClusterForest extends Graph<ClusterOfVariables>
      * @return The collection stored in this class: <code>ArrayList</code> of
      *         <code>VariableEliminationOrder</code>
      */
-    protected ArrayList<Variable> getVariableEliminationOrder () {
+    protected List<Variable> getVariableEliminationOrder () {
         return variableEliminationOrder;
     }
 
@@ -215,7 +222,7 @@ public abstract class ClusterForest extends Graph<ClusterOfVariables>
         variableEliminationOrder.clear();
     }
 
-    protected ArrayList<Variable> getDecisionVariables() {
+    protected List<Variable> getDecisionVariables() {
         return decisionVariables;
     }
 
@@ -235,7 +242,7 @@ public abstract class ClusterForest extends Graph<ClusterOfVariables>
         this.decisionRootTreated = new ArrayList<>(decisionRootTreated);
     }
 
-    protected ArrayList<ClusterOfVariables> getDecisionRootTreated() {
+    protected List<ClusterOfVariables> getDecisionRootTreated() {
         return decisionRootTreated;
     }
 
@@ -263,7 +270,15 @@ public abstract class ClusterForest extends Graph<ClusterOfVariables>
         this.decisionRootBeingTreatedVariable = decisionRootBeingTreatedVariable;
     }
 
-    public ArrayList<ClusterOfVariables> getDecisionRootBeingTreatedNeighbours() {
+    public List<Variable> getDecisionRootAlredyTreatedVariable() {
+        return decisionRootAlredyTreatedVariable;
+    }
+
+    public void addDecisionRootAlredyTreatedVariable(Variable decisionRootBeingTreatedVariable) {
+        this.decisionRootAlredyTreatedVariable.add(decisionRootBeingTreatedVariable);
+    }
+
+    public List<ClusterOfVariables> getDecisionRootBeingTreatedNeighbours() {
         return decisionRootBeingTreatedNeighbours;
     }
 
@@ -271,7 +286,7 @@ public abstract class ClusterForest extends Graph<ClusterOfVariables>
         this.decisionRootBeingTreatedNeighbours.addAll(decisionRootBeingTreatedNeighbours);
     }
 
-    public ArrayList<Variable> getDecisionRootBeingTreatedFamily() {
+    public List<Variable> getDecisionRootBeingTreatedFamily() {
         return decisionRootBeingTreatedFamily;
     }
 
@@ -285,6 +300,54 @@ public abstract class ClusterForest extends Graph<ClusterOfVariables>
 
     protected boolean getIsLastDecision () {
         return isLastDecision;
+    }
+
+    public void setIsFirstDecision(boolean isFirstDecision) {
+        this.isFirstDecision = isFirstDecision;
+    }
+
+    public boolean getIsFirstDecision() {
+        return isFirstDecision;
+    }
+
+    public void setPreviousRoot(ClusterOfVariables previousRoot) {
+        this.previousRoot = previousRoot;
+    }
+
+    public ClusterOfVariables getPreviousRoot() {
+        return previousRoot;
+    }
+
+    public void setPathCalculated(boolean pathCalculated) {
+        this.pathCalculated = pathCalculated;
+    }
+
+    public boolean isPathCalculated() {
+        return pathCalculated;
+    }
+
+    public List<TablePotential> getAllPreviousUtilities() {
+        return allPreviousUtilities;
+    }
+
+    public void addPreviousUtility(TablePotential previousUtility) {
+        allPreviousUtilities.add(previousUtility);
+    }
+
+    public void emptyPreviousUtility() {
+        allPreviousUtilities = new ArrayList<>();
+    }
+
+    public List<TablePotential> getPolicies() {
+        return allPolicies;
+    }
+
+    public void addPolicy(TablePotential policy) {
+        allPolicies.add(policy);
+    }
+
+    public void emptyPolicies() {
+        allPolicies = new ArrayList<>();
     }
 
 }

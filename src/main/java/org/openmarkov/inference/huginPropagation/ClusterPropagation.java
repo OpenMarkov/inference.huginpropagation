@@ -26,10 +26,6 @@ import org.openmarkov.core.model.network.type.InfluenceDiagramType;
 import org.openmarkov.core.model.network.type.MarkovNetworkType;
 import org.openmarkov.inference.heuristic.minimalFillIn.MinimalFillIn;
 import org.openmarkov.inference.heuristic.minimalCliqueSize.minimalCliqueSize;
-import org.openmarkov.inference.heuristic.canoAndMoral.CanoMoralElimination;
-import org.openmarkov.inference.heuristic.simpleElimination.SimpleElimination;
-import org.openmarkov.inference.huginPropagation.action.RemoveMarkovNetNodeEdit;
-
 
 import java.util.*;
 
@@ -124,6 +120,8 @@ public abstract class ClusterPropagation extends InferenceAlgorithm
                 // The reduced soluble LIMID is calculated here because otherwise
                 // the order of the decisions would be wrong
                 this.probNet = reduceSolubleLIMID(this.probNet);
+                // If we are dealing with a LIMID, we need to store the posterior potentials
+                storageLevel  = StorageLevel.FULL;
                 setHeuristicFactory(new HeuristicFactory() {
                     @Override
                     public EliminationHeuristic getHeuristic(ProbNet probNet, List<List<Variable>> variables) {
@@ -390,6 +388,8 @@ public abstract class ClusterPropagation extends InferenceAlgorithm
                 ClusterOfVariables decisionCluster;
                 // We will iterate again over the tree, so certain variables have to be set up
                 clusterForest.emptyDecisionRootTreated();
+                clusterForest.setIsFirstDecision(true);
+                clusterForest.setPreviousRoot(null);
                 for (Variable decision : decisionOrderReversed) {
                     // We get the clique that has the fa(decision), that will be the new "root", and for that
                     // the list is initialized
@@ -408,33 +408,43 @@ public abstract class ClusterPropagation extends InferenceAlgorithm
                     // hold the family of another decision, and therefore is not need of message passing
                     // TODO: this is not correct. It is true that there is no need for message passing
                     // TODO: but the calculation is necessary. The trail should be stopped inside, shouldn't it?
+                    // TODO: well, yes, actually, it could be skipped, because all the messages already
+                    // TODO: came from the neighbours, and the potential of the clique is already modified...
+                    // TODO: but it has to be checked, anyway, because maybe a max-marg has to be performed...
+                    // TODO: I doubt it, anyway...
                     //if (!clusterForest.getDecisionRootTreated().contains(decisionCluster)) {
-                        // We will iterate again over the tree, so certain variables have to be set up
-                        clusterForest.emptyVisitedCliques();
-                        // We let the cluster forest know which decision is being treated as root
-                        clusterForest.setDecisionRootBeingTreated(decisionCluster);
-                        // And which it neighbours are
-                        clusterForest.addDecisionRootBeingTreatedNeighbours(decisionCluster.getParents());
-                        clusterForest.addDecisionRootBeingTreatedNeighbours(decisionCluster.getChildren());
-                        // And the information of its family
-                        clusterForest.setDecisionRootBeingTreatedFamily(decisionFamily);
-                        // As well as the information of whether it is the last decision or not
-                        clusterForest.setIsLastDecision(decisionOrderReversed.
-                                get(decisionOrderReversed.size()-1).getName().
-                                compareTo(decision.getName()) == 0);
-                        // The evidence will be collected
-                        List<TablePotential> collectedEvidence = decisionCluster.
-                                collectEvidence(storageLevel,networkType,null);
-                        decisionCluster.setPosteriorPotential(collectedEvidence);
-                        // TODO: check if LIMIDs need to distribute the evidence
+                    // We will iterate again over the tree, so certain variables have to be set up
+                    clusterForest.emptyVisitedCliques();
+                    // We let the cluster forest know which decision is being treated as root
+                    clusterForest.setDecisionRootBeingTreated(decisionCluster);
+                    // And which it neighbours are
+                    clusterForest.addDecisionRootBeingTreatedNeighbours(decisionCluster.getParents());
+                    clusterForest.addDecisionRootBeingTreatedNeighbours(decisionCluster.getChildren());
+                    // And the information of its family
+                    clusterForest.setDecisionRootBeingTreatedFamily(decisionFamily);
+                    // As well as the information of whether it is the last decision or not
+                    clusterForest.setIsLastDecision(decisionOrderReversed.
+                            get(decisionOrderReversed.size()-1).getName().
+                            compareTo(decision.getName()) == 0);
+                    // The evidence will be collected
+                    List<TablePotential> collectedEvidence = decisionCluster.
+                            collectEvidence(storageLevel,networkType,null);
+                    decisionCluster.setPosteriorPotential(collectedEvidence);
+                    // TODO: check if LIMIDs need to distribute the evidence
                         /* decisionCluster.distributeEvidence(storageLevel, networkType); */
-                        // We need to empty the upgoing messages (mailboxes in nilsson2000) for the next iteration
-                        for (ClusterOfVariables cliqueVisited : clusterForest.getVisitedCliques()) {
-                            cliqueVisited.upgoingMessage = null;
-                        }
-                        // A new decision has been treated as root, and it is necessary to know this later
-                        clusterForest.addDecisionRootTreated(decisionCluster);
+                    // We need to empty the upgoing messages (mailboxes in nilsson2000) for the next iteration
+                    for (ClusterOfVariables cliqueVisited : clusterForest.getVisitedCliques()) {
+                        cliqueVisited.upgoingMessage = null;
+                    }
+
+                    System.out.println("Decision treated: " + decisionCluster.getName());
+
+                    // A new decision has been treated as root, and it is necessary to know this later
+                    clusterForest.addDecisionRootTreated(decisionCluster);
                     //}
+                    clusterForest.setIsFirstDecision(false);
+                    clusterForest.setPathCalculated(false);
+                    clusterForest.setPreviousRoot(decisionCluster);
                 }
                 break;
         }
@@ -824,9 +834,10 @@ public abstract class ClusterPropagation extends InferenceAlgorithm
             orderedDecisionVariables = decisionVariables;
         }
 
+
         // For every decision node i, moving from decision node k to 1, meaning in reverse order,
         // there must be removed the arcs from non-requisite parents of decision node i.
-        for (int i = orderedDecisionVariables.size() -1 ; i >= 0 ; i--) {
+        for (int i = orderedDecisionVariables.size() - 1 ; i >= 0 ; i--) {
 
             orderedDecisionNode = reducedLIMID.getNode(orderedDecisionVariables.get(i));
 
@@ -959,8 +970,7 @@ public abstract class ClusterPropagation extends InferenceAlgorithm
             Iterator<Node> bIterator = bSet.iterator();
 
             // Base case, if A and B are directly connected, the path is open and they are not d-separated
-
-            Iterator<Node> rIterator = reachableNodes(aIterator.next(), cSet).iterator();
+            Iterator<Node> rIterator = reachableNodes(aIterator.next(),cSet).iterator();
             while (dSeparated && bIterator.hasNext()) {
                 Node b = bIterator.next();
                 while (dSeparated && rIterator.hasNext()) {
@@ -1005,7 +1015,7 @@ public abstract class ClusterPropagation extends InferenceAlgorithm
      * Adapted from [koller2009, algorithm 3.1]
      * @param a Source node
      * @param cSet Set of observations
-     * @return A list of rechable variables
+     * @return A list of reachable variables
      */
     public static List<Node> reachableNodes(Node a, List<Node> cSet) {
 
@@ -1025,14 +1035,17 @@ public abstract class ClusterPropagation extends InferenceAlgorithm
 
         // Phase I from [koller2009]: Insert all ancestors of Z into V
         while(!nodesToVisit.isEmpty()) {
+            // Select some node from the list
             nodeToVisit = nodesToVisit.pop();
             if (!ancestorsC.contains(nodeToVisit)) {
+                // The node's parents need to be visited
                 for (Node nodeToVisitParent : nodeToVisit.getParents()) {
                     if (!nodesToVisit.contains(nodeToVisitParent)) {
                         nodesToVisit.add(nodeToVisitParent);
                     }
                 }
             }
+            // The node is ancestor of evidence
             if (!ancestorsC.contains(nodeToVisit)) {
                 ancestorsC.add(nodeToVisit);
             }
@@ -1040,56 +1053,72 @@ public abstract class ClusterPropagation extends InferenceAlgorithm
 
         //Phase II from [koller2009]: traverse active trails starting from X
         nodesDirection.clear();
+        // The pair (Node,direction) to be visited
         nodesDirection.push(new NodeDirection(a, Direction.UP));
+        // The list for pairs (Node,direction) visited
         visitedNodesDirection.clear();
+        // List for the nodes reachable via active trail
         reachableNodes.clear();
 
         while (!nodesDirection.isEmpty()) {
+            // A pair (Node,direction) is selected from the list
             nodeDirection = nodesDirection.pop();
-            if (!visitedNodesDirection.contains(nodeDirection)) {
+            if (!visitedNodesDirectionContainsNode(visitedNodesDirection,nodeDirection)) { //!visitedNodesDirection.contains(nodeDirection)
                 if (!cSet.contains(nodeDirection.getNode())) {
                     if (!reachableNodes.contains(nodeDirection.getNode())) {
-                        reachableNodes.add(nodeDirection.getNode()); // Y is reachable
+                        reachableNodes.add(nodeDirection.getNode()); // The node is reachable
                     }
                 }
-                visitedNodesDirection.add(nodeDirection); //Mark (Y,d) as visited
+                visitedNodesDirection.add(nodeDirection); //Mark the pair (Node,direction) as visited
                 if (nodeDirection.getDirection().equals(Direction.UP) &&
-                        !cSet.contains(nodeDirection.getNode())) { // Trail up trought Y active if Y not in Z
-                    // for each Z that belongs to Y's fathers
+                        !cSet.contains(nodeDirection.getNode())) { // Trail up through Node active if Node not in cSet (observations)
+                    // for each node that belongs to the pair's node fathers
                     for (Node nodeDirectionParent : nodeDirection.getNode().getParents()) {
-                        // Y's parents to be visited form bottom
+                        // Pair node's parents to be visited form bottom
                         nodesDirection.add(new NodeDirection(nodeDirectionParent, Direction.UP));
                     }
-                    // for each Z that belongs to Y's children
+                    // for each node that belongs to pair's node children
                     for (Node nodeDirectionChild : nodeDirection.getNode().getChildren()) {
-                        // Y's children to be visited form top
+                        // Pair's node children to be visited from top
                         nodesDirection.add(new NodeDirection(nodeDirectionChild, Direction.DOWN));
                     }
-                }
-            } else if (nodeDirection.getDirection().equals(Direction.DOWN))
-            { //Trails down through Y
-                if (!cSet.contains(nodeDirection.getNode())) {
-                    // Downward trails to Y's children are active
-                    // for each Z that belongs to Y's children
-                    for (Node nodeDirectionChild : nodeDirection.getNode().getChildren()) {
-                        // Y's children to be visited form top
-                        nodesDirection.add(new NodeDirection(nodeDirectionChild, Direction.DOWN));
+                } else if (nodeDirection.getDirection().equals(Direction.DOWN)) { //Trails down through pair's node
+                    if (!cSet.contains(nodeDirection.getNode())) {
+                        // Downward trails to pair's node children are active
+                        // for each node that belongs to pair's node children
+                        for (Node nodeDirectionChild : nodeDirection.getNode().getChildren()) {
+                            // pair's node children to be visited form top
+                            nodesDirection.add(new NodeDirection(nodeDirectionChild, Direction.DOWN));
+                        }
                     }
-                }
-                if (ancestorsC.contains(nodeDirection.getNode())) { // v-structure trails are active
-                    // Y's parents to be visited form bottom
-                    // for each Z that belongs to Y's fathers
-                    for (Node nodeDirectionParent : nodeDirection.getNode().getParents()) {
-                        // Y's parents to be visited form bottom
-                        nodesDirection.add(new NodeDirection(nodeDirectionParent, Direction.UP));
+                    if (ancestorsC.contains(nodeDirection.getNode())) { // v-structure trails are active
+                        // pair's node parents to be visited form bottom
+                        // for each node that belongs to pair's node fathers
+                        for (Node nodeDirectionParent : nodeDirection.getNode().getParents()) {
+                            // pair's node parents to be visited form bottom
+                            nodesDirection.add(new NodeDirection(nodeDirectionParent, Direction.UP));
+                        }
                     }
                 }
             }
         }
-
-
+        // Reachable nodes are returned
         return reachableNodes;
+    }
 
+    private static boolean visitedNodesDirectionContainsNode(List<NodeDirection> visitedNodesDirection, NodeDirection nodeDirection) {
+        boolean alreadyVisited = false;
+        NodeDirection visitedNodeDirection;
+        String nodeDirectionName = nodeDirection.getNode().getName();
+        Direction nodeDirectionDirection = nodeDirection.getDirection();
+        for (int i = 0 ; i < visitedNodesDirection.size() && !alreadyVisited ; i++) {
+            visitedNodeDirection = visitedNodesDirection.get(i);
+            if (visitedNodeDirection.getNode().getName().compareTo(nodeDirectionName) == 0 &&
+                    visitedNodeDirection.getDirection().equals(nodeDirectionDirection)) {
+                alreadyVisited = true;
+            }
+        }
+        return alreadyVisited;
     }
 
     public String toString ()
