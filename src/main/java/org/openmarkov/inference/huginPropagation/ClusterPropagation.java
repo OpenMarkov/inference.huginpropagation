@@ -40,6 +40,7 @@ import java.util.*;
  */
 public abstract class ClusterPropagation extends InferenceAlgorithm
 {
+
     /**
      * Indicates the amount of intermediate results stored by the propagation
      * algorithm
@@ -56,6 +57,7 @@ public abstract class ClusterPropagation extends InferenceAlgorithm
     protected EliminationHeuristic heuristic;
     protected boolean              netCompiled;
     protected boolean              isEvidencePropagated;
+    protected boolean              algorithmRefinementLIMID;
     protected EvidenceCase         evidence = new EvidenceCase ();
 
     /**
@@ -77,6 +79,10 @@ public abstract class ClusterPropagation extends InferenceAlgorithm
     public TablePotential getGlobalUtility() throws IncompatibleEvidenceException,
             UnexpectedInferenceException {
         return clusterForest.getGlobalUtility();
+    }
+
+    public void setLIMIDAlgorithmRefinement(boolean algorithmRefinement) {
+        this.algorithmRefinementLIMID = algorithmRefinement;
     }
 
     // Constructor
@@ -390,6 +396,7 @@ public abstract class ClusterPropagation extends InferenceAlgorithm
                 clusterForest.emptyDecisionRootTreated();
                 clusterForest.setIsFirstDecision(true);
                 clusterForest.setPreviousRoot(null);
+                clusterForest.setAlgorithmRefinementLIMD(this.algorithmRefinementLIMID);
                 for (Variable decision : decisionOrderReversed) {
                     // We get the clique that has the fa(decision), that will be the new "root", and for that
                     // the list is initialized
@@ -444,6 +451,7 @@ public abstract class ClusterPropagation extends InferenceAlgorithm
                     //}
                     clusterForest.setIsFirstDecision(false);
                     clusterForest.setPathCalculated(false);
+                    clusterForest.emptyPreviousMessageToBeDeleted();
                     clusterForest.setPreviousRoot(decisionCluster);
                 }
                 break;

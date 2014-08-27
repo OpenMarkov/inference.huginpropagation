@@ -45,6 +45,7 @@ public abstract class ClusterForest extends Graph<ClusterOfVariables>
     private Variable decisionRootBeingTreatedVariable;
     private List <Variable> decisionRootBeingTreatedFamily;
     private List<ClusterOfVariables> decisionRootBeingTreatedNeighbours = new ArrayList<>();
+    private HashMap<ClusterOfVariables,List<ClusterOfVariables>>  previousMessagesToBeDeleted = new HashMap<>();
 
     private List<TablePotential> allPreviousUtilities = new ArrayList<>();
     private List<TablePotential> allPolicies = new ArrayList<>();
@@ -53,6 +54,7 @@ public abstract class ClusterForest extends Graph<ClusterOfVariables>
     private boolean isLastDecision = false;
     private ClusterOfVariables previousRoot;
     private List<Variable> decisionRootAlredyTreatedVariable = new ArrayList<>();
+    private boolean algorithmRefinementLIMID;
 
     // ** OUTPUTS OF THE RESOLUTION PHASE **//
     private HashMap<Variable, String> strategy = new HashMap<>();
@@ -348,6 +350,32 @@ public abstract class ClusterForest extends Graph<ClusterOfVariables>
 
     public void emptyPolicies() {
         allPolicies = new ArrayList<>();
+    }
+
+    public void setAlgorithmRefinementLIMD(boolean algorithmRefinementLIMID) {
+        this.algorithmRefinementLIMID = algorithmRefinementLIMID;
+    }
+
+    public boolean getAlgorithmRefinementLIMD() {
+        return algorithmRefinementLIMID;
+    }
+
+    public void addPreviousMessageToBeDeleted (ClusterOfVariables node,
+                                               ClusterOfVariables previousMessageKey) {
+        List<ClusterOfVariables> previousMessagesKeys = previousMessagesToBeDeleted.get(node);
+        if (previousMessagesKeys == null) {
+            previousMessagesKeys = new ArrayList<>();
+        }
+        previousMessagesKeys.add(previousMessageKey);
+        previousMessagesToBeDeleted.put(node, previousMessagesKeys);
+    }
+
+    public void emptyPreviousMessageToBeDeleted () {
+        previousMessagesToBeDeleted = new HashMap<>();
+    }
+
+    public List<ClusterOfVariables> getPreviousMessageToBeDeleted (ClusterOfVariables node) {
+        return previousMessagesToBeDeleted.get(node);
     }
 
 }
