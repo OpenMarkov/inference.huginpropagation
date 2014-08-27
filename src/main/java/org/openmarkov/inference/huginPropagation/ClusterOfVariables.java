@@ -325,7 +325,7 @@ public abstract class ClusterOfVariables
         // The clique being treated is the root one if it has no separator
         boolean isRootClique;
 
-        System.out.println("This clique name: " + this.getName());
+        // System.out.println("This clique name: " + this.getName());
 
         /*
         With the introduction of the LIMIDs, the networks are went through not only
@@ -909,41 +909,56 @@ public abstract class ClusterOfVariables
 
     private List<ClusterOfVariables> getLIMIDtrailRefinedAlgorithm() {
         // Variable to store the trail to be returned
-        List<ClusterOfVariables> trail = new ArrayList<>();
+        List<ClusterOfVariables> trail = null;
         //If this is the first decision, all the messages from all the cliques must be collected.
-        //if (clusterForest.getIsFirstDecision() || algorithmRefinementLIMID) {
-        // Children
-        trail = getChildren();
-        // Parents
-        trail.addAll(getParents());
-        // Already visited cliques are removed
-        trail.removeAll(clusterForest.getVisitedCliques());
-        // Also, when we are dealing with any "root", we need to check if we can avoid the messages from any
-        // of its neighbours. This happens with if the intersection of the root with any of its neighbours
-        // is a subset of the parents of de decision being treated in the SPU algorithm.
-        List<ClusterOfVariables> cliquesToBeRemoved = new ArrayList<>();
-        if (clusterForest.getDecisionRootBeingTreated().getName().compareTo(this.getName()) == 0) {
-            for (ClusterOfVariables clusterOfVariables : trail) {
-                if (clusterIntersectionsSubsetParentDecision(clusterOfVariables)) {
-                    cliquesToBeRemoved.add(clusterOfVariables);
-                }
-            }
-        } else {
-            // If there are any cliques with the previous message not empty, the information of that trail is
-            // already there, so it can be omitted
-            if (clusterForest.getDecisionRootTreated().contains(this)) {
-                cliquesToBeRemoved.add(this);
+
+        if (clusterForest.getPreviousRoot() != null) {
+            if (clusterForest.getPreviousRoot().getName().compareTo(this.getName()) == 0) {
                 trail = new ArrayList<>();
             }
         }
-        if (cliquesToBeRemoved.size() > 0) {
-            trail.removeAll(cliquesToBeRemoved);
+        if (trail == null) {
+            // Children
+            trail = getChildren();
+            // Parents
+            trail.addAll(getParents());
+            // Already visited cliques are removed
+            trail.removeAll(clusterForest.getVisitedCliques());
         }
-        // Previous messages are deleted
-        if (!clusterForest.getIsFirstDecision() && !trail.isEmpty()) { // !clusterForest.isPathCalculated() &&
-            deletePreviousMessages(trail);
-            // We flag the path as calculated
-            clusterForest.setPathCalculated(true);
+        // If there are any cliques in the trail, we continue the process
+        if (!trail.isEmpty()) {
+            // Also, when we are dealing with any "root", we need to check if we can avoid the messages from any
+            // of its neighbours. This happens with if the intersection of the root with any of its neighbours
+            // is a subset of the parents of de decision being treated in the SPU algorithm.
+            List<ClusterOfVariables> cliquesToBeRemoved = new ArrayList<>();
+            if (clusterForest.getDecisionRootBeingTreated().getName().compareTo(this.getName()) == 0) {
+                for (ClusterOfVariables clusterOfVariables : trail) {
+                    if (clusterIntersectionsSubsetParentDecision(clusterOfVariables)) {
+                        cliquesToBeRemoved.add(clusterOfVariables);
+                    }
+                }
+            } else {
+                // If there are any cliques with the previous message not empty, the information of that trail is
+                // already there, so it can be omitted
+                if (clusterForest.getDecisionRootTreated().contains(this)) {
+                    cliquesToBeRemoved.add(this);
+                    trail = new ArrayList<>();
+                }
+            }
+            if (cliquesToBeRemoved.size() > 0) {
+                trail.removeAll(cliquesToBeRemoved);
+            }
+            // Previous messages are deleted
+            if (!clusterForest.getIsFirstDecision() && !trail.isEmpty()) { // !clusterForest.isPathCalculated() &&
+                // To delete previous message is necessary to take in count present clique also
+                trail.add(this);
+                // Previous messages are removed, if necessary
+                deletePreviousMessages(trail);
+                // and after the previous messages have been removed, the present clique is removed from trail
+                trail.remove(this);
+                // We flag the path as calculated
+                clusterForest.setPathCalculated(true);
+            }
         }
         // The calculated trail is returned
         return trail;
@@ -967,9 +982,31 @@ public abstract class ClusterOfVariables
         }
     }
 
-    // TODO: check path and if in path there is another clique closest to the root that contains decision...
+    /**
+     * This methods checks whether this clique is the closest to the root containing this decision or not.
+     * @param variable A decision that belong to *this* clique
+     * @return true if this clique is the closest to the root containing this decision, otherwise it returns false
+     */
     private boolean variableClosestToRoot(Variable variable) {
+        // By default, it is the closest to the root
         boolean closestToRoot = true;
+        // We look for the trail from this to the root
+        List<ClusterOfVariables> trail = getPath(this, clusterForest.getRootClusters().get(0));
+        // If there any cliques in the trail (this clique might be the root itself)
+        if (!trail.isEmpty()) {
+            // we remove the clique that contains the decision
+            trail.remove(this);
+            // If there are any cliques left in trail
+            if (!trail.isEmpty()) {
+                // all of them are iterated
+                for (int i = 0; i < trail.size() && closestToRoot ; i++) {
+                    // and if any of them contains the decision variable, this decision
+                    // is contained in other clique closer to the root
+                    closestToRoot = !trail.get(i).getVariables().contains(variable);
+                }
+            }
+        }
+        // The calculated value is returned
         return closestToRoot;
     }
 
@@ -979,7 +1016,6 @@ public abstract class ClusterOfVariables
      * @return A string with the decision and the value that maximizes the decision that is being removed in the ProbNet
      */
     private String getClusterOfVariablesPolicy(TablePotential utilityPotential, Variable variable) {
-
         List<Variable> variables;
         int[] configuration;
         double[] values;
@@ -987,8 +1023,6 @@ public abstract class ClusterOfVariables
         int maxValuePos;
         int variablePos; // Position of the variable in the potential
         String policy = null;
-
-
         // If the potential of the utility is null is because this decision variable
         // has already an imposed policy
         // Or it can be the last variable, so the utility will not be null

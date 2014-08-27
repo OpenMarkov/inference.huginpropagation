@@ -444,7 +444,7 @@ public abstract class ClusterPropagation extends InferenceAlgorithm
                         cliqueVisited.upgoingMessage = null;
                     }
 
-                    System.out.println("Decision treated: " + decisionCluster.getName());
+                    // System.out.println("Decision treated: " + decisionCluster.getName());
 
                     // A new decision has been treated as root, and it is necessary to know this later
                     clusterForest.addDecisionRootTreated(decisionCluster);

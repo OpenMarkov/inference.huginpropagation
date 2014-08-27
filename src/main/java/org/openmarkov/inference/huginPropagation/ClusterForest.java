@@ -48,7 +48,6 @@ public abstract class ClusterForest extends Graph<ClusterOfVariables>
     private HashMap<ClusterOfVariables,List<ClusterOfVariables>>  previousMessagesToBeDeleted = new HashMap<>();
 
     private List<TablePotential> allPreviousUtilities = new ArrayList<>();
-    private List<TablePotential> allPolicies = new ArrayList<>();
 
     private boolean isFirstDecision;
     private boolean isLastDecision = false;
@@ -330,26 +329,6 @@ public abstract class ClusterForest extends Graph<ClusterOfVariables>
 
     public List<TablePotential> getAllPreviousUtilities() {
         return allPreviousUtilities;
-    }
-
-    public void addPreviousUtility(TablePotential previousUtility) {
-        allPreviousUtilities.add(previousUtility);
-    }
-
-    public void emptyPreviousUtility() {
-        allPreviousUtilities = new ArrayList<>();
-    }
-
-    public List<TablePotential> getPolicies() {
-        return allPolicies;
-    }
-
-    public void addPolicy(TablePotential policy) {
-        allPolicies.add(policy);
-    }
-
-    public void emptyPolicies() {
-        allPolicies = new ArrayList<>();
     }
 
     public void setAlgorithmRefinementLIMD(boolean algorithmRefinementLIMID) {
