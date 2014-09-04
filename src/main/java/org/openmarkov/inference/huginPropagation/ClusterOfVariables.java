@@ -6,10 +6,7 @@
 
 package org.openmarkov.inference.huginPropagation;
 
-import javafx.scene.control.Tab;
-import org.openmarkov.core.inference.Choice;
 import org.openmarkov.core.model.network.Variable;
-import org.openmarkov.core.model.network.potential.GTablePotential;
 import org.openmarkov.core.model.network.potential.Potential;
 import org.openmarkov.core.model.network.potential.PotentialRole;
 import org.openmarkov.core.model.network.potential.TablePotential;
@@ -17,8 +14,13 @@ import org.openmarkov.core.model.network.potential.operation.DiscretePotentialOp
 import org.openmarkov.core.model.network.potential.operation.PotentialOperations;
 import org.openmarkov.inference.huginPropagation.ClusterPropagation.StorageLevel;
 
-import java.io.IOException;
-import java.util.*;
+import java.util.HashMap;
+import java.util.List;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.LinkedHashSet;
+import java.util.HashSet;
+import java.util.Set;
 
 /**
  * A <code>ClusterOfVariables</code> is a node in a <code>ClusterForest</code>.
@@ -83,8 +85,6 @@ public abstract class ClusterOfVariables
     private List<Variable> clusterForestDecisionVariables = null;
     private List<Variable> clusterForestVariableEliminationOrder = null;
 
-    private boolean isLIMID = false;
-
     // Constructor
     /**
      * @param clusterForest <code>ClusterForest</code>.
@@ -102,6 +102,9 @@ public abstract class ClusterOfVariables
         separatorVariables = new ArrayList<> ();
         clusterForestDecisionVariables = clusterForest.getDecisionVariables();
         clusterForestVariableEliminationOrder = clusterForest.getVariableEliminationOrder();
+
+        // @@@ Profiling - artasom master thesis
+        //acProfiling = new ACProfiling("StrongJunctionTree",this.clusterForest.);
     }
 
     // Methods
@@ -250,7 +253,7 @@ public abstract class ClusterOfVariables
 
         List<ClusterOfVariables> trail = new ArrayList<>();
 
-        isLIMID = networkType.compareTo("LIMID") == 0;
+        boolean isLIMID = networkType.compareTo("LIMID") == 0;
 
         switch (networkType) {
             /*
@@ -309,6 +312,14 @@ public abstract class ClusterOfVariables
                 cliquePotentials.add(clique.collectEvidence(storageLevel,networkType,this));
                 potentials.put(this, cliquePotentials);
             }
+        }
+
+        // Update probNet size. At this point, potentials already includes the prior potentials
+        // (but they need to be taking in count, because they cannot be deleted)
+        // and it includes all the messages coming from other cliques.
+        // Each clique contains also its own previous messages
+        if (clusterForest.getMeasureSize()) {
+            clusterForest.updateMaxClusterForestSize(this.getName(),potentials);
         }
 
         // For the LIMIDs. If it is not the first decision, and the path was already calculated

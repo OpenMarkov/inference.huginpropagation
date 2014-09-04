@@ -7,7 +7,18 @@
 package org.openmarkov.inference.huginPropagation;
 
 import org.openmarkov.core.action.PNESupport;
-import org.openmarkov.core.exception.*;
+import org.openmarkov.core.exception.CanNotDoEditException;
+import org.openmarkov.core.exception.ConstraintViolationException;
+import org.openmarkov.core.exception.DoEditException;
+import org.openmarkov.core.exception.IncompatibleEvidenceException;
+import org.openmarkov.core.exception.NonProjectablePotentialException;
+import org.openmarkov.core.exception.NotEvaluableNetworkException;
+import org.openmarkov.core.exception.UnexpectedInferenceException;
+import org.openmarkov.core.exception.WrongCriterionException;
+import org.openmarkov.core.exception.NormalizeNullVectorException;
+import org.openmarkov.core.exception.InvalidStateException;
+import org.openmarkov.core.exception.WrongGraphStructureException;
+import org.openmarkov.core.exception.NodeNotFoundException;
 import org.openmarkov.core.inference.InferenceAlgorithm;
 import org.openmarkov.core.inference.PartialOrder;
 import org.openmarkov.core.inference.heuristic.EliminationHeuristic;
@@ -27,7 +38,16 @@ import org.openmarkov.core.model.network.type.MarkovNetworkType;
 import org.openmarkov.inference.heuristic.minimalFillIn.MinimalFillIn;
 import org.openmarkov.inference.heuristic.minimalCliqueSize.minimalCliqueSize;
 
-import java.util.*;
+import es.uned.cisiad.artaso.tfm.algorithmsComparison.tools.ACProfiling;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.ArrayList;
+import java.util.Stack;
+import java.util.Collections;
+import java.util.Arrays;
+import java.util.Iterator;
+
 
 /**
  * This abstract class defines the basic operations to create a
@@ -60,6 +80,9 @@ public abstract class ClusterPropagation extends InferenceAlgorithm
     protected boolean              algorithmRefinementLIMID;
     protected EvidenceCase         evidence = new EvidenceCase ();
 
+    /// @@@ Profiling - artasom master thesis
+    ACProfiling acProfiling;
+
     /**
      * Indicates the amount of intermediate results stored by the propagation
      * algorithm 
@@ -78,6 +101,9 @@ public abstract class ClusterPropagation extends InferenceAlgorithm
     @Override
     public TablePotential getGlobalUtility() throws IncompatibleEvidenceException,
             UnexpectedInferenceException {
+        acProfiling.startProfiling();
+        getProbsAndUtilities();
+        acProfiling.stopProfiling();
         return clusterForest.getGlobalUtility();
     }
 
@@ -115,6 +141,9 @@ public abstract class ClusterPropagation extends InferenceAlgorithm
         switch (this.networkType) {
             case "BayesianNetwork":
             case "InfluenceDiagram":
+                // @@@ Profiling - artasom master thesis
+                acProfiling = new ACProfiling("StrongJunctionTree",this.probNet.getName());
+                // Heuristic factory
                 setHeuristicFactory(new HeuristicFactory() {
                     @Override
                     public EliminationHeuristic getHeuristic(ProbNet probNet, List<List<Variable>> variables) {
@@ -126,8 +155,9 @@ public abstract class ClusterPropagation extends InferenceAlgorithm
                 // The reduced soluble LIMID is calculated here because otherwise
                 // the order of the decisions would be wrong
                 this.probNet = reduceSolubleLIMID(this.probNet);
-                // If we are dealing with a LIMID, we need to store the posterior potentials
-                storageLevel  = StorageLevel.FULL;
+                // @@@ Profiling - artasom master thesis
+                acProfiling = new ACProfiling("LIMIDversionID",this.probNet.getName());
+                // Heuristic factory
                 setHeuristicFactory(new HeuristicFactory() {
                     @Override
                     public EliminationHeuristic getHeuristic(ProbNet probNet, List<List<Variable>> variables) {
@@ -369,6 +399,9 @@ public abstract class ClusterPropagation extends InferenceAlgorithm
 
     private void propagateProbabilities ()
     {
+        // Profiling
+        clusterForest.initializeMaxProbNetSizeCPT();
+        clusterForest.initializeMaxProbNetSizeVar();
         switch (networkType) {
             // propagates evidence, according to the type of network in use
             case "BayesianNetwork":
@@ -397,6 +430,7 @@ public abstract class ClusterPropagation extends InferenceAlgorithm
                 clusterForest.setIsFirstDecision(true);
                 clusterForest.setPreviousRoot(null);
                 clusterForest.setAlgorithmRefinementLIMD(this.algorithmRefinementLIMID);
+                // Every decision is iterated in reverse temporal ordering
                 for (Variable decision : decisionOrderReversed) {
                     // We get the clique that has the fa(decision), that will be the new "root", and for that
                     // the list is initialized
@@ -413,13 +447,6 @@ public abstract class ClusterPropagation extends InferenceAlgorithm
                     clusterForest.setDecisionRootBeingTreatedVariable(decision);
                     // If the same "root" was already considered a root, it is because it also
                     // hold the family of another decision, and therefore is not need of message passing
-                    // TODO: this is not correct. It is true that there is no need for message passing
-                    // TODO: but the calculation is necessary. The trail should be stopped inside, shouldn't it?
-                    // TODO: well, yes, actually, it could be skipped, because all the messages already
-                    // TODO: came from the neighbours, and the potential of the clique is already modified...
-                    // TODO: but it has to be checked, anyway, because maybe a max-marg has to be performed...
-                    // TODO: I doubt it, anyway...
-                    //if (!clusterForest.getDecisionRootTreated().contains(decisionCluster)) {
                     // We will iterate again over the tree, so certain variables have to be set up
                     clusterForest.emptyVisitedCliques();
                     // We let the cluster forest know which decision is being treated as root
@@ -443,12 +470,9 @@ public abstract class ClusterPropagation extends InferenceAlgorithm
                     for (ClusterOfVariables cliqueVisited : clusterForest.getVisitedCliques()) {
                         cliqueVisited.upgoingMessage = null;
                     }
-
-                    // System.out.println("Decision treated: " + decisionCluster.getName());
-
                     // A new decision has been treated as root, and it is necessary to know this later
                     clusterForest.addDecisionRootTreated(decisionCluster);
-                    //}
+                    // and to restore some values of different variables
                     clusterForest.setIsFirstDecision(false);
                     clusterForest.setPathCalculated(false);
                     clusterForest.emptyPreviousMessageToBeDeleted();
@@ -456,6 +480,9 @@ public abstract class ClusterPropagation extends InferenceAlgorithm
                 }
                 break;
         }
+        // After the process, the profiling must be updated
+        acProfiling.updateJunctionTreeMaxSize(clusterForest.getMaxProbNetSizeCPT(),
+                clusterForest.getMaxProbNetSizeVar());
         isEvidencePropagated = true;
     }
 
@@ -469,7 +496,6 @@ public abstract class ClusterPropagation extends InferenceAlgorithm
         }
         catch (InvalidStateException e)
         {
-            // TODO Auto-generated catch block
             e.printStackTrace ();
         }
         return evidence;
@@ -562,6 +588,7 @@ public abstract class ClusterPropagation extends InferenceAlgorithm
                         // and in the event of facing a LIMID version of an ID,
                         // these are added to the markovNet
                         markovNet = getMoralProbNet(probNet,markovNet);
+                        markovNet.setName(probNet.getName());
                         heuristic = LIMIDHeuristic(markovNet,variablesToEliminate);
                         break;
                 }
@@ -571,6 +598,10 @@ public abstract class ClusterPropagation extends InferenceAlgorithm
             }
             // With both the markov network and the heuristic, a cluster forest is created
             clusterForest = createForest (markovNet, heuristic, (ArrayList<Variable>) probNet.getVariables(NodeType.DECISION),networkType);
+
+            clusterForest.setMeasureSize(acProfiling.getMeasureSize());
+            clusterForest.setMeasureTime(acProfiling.getMeasureTime());
+
             // Multiply prior potentials in each clique to form one prior potential
             for (ClusterOfVariables rootCluster : clusterForest.getRootClusters ()) {
                 rootCluster.compilePriorPotentials ();

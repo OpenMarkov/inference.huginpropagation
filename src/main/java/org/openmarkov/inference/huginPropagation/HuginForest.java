@@ -28,6 +28,7 @@ import org.openmarkov.core.model.network.potential.Potential;
 import org.openmarkov.core.model.network.potential.TablePotential;
 import org.openmarkov.inference.huginPropagation.action.RemoveMarkovNetNodeEdit;
 
+
 /**
  * This class implements an algorithm to create a Hugin tree from a Markov
  * network.
@@ -36,7 +37,7 @@ import org.openmarkov.inference.huginPropagation.action.RemoveMarkovNetNodeEdit;
  * @since OpenMarkov 1.0
  * @see ClusterForest
  * @see org.openmarkov.inference.huginPropagation.HuginClique
- * @see org.openmarkov.inference.heuristic.EliminationHeuristic
+ * @see org.openmarkov.inference.heuristic
  * @version 1.0
  */
 public class HuginForest extends ClusterForest
@@ -60,11 +61,13 @@ public class HuginForest extends ClusterForest
      * The <code>MarkovNet</code> received will be destroyed.
      * @param markovNet <code>MarkovNet</code>.
      * @param heuristic <code>EliminationHeuristic</code>.
-     * @param logFile <code>LogFile</code>.
-     * @param pNESupport <code>PNESupport</code>.
      * @throws WrongCriterionException
      * @throws NonProjectablePotentialException
      * @throws DoEditException
+     */
+    /*
+         * @param logFile <code>LogFile</code>.
+     * @param pNESupport <code>PNESupport</code>.
      */
     public HuginForest (ProbNet markovNet, EliminationHeuristic heuristic)
             throws DoEditException,
@@ -95,12 +98,14 @@ public class HuginForest extends ClusterForest
      * @param markovNet <code>MarkovNet</code>.
      * @param heuristic <code>EliminationHeuristic</code>.
      * @param queryNodes <code>ArrayList</code> of <code>Node</code>.
-     * @param pNESupport <code>PNESupport</code>.
      * @throws WrongCriterionException
      * @throws NonProjectablePotentialException
      * @throws CanNotDoEditException
      * @throws ConstraintViolationException
      * @throws DoEditException
+     */
+    /*
+         * @param pNESupport <code>PNESupport</code>.
      */
     public HuginForest (ProbNet markovNet,
                         EliminationHeuristic heuristic,
@@ -159,7 +164,7 @@ public class HuginForest extends ClusterForest
     public void convertToRoot (HuginClique newRoot)
     {
         Stack<ClusterOfVariables> cliquesStack = new Stack<> ();
-        ClusterOfVariables actualClique = rootClusters.get (0);
+        ClusterOfVariables actualClique = rootClusters.get(0);
         // Store cliques from newRoot to the actual root in a Stack
         List<ClusterOfVariables> parents = actualClique.getParents ();
         while (parents != null)
@@ -187,7 +192,9 @@ public class HuginForest extends ClusterForest
 
     /**
      * @param huginClique <code>HuginClique</code>.
-     * @param orphanCliques <code>HashMap</code> with key =
+     */
+    /*
+         * @param orphanCliques <code>HashMap</code> with key =
      *            <code>Variable</code> and value = <code>ArrayList</code> of
      *            <code>HuginClique</code>.
      */

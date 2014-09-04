@@ -6,11 +6,9 @@
 	<version>0.1.5-SNAPSHOT</version>
 	<name>org.openmarkov.inference.huginPropagation</name>
 	<description>Hugin propagation algorithms</description>
-
 	<properties>
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 	</properties>
-	
 	<build>
 	<plugins>
 	<plugin>
@@ -51,7 +49,6 @@
 	</plugin>
 </plugins>
 </build>
-
 	<dependencies>
 
         <dependency>
@@ -110,14 +107,6 @@
             <version>0.1.5-SNAPSHOT</version>
         </dependency>
 
-
-        <!-- To be removed -->
-        <dependency>
-            <groupId>org.openmarkov</groupId>
-            <artifactId>org.openmarkov.inference.heuristic.inversePartialOrderElimination</artifactId>
-            <version>0.0.1-SNAPSHOT</version>
-        </dependency>
-
         <dependency>
             <groupId>org.openmarkov</groupId>
             <artifactId>org.openmarkov.core</artifactId>
@@ -138,9 +127,12 @@
             <artifactId>org.openmarkov.io.probmodelxml</artifactId>
             <version>0.1.5-SNAPSHOT</version>
         </dependency>
-
+        <dependency>
+            <groupId>es.uned.cisiad.artaso</groupId>
+            <artifactId>es.uned.cisiad.artaso.tfm.algorithmsComparison.tools</artifactId>
+            <version>0.1.5-SNAPSHOT</version>
+        </dependency>
     </dependencies>
-
 	<repositories>
 		<repository>
 			<id>release</id>

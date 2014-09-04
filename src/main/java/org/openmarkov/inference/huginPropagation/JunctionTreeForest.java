@@ -6,17 +6,26 @@
 
 package org.openmarkov.inference.huginPropagation;
 
-import org.openmarkov.core.exception.*;
+import org.openmarkov.core.exception.DoEditException;
+import org.openmarkov.core.exception.NonProjectablePotentialException;
+import org.openmarkov.core.exception.WrongCriterionException;
+import org.openmarkov.core.exception.ConstraintViolationException;
+import org.openmarkov.core.exception.CanNotDoEditException;
 import org.openmarkov.core.inference.heuristic.EliminationHeuristic;
 import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.ProbNet;
-import org.openmarkov.core.model.network.ProbNetOperations;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.potential.Potential;
 import org.openmarkov.core.model.network.potential.TablePotential;
 import org.openmarkov.inference.huginPropagation.action.RemoveMarkovNetNodeEdit;
 
-import java.util.*;
+import java.util.HashMap;
+import java.util.List;
+import java.util.ArrayList;
+import java.util.Map;
+import java.util.Set;
+import java.util.Stack;
+import java.util.HashSet;
 
 
 /**
@@ -43,7 +52,7 @@ public class JunctionTreeForest extends ClusterForest {
     /** Used to build the <code>ClusterForest</code>. */
     protected ProbNet                                   markovNet;
 
-    private boolean LIMID;
+    protected boolean LIMID;
 
     // Constructors
     /*

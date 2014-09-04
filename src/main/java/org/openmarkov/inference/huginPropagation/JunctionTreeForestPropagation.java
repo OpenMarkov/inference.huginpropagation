@@ -6,7 +6,14 @@
 
 package org.openmarkov.inference.huginPropagation;
 
-import org.openmarkov.core.exception.*;
+import org.openmarkov.core.exception.CanNotDoEditException;
+import org.openmarkov.core.exception.ConstraintViolationException;
+import org.openmarkov.core.exception.DoEditException;
+import org.openmarkov.core.exception.IncompatibleEvidenceException;
+import org.openmarkov.core.exception.NonProjectablePotentialException;
+import org.openmarkov.core.exception.NotEvaluableNetworkException;
+import org.openmarkov.core.exception.UnexpectedInferenceException;
+import org.openmarkov.core.exception.WrongCriterionException;
 import org.openmarkov.core.inference.annotation.InferenceAnnotation;
 import org.openmarkov.core.inference.heuristic.EliminationHeuristic;
 import org.openmarkov.core.model.network.Node;
@@ -24,7 +31,7 @@ import java.util.List;
  * @author artasom
  * @version 1.0
  */
-@InferenceAnnotation(name = "JunctionTreeForestPropagation")
+@InferenceAnnotation(name = "StrongJunctionTree")
 public class JunctionTreeForestPropagation extends ClusterPropagation
 {
     // Constructor

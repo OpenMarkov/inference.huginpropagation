@@ -6,12 +6,18 @@
 
 package org.openmarkov.inference.huginPropagation;
 
+import org.openmarkov.core.exception.NonProjectablePotentialException;
+import org.openmarkov.core.exception.WrongCriterionException;
 import org.openmarkov.core.model.graph.Graph;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.potential.Potential;
 import org.openmarkov.core.model.network.potential.TablePotential;
 
-import java.util.*;
+import java.util.HashMap;
+import java.util.List;
+import java.util.ArrayList;
+import java.util.Map;
+import java.util.Iterator;
 
 /**
  * Represent a tree of <code>ClustersOfVariable</code>.
@@ -60,6 +66,12 @@ public abstract class ClusterForest extends Graph<ClusterOfVariables>
     private TablePotential globalUtility;
     private boolean pathCalculated;
 
+    // @@@ Profiling
+    private long maxProbNetSizeCPTJT = Integer.MIN_VALUE;
+    private long maxProbNetSizeVarJT = Integer.MIN_VALUE;;
+    private boolean measureTimeJT;
+    private boolean measureSizeJT;
+
     protected HashMap<Variable, String> getStrategy() {
         return strategy;
     }
@@ -78,6 +90,10 @@ public abstract class ClusterForest extends Graph<ClusterOfVariables>
 
     protected void setGlobalUtility (TablePotential globalUtility) {
         this.globalUtility = globalUtility;
+    }
+
+    protected void setName (String name) {
+
     }
 
     // Constructors
@@ -355,6 +371,92 @@ public abstract class ClusterForest extends Graph<ClusterOfVariables>
 
     public List<ClusterOfVariables> getPreviousMessageToBeDeleted (ClusterOfVariables node) {
         return previousMessagesToBeDeleted.get(node);
+    }
+
+    public void updateMaxClusterForestSize(String cliqueName,
+                                           HashMap<ClusterOfVariables, List<List<TablePotential>>> cliquePotentials) {
+        // Auxiliary  variables
+        long sizeCPTJT = 0;
+        long sizeVariablesJT = 0;
+        // Update probNet size. At this point, potentials already includes the prior potentials
+        // and it includes all the messages coming from other cliques.
+        // Each clique contains also its own previous messages
+        try {
+            for (ClusterOfVariables potentialsKey : cliquePotentials.keySet()) {
+                for (List<TablePotential> potentials : cliquePotentials.get(potentialsKey)) {
+                    for (Potential potential : potentials) {
+                        if (potential != null) {
+                            sizeCPTJT += potential.getCPT().getTableSize() * (8);
+                            sizeVariablesJT += potential.getVariables().size() * (8);
+                        }
+                    }
+                }
+            }
+            for (ClusterOfVariables clique : getNodes()) {
+                // Prior potentials of the clique in process are include in the potentials variable received
+                // that is sent because is local to collectEvidence
+               // So we sum all the potentials of the cliques but of the one being process
+                if (clique.getName().compareTo(cliqueName) != 0) {
+                    for (Potential potential : clique.priorPotentials) {
+                        sizeCPTJT += potential.getCPT().getTableSize() * (8);
+                        sizeVariablesJT += potential.getVariables().size() * (8);
+                    }
+                }
+                // If it is a LIMID, it could have previous messages stored
+                for (ClusterOfVariables potentialsKey : clique.previousMessage.keySet()) {
+                    for (List<TablePotential> potentials : clique.previousMessage.get(potentialsKey)) {
+                        for (Potential potential : potentials) {
+                            if (potential != null) {
+                                sizeCPTJT += potential.getCPT().getTableSize() * (8);
+                                sizeVariablesJT += potential.getVariables().size() * (8);
+                            }
+                        }
+                    }
+                }
+            }
+        } catch (NonProjectablePotentialException | WrongCriterionException e) {
+            e.printStackTrace();
+        }
+
+
+        if (sizeCPTJT > maxProbNetSizeCPTJT) {
+            maxProbNetSizeCPTJT = sizeCPTJT;
+        }
+        if (sizeVariablesJT > maxProbNetSizeVarJT) {
+            maxProbNetSizeVarJT = sizeVariablesJT;
+        }
+    }
+
+    public void setMeasureSize(boolean measureSizeJT) {
+        this.measureSizeJT = measureSizeJT;
+    }
+
+    public void setMeasureTime(boolean measureTimeJT) {
+        this.measureTimeJT = measureTimeJT;
+    }
+
+    public boolean getMeasureTime() {
+        return measureTimeJT;
+    }
+
+    public boolean getMeasureSize() {
+        return measureSizeJT;
+    }
+
+    public long getMaxProbNetSizeCPT() {
+        return maxProbNetSizeCPTJT;
+    }
+
+    public long getMaxProbNetSizeVar() {
+        return maxProbNetSizeVarJT;
+    }
+
+    public void initializeMaxProbNetSizeCPT() {
+        this.maxProbNetSizeCPTJT = Long.MIN_VALUE;
+    }
+
+    public void initializeMaxProbNetSizeVar() {
+        this.maxProbNetSizeVarJT = Long.MIN_VALUE;
     }
 
 }
