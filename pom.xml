@@ -127,11 +127,11 @@
             <artifactId>org.openmarkov.io.probmodelxml</artifactId>
             <version>0.1.5-SNAPSHOT</version>
         </dependency>
-        <dependency>
+<!--        <dependency>
             <groupId>es.uned.cisiad.artaso</groupId>
             <artifactId>es.uned.cisiad.artaso.tfm.algorithmsComparison.tools</artifactId>
             <version>0.1.5-SNAPSHOT</version>
-        </dependency>
+        </dependency>-->
     </dependencies>
 	<repositories>
 		<repository>

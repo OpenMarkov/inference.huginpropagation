@@ -38,7 +38,7 @@ import org.openmarkov.core.model.network.type.MarkovNetworkType;
 import org.openmarkov.inference.heuristic.minimalFillIn.MinimalFillIn;
 import org.openmarkov.inference.heuristic.minimalCliqueSize.minimalCliqueSize;
 
-import es.uned.cisiad.artaso.tfm.algorithmsComparison.tools.ACProfiling;
+// import es.uned.cisiad.artaso.tfm.algorithmsComparison.tools.ACProfiling;
 
 import java.util.HashMap;
 import java.util.List;
@@ -81,7 +81,7 @@ public abstract class ClusterPropagation extends InferenceAlgorithm
     protected EvidenceCase         evidence = new EvidenceCase ();
 
     /// @@@ Profiling - artasom master thesis
-    ACProfiling acProfiling;
+    // ACProfiling acProfiling;
 
     /**
      * Indicates the amount of intermediate results stored by the propagation
@@ -101,9 +101,9 @@ public abstract class ClusterPropagation extends InferenceAlgorithm
     @Override
     public TablePotential getGlobalUtility() throws IncompatibleEvidenceException,
             UnexpectedInferenceException {
-        acProfiling.startProfiling();
+        // acProfiling.startProfiling();
         getProbsAndUtilities();
-        acProfiling.stopProfiling();
+        // acProfiling.stopProfiling();
         return clusterForest.getGlobalUtility();
     }
 
@@ -142,7 +142,7 @@ public abstract class ClusterPropagation extends InferenceAlgorithm
             case "BayesianNetwork":
             case "InfluenceDiagram":
                 // @@@ Profiling - artasom master thesis
-                acProfiling = new ACProfiling("StrongJunctionTree",this.probNet.getName());
+                // acProfiling = new ACProfiling("StrongJunctionTree",this.probNet.getName());
                 // Heuristic factory
                 setHeuristicFactory(new HeuristicFactory() {
                     @Override
@@ -156,7 +156,7 @@ public abstract class ClusterPropagation extends InferenceAlgorithm
                 // the order of the decisions would be wrong
                 this.probNet = reduceSolubleLIMID(this.probNet);
                 // @@@ Profiling - artasom master thesis
-                acProfiling = new ACProfiling("LIMIDversionID",this.probNet.getName());
+                // acProfiling = new ACProfiling("LIMIDversionID",this.probNet.getName());
                 // Heuristic factory
                 setHeuristicFactory(new HeuristicFactory() {
                     @Override
@@ -480,9 +480,9 @@ public abstract class ClusterPropagation extends InferenceAlgorithm
                 }
                 break;
         }
-        // After the process, the profiling must be updated
+/*        // After the process, the profiling must be updated
         acProfiling.updateJunctionTreeMaxSize(clusterForest.getMaxProbNetSizeCPT(),
-                clusterForest.getMaxProbNetSizeVar());
+                clusterForest.getMaxProbNetSizeVar());*/
         isEvidencePropagated = true;
     }
 
@@ -599,8 +599,8 @@ public abstract class ClusterPropagation extends InferenceAlgorithm
             // With both the markov network and the heuristic, a cluster forest is created
             clusterForest = createForest (markovNet, heuristic, (ArrayList<Variable>) probNet.getVariables(NodeType.DECISION),networkType);
 
-            clusterForest.setMeasureSize(acProfiling.getMeasureSize());
-            clusterForest.setMeasureTime(acProfiling.getMeasureTime());
+/*            clusterForest.setMeasureSize(acProfiling.getMeasureSize());
+            clusterForest.setMeasureTime(acProfiling.getMeasureTime());*/
 
             // Multiply prior potentials in each clique to form one prior potential
             for (ClusterOfVariables rootCluster : clusterForest.getRootClusters ()) {
