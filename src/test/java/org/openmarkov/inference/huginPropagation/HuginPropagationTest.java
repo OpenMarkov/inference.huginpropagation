@@ -8,10 +8,10 @@ package org.openmarkov.inference.huginPropagation;
 
 import org.openmarkov.core.exception.NotEvaluableNetworkException;
 import org.openmarkov.core.inference.InferenceAlgorithm;
-import org.openmarkov.core.inference.InferenceAlgorithmTests;
+import org.openmarkov.core.inference.InferenceAlgorithmIDTest;
 import org.openmarkov.core.model.network.ProbNet;
 
-public class HuginPropagationTest extends InferenceAlgorithmTests
+public class HuginPropagationTest extends InferenceAlgorithmIDTest
 {
     @Override
     public InferenceAlgorithm buildInferenceAlgorithm (ProbNet probNet)
