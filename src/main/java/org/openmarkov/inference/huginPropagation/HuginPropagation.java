@@ -42,8 +42,6 @@ public class HuginPropagation extends ClusterPropagation
     // Constructor
     /**
      * @param probNet <code>ProbNet</code>
-     * @param heuristic <code>EliminationHeuristic</code>
-     * @param pNESupport <code>PNESupport</code>
      * @throws ConstraintViolationException
      * @throws NotEvaluableNetworkException
      */

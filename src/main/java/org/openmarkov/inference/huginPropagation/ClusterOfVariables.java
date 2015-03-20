@@ -10,6 +10,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import org.openmarkov.core.model.network.Variable;
+import org.openmarkov.core.model.network.VariableType;
 import org.openmarkov.core.model.network.potential.Potential;
 import org.openmarkov.core.model.network.potential.TablePotential;
 import org.openmarkov.core.model.network.potential.operation.DiscretePotentialOperations;
@@ -62,6 +63,7 @@ public abstract class ClusterOfVariables
     protected TablePotential            downgoingMessage              = null;
     
     private ClusterForest clusterForest = null;
+	protected int clusterSize = 0;
 
     // Constructor
     /**
@@ -458,4 +460,23 @@ public abstract class ClusterOfVariables
     {
         downgoingMessage = potential;
     }
+
+	/**
+	 * @return Clique size = product of number of states of variable (all of
+	 *         them discrete) <code>int</code>
+	 */
+	public int size() {
+	    if (clusterSize == 0)
+	    {
+	        clusterSize = 1;
+	        for (Variable variable : variables)
+	        {
+	            if (variable.getVariableType () == VariableType.FINITE_STATES)
+	            {
+	                clusterSize *= variable.getNumStates ();
+	            }
+	        }
+	    }
+	    return clusterSize;
+	}
 }

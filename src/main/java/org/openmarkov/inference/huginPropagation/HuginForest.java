@@ -158,7 +158,7 @@ public class HuginForest extends ClusterForest
      * <code>HuginClique</code> in rootCluster
      * @param newRoot <code>HuginClique</code>.
      */
-    public void convertToRoot (HuginClique newRoot)
+    public void convertToRoot (ClusterOfVariables newRoot)
     {
         Stack<ClusterOfVariables> cliquesStack = new Stack<> ();
         ClusterOfVariables actualClique = rootClusters.get (0);
@@ -239,7 +239,7 @@ public class HuginForest extends ClusterForest
             auxOrphanCliques = orphanCliques.get (variable);
             if (auxOrphanCliques != null)
             {
-                for (HuginClique orphanClique : new ArrayList<HuginClique>(auxOrphanCliques))
+                for (ClusterOfVariables orphanClique : new ArrayList<HuginClique>(auxOrphanCliques))
                 {
                     // If all the separator variables in the orphan clique
                     // are contained in the (new) current clique,
@@ -260,7 +260,7 @@ public class HuginForest extends ClusterForest
      * the root clique or that contains that variable in its separator.
      * @param clique
      */
-    private void updateVariables2Clusters (HuginClique clique)
+    private void updateVariables2Clusters (ClusterOfVariables clique)
     {
         List<Variable> cliqueVariables = clique.getVariables ();
         for (Variable variable : cliqueVariables)

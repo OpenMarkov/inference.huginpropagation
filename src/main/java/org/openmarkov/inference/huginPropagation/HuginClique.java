@@ -10,7 +10,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 import org.openmarkov.core.model.network.Variable;
-import org.openmarkov.core.model.network.VariableType;
 import org.openmarkov.core.model.network.potential.Potential;
 import org.openmarkov.core.model.network.potential.TablePotential;
 import org.openmarkov.core.model.network.potential.operation.DiscretePotentialOperations;
@@ -28,8 +27,6 @@ public class HuginClique extends ClusterOfVariables
 {
     // Attributes
     protected static String clusterNamePrefix = "Clique.";
-    protected int           cliqueSize        = 0;
-
     // Constructor
     /**
      * @param huginForest <code>HuginForest</code>
@@ -77,25 +74,5 @@ public class HuginClique extends ClusterOfVariables
             return true;
         }
         return false;
-    }
-
-    /**
-     * @return Clique size = product of number of states of variable (all of
-     *         them discrete) <code>int</code>
-     */
-    public int size ()
-    {
-        if (cliqueSize == 0)
-        {
-            cliqueSize = 1;
-            for (Variable variable : variables)
-            {
-                if (variable.getVariableType () == VariableType.FINITE_STATES)
-                {
-                    cliqueSize *= variable.getNumStates ();
-                }
-            }
-        }
-        return cliqueSize;
     }
 }
