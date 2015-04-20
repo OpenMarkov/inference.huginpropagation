@@ -1,5 +1,4 @@
 /*
- * Copyright 2011 CISIAD, UNED, Spain Licensed under the European Union Public
  * Licence, version 1.1 (EUPL) Unless required by applicable law, this code is
  * distributed on an "AS IS" basis, WITHOUT WARRANTIES OF ANY KIND.
  */
@@ -60,27 +59,21 @@ public class HuginForest extends ClusterForest
      * The <code>MarkovNet</code> received will be destroyed.
      * @param markovNet <code>MarkovNet</code>.
      * @param heuristic <code>EliminationHeuristic</code>.
-     * @param logFile <code>LogFile</code>.
-     * @param pNESupport <code>PNESupport</code>.
      * @throws WrongCriterionException
      * @throws NonProjectablePotentialException
      * @throws DoEditException
      * @throws NotEnoughMemoryException
      */
     public HuginForest (ProbNet markovNet, EliminationHeuristic heuristic)
-        throws DoEditException,
-        NonProjectablePotentialException,
-        WrongCriterionException
-    {
-        super ();
+    		throws DoEditException, NonProjectablePotentialException, WrongCriterionException {
+        super();
         this.markovNet = markovNet;
         orphanCliques = new HashMap<Variable, List<HuginClique>> ();
         // eliminate variables
         Variable variableToDelete = heuristic.getVariableToDelete ();
         // register the created heuristic as listener
         this.markovNet.getPNESupport ().addUndoableEditListener (heuristic);
-        while (variableToDelete != null)
-        {
+        while (variableToDelete != null) {
             removeMarkovNetNode (variableToDelete);
             variableToDelete = heuristic.getVariableToDelete ();
         }
@@ -91,17 +84,14 @@ public class HuginForest extends ClusterForest
     /**
      * Create a <code>HuginForest</code> from a Markov network and an heuristic.
      * The Markov network received will be destroyed.
-     * @argCondition <code>queryVariables</code> must have at least one
-     *               variable.
+     * @argCondition <code>queryNodes</code> must contain at least one element.
      * @param markovNet <code>MarkovNet</code>.
      * @param heuristic <code>EliminationHeuristic</code>.
      * @param queryNodes <code>ArrayList</code> of <code>Node</code>.
-     * @param pNESupport <code>PNESupport</code>.
      * @throws WrongCriterionException
      * @throws NonProjectablePotentialException
      * @throws CanNotDoEditException
      * @throws ConstraintViolationException
-     * @throws NotEnoughMemoryException
      * @throws DoEditException
      */
     public HuginForest (ProbNet markovNet,
