@@ -69,7 +69,6 @@ public abstract class ClusterOfVariables
     /**
      * @param clusterForest <code>ClusterForest</code>.
      * @param variables <code>ArrayList</code> of <code>Variable</code>s.
-     * @param logFile <code>LogFile</code>.
      */
     public ClusterOfVariables (ClusterForest clusterForest, List<Variable> variables)
     {

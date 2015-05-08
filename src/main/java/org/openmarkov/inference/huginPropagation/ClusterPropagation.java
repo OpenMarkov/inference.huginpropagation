@@ -119,7 +119,6 @@ public abstract class ClusterPropagation extends InferenceAlgorithm
      * Creates a <code>ClusterForest</code> given a <code>MarkovNet</code>.
      * @param markovNet <code>ProbNet</code>.
      * @param heuristic <code>EliminationHeuristic</code>.
-     * @param logFile
      * @throws WrongCriterionException
      * @throws NonProjectablePotentialException
      * @throws DoEditException
