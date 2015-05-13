@@ -11,28 +11,19 @@ package org.openmarkov.inference.huginPropagation;
 
 import static org.junit.Assert.assertEquals;
 
-import java.lang.management.ManagementFactory;
-import java.lang.management.ThreadMXBean;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 
 import org.junit.Before;
 import org.junit.Test;
-import org.openmarkov.core.action.PNESupport;
-import org.openmarkov.core.exception.ConstraintViolationException;
 import org.openmarkov.core.exception.NotEvaluableNetworkException;
 import org.openmarkov.core.inference.InferenceAlgorithm;
-import org.openmarkov.core.inference.heuristic.EliminationHeuristic;
 import org.openmarkov.core.model.network.EvidenceCase;
 import org.openmarkov.core.model.network.Finding;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.Variable;
-import org.openmarkov.core.model.network.potential.Potential;
 import org.openmarkov.core.model.network.potential.TablePotential;
-import org.openmarkov.core.model.network.potential.operation.DiscretePotentialOperations;
-import org.openmarkov.inference.heuristic.minimalFillIn.MinimalFillIn;
-import org.openmarkov.inference.huginPropagation.ClusterOfVariables;
 import org.openmarkov.inference.huginPropagation.ClusterPropagation;
 import org.openmarkov.inference.huginPropagation.ClusterPropagation.StorageLevel;
 import org.openmarkov.inference.huginPropagation.HuginPropagation;
@@ -66,7 +57,6 @@ public class HuginPropagationTest {
 
 			List<List<Variable>> variables = new ArrayList<List<Variable>>();
 			variables.add(probNet.getChanceAndDecisionVariables());
-			EliminationHeuristic heuristic = new MinimalFillIn(	probNet, variables);
 
 			posteriorProbabilities = null;
 			ClusterPropagation propagation = new HuginPropagation(probNet);
@@ -134,7 +124,6 @@ public class HuginPropagationTest {
 
 			List<List<Variable>> variables = new ArrayList<List<Variable>>();
 			variables.add(probNet.getChanceAndDecisionVariables());
-			EliminationHeuristic heuristic = new MinimalFillIn(	probNet, variables);
 
 			posteriorProbabilities = null;
 			ClusterPropagation propagation = new HuginPropagation(probNet);
