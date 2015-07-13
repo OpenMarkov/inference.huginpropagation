@@ -397,7 +397,7 @@ public abstract class ClusterPropagation extends InferenceAlgorithm
     {
         try
         {
-            ProbNet markovNet = UtilMarkovNet.buildMarkovNet (probNet.getPotentials ());
+            ProbNet markovNet = probNet.getMarkovDecisionNetwork();
             heuristic = heuristicFactory (markovNet);
             clusterForest = createForest (markovNet, heuristic);
             // Multiply prior potentials in each clique to form one prior potential
