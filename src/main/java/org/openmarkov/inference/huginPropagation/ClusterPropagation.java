@@ -7,6 +7,7 @@
 package org.openmarkov.inference.huginPropagation;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 
@@ -420,7 +421,7 @@ public abstract class ClusterPropagation extends InferenceAlgorithm
      */
     private EliminationHeuristic heuristicFactory (ProbNet markovNetwork)
     {
-        List<List<Variable>> variables;
+        List<Collection<Variable>> variables;
         variables = new ArrayList<> ();
         variables.add (markovNetwork.getChanceAndDecisionVariables ());
         EliminationHeuristic heuristic = null;
