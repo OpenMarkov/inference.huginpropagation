@@ -421,7 +421,7 @@ public abstract class ClusterPropagation extends InferenceAlgorithm
      */
     private EliminationHeuristic heuristicFactory (ProbNet markovNetwork)
     {
-        List<Collection<Variable>> variables;
+        List<List<Variable>> variables;
         variables = new ArrayList<> ();
         variables.add (markovNetwork.getChanceAndDecisionVariables ());
         EliminationHeuristic heuristic = null;
