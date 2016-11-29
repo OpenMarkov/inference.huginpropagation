@@ -30,12 +30,14 @@ import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.UtilMarkovNet;
 import org.openmarkov.core.model.network.Variable;
+import org.openmarkov.core.model.network.constraint.OnlyUndirectedLinks;
 import org.openmarkov.core.model.network.potential.EvidencePotentials;
 import org.openmarkov.core.model.network.potential.Potential;
 import org.openmarkov.core.model.network.potential.PotentialRole;
 import org.openmarkov.core.model.network.potential.TablePotential;
 import org.openmarkov.core.model.network.potential.operation.DiscretePotentialOperations;
 import org.openmarkov.core.model.network.type.BayesianNetworkType;
+import org.openmarkov.core.model.network.type.MarkovNetworkType;
 import org.openmarkov.inference.heuristic.minimalFillIn.MinimalFillIn;
 
 /**
@@ -398,7 +400,8 @@ public abstract class ClusterPropagation extends InferenceAlgorithm
     {
         try
         {
-            ProbNet markovNet = probNet.getMarkovDecisionNetwork();
+            //ProbNet markovNet = probNet.getMarkovDecisionNetwork();
+            ProbNet markovNet = projectTablesAndBuildMarkovDecisionNetwork(probNet, null);
             heuristic = heuristicFactory (markovNet);
             clusterForest = createForest (markovNet, heuristic);
             // Multiply prior potentials in each clique to form one prior potential
@@ -408,10 +411,69 @@ public abstract class ClusterPropagation extends InferenceAlgorithm
             }
             netCompiled = true;
         }
-        catch (DoEditException | NonProjectablePotentialException | WrongCriterionException e)
+        catch (DoEditException | NonProjectablePotentialException | WrongCriterionException | IncompatibleEvidenceException e)
         {
             e.printStackTrace ();
-        }       
+        }
+    }
+
+    /**
+     * @param network
+     * @param evidence
+     * @return
+     * @throws IncompatibleEvidenceException
+     */
+    public static ProbNet projectTablesAndBuildMarkovDecisionNetwork(ProbNet network, EvidenceCase evidence)
+        throws IncompatibleEvidenceException {
+        ProbNet markovNetworkInference = null;
+        List<TablePotential> returnedProjectedPotentials;
+
+        try {
+            returnedProjectedPotentials = network.tableProjectPotentials(evidence);
+        } catch (NonProjectablePotentialException | WrongCriterionException e1) {
+            throw new IncompatibleEvidenceException("Unexpected inference exception :" + e1.getMessage());
+        }
+        List<TablePotential> projectedPotentials = new ArrayList<>();
+
+        for (TablePotential potential : returnedProjectedPotentials) {
+            if (potential.getVariables().size() != 0 || potential.getPotentialRole() == PotentialRole.UTILITY) {
+                projectedPotentials.add(potential);
+            }
+        }
+
+        markovNetworkInference = buildMarkovDecisionNetwork(network, projectedPotentials);
+
+        return markovNetworkInference;
+    }
+
+    /**
+     * Adds the variables in the received <code>Potential</code> to this
+     * <code>MarkovNet</code>, creates links between those variables creating
+     * cliques and assigns the <code>potential</code> to the conditioned
+     * variable (the first one).
+     *
+     * @argCondition At least one potential depends on at least one variable
+     * (otherwise the network would have no node, and it would be
+     * impossible to assign constant potentials)
+     * @param projectedTablePotentials
+     * <code>ArrayList</code> of <code>Potential</code>s
+     * @return A Markov Network in witch potentials are used to create cliques.
+     * (<code>ProbNet</code>).
+     */
+    private static ProbNet buildMarkovDecisionNetwork(ProbNet probNet, Collection<? extends Potential> projectedTablePotentials) {
+        ProbNet markovDecisionNetwork = new ProbNet(MarkovNetworkType.getUniqueInstance());
+
+        try {
+            markovDecisionNetwork.addConstraint(new OnlyUndirectedLinks(), true);
+        } catch (ConstraintViolationException e) {
+            e.printStackTrace(); // Unreachable code because probNet is empty.
+        }
+        for (Potential potential : projectedTablePotentials) {
+            markovDecisionNetwork.addPotential(potential);
+        }
+
+        markovDecisionNetwork.setInferenceOptions(probNet.getInferenceOptions());
+        return markovDecisionNetwork;
     }
 
     /**
