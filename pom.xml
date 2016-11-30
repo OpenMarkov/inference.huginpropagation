@@ -22,7 +22,7 @@
 
         <dependency>
             <groupId>org.openmarkov</groupId>
-            <artifactId>org.openmarkov.inference.heuristic.minimalFillIn</artifactId>
+            <artifactId>org.openmarkov.inference.heuristic</artifactId>
             <version>${openmarkov.version}</version>
         </dependency>
     </dependencies>
