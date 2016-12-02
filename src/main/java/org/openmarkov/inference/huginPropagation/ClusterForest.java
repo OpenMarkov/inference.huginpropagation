@@ -22,8 +22,6 @@ import org.openmarkov.core.model.network.potential.Potential;
  * @author Manuel Arias
  * @author Francisco Javier Diez
  * @since OpenMarkov 1.0
- * @see ClusterOfVariables.networks.ClusterOfVariables
- * @see openmarkov.networks.ClusterTreeNode
  */
 public abstract class ClusterForest extends Graph<ClusterOfVariables>
 {

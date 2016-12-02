@@ -34,8 +34,8 @@ import org.openmarkov.inference.huginPropagation.action.RemoveMarkovNetNodeEdit;
  * @author fjdiez
  * @since OpenMarkov 1.0
  * @see ClusterForest
- * @see openmarkov.inference.hugin.HuginClique
- * @see openmarkov.inference.heuristics.EliminationHeuristic
+ * @see org.openmarkov.inference.huginPropagation.HuginClique
+ * @see org.openmarkov.inference.heuristic.simpleElimination.SimpleElimination
  * @version 1.0
  */
 public class HuginForest extends ClusterForest
