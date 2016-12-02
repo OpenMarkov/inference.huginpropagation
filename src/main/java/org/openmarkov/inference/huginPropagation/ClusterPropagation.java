@@ -102,7 +102,6 @@ public abstract class ClusterPropagation extends InferenceAlgorithm {
      * @throws NonProjectablePotentialException
      * @throws CanNotDoEditException
      * @throws ConstraintViolationException
-     * @throws NotEnoughMemoryException
      * @throws DoEditException
      */
     protected abstract ClusterForest createForest(ProbNet markovNet,
@@ -122,7 +121,6 @@ public abstract class ClusterPropagation extends InferenceAlgorithm {
      * @throws WrongCriterionException
      * @throws NonProjectablePotentialException
      * @throws DoEditException
-     * @throws NotEnoughMemoryException
      */
     protected abstract ClusterForest createForest(ProbNet markovNet,
                                                   EliminationHeuristic heuristic)
@@ -154,11 +152,8 @@ public abstract class ClusterPropagation extends InferenceAlgorithm {
      * root cluster collects the evidence and distribute the evidence.
      *
      * @param variablesOfInterest
-     * @param evidence
      * @return A <code>HashMap</code> with a potential for each variable
      * identified by the variable name
-     * @see openmarkov.networks.ClusterOfVariables#collectEvidence(int)
-     * @see openmarkov.networks.ClusterOfVariables#distributeEvidence(int)
      */
     @Override
     public HashMap<Variable, TablePotential> getProbsAndUtilities(List<Variable> variablesOfInterest)
@@ -223,8 +218,7 @@ public abstract class ClusterPropagation extends InferenceAlgorithm {
      * Creates the <code>clusterForest</code>, introduces evidence and calls
      * <code>collectEvidence</code> in all the root clusters
      *
-     * @param queryVariables <code>ArrayList</code> of <code>Variable</code>
-     * @param evidenceCase   <code>EvidenceCase</code>
+     * @param variables <code>ArrayList</code> of <code>Variable</code>
      * @return One marginalized potential with the
      * <code>variablesOfInterest</code> join probability table.
      * <code>Potential</code>
@@ -309,7 +303,6 @@ public abstract class ClusterPropagation extends InferenceAlgorithm {
      * the <code>ClusterOfVariables</code> associated to the finding variable
      *
      * @param evidenceCase <code>EvidenceCase</code>.
-     * @throws NotEnoughMemoryException
      * @throws InvalidStateException
      */
     private void introduceEvidence(EvidenceCase evidenceCase) {

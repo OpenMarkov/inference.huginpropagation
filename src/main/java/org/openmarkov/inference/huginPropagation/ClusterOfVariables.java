@@ -183,7 +183,6 @@ public abstract class ClusterOfVariables
      * <code>priorPotentials, evidencePotentials</code> and the upgoing messages
      * from its other children
      * @param storageLevel
-     * @throws NotEnoughMemoryException
      */
     public void distributeEvidence (StorageLevel storageLevel)
     {
@@ -215,7 +214,6 @@ public abstract class ClusterOfVariables
     /**
      * @return The product of prior potentials, evidence potentials and the
      *         downgoing message if it exists (does not exist in root clusters).
-     * @throws NotEnoughMemoryException
      */
     private TablePotential getIntermediateProduct ()
     {
@@ -268,7 +266,6 @@ public abstract class ClusterOfVariables
     /**
      * @param storageLevel <code>int</code>.
      * @return posteriorPotential <code>Potential</code>.
-     * @throws NotEnoughMemoryException
      * @throws <code>PotentialOperationException</code>.
      */
     public TablePotential getPosteriorPotential (StorageLevel storageLevel)
@@ -325,7 +322,6 @@ public abstract class ClusterOfVariables
     /**
      * @param storageLevel <code>int</code>.
      * @return upgoingMessage <code>Potential</code>.
-     * @throws NotEnoughMemoryException
      * @throws <code>PotentialOperationException</code>.
      */
     public TablePotential getUpgoingMessage (StorageLevel storageLevel)
@@ -346,7 +342,6 @@ public abstract class ClusterOfVariables
     /**
      * Multiplies the priorPotentials and replaces them with the product. 
      * It does the same recursively in its children
-     * @throws NotEnoughMemoryException
      * @throws <code>PotentialOperationException</code>.
      */
     public void compilePriorPotentials ()

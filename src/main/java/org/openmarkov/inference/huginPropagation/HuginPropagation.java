@@ -31,10 +31,6 @@ import org.openmarkov.core.model.network.type.BayesianNetworkType;
  * @author fjdiez
  * @version 1.0
  * @since OpenMarkov 1.0
- * @see openmarkov.graphs.Graph
- * @see openmarkov.inference.heuristics.CanoMoralElimination
- * @see openmarkov.networks.EvidenceCase
- * @see openmarkov.networks.Finding
  */
 @InferenceAnnotation(name = "HuginPropagation")
 public class HuginPropagation extends ClusterPropagation
@@ -97,7 +93,6 @@ public class HuginPropagation extends ClusterPropagation
      * @throws WrongCriterionException
      * @throws NonProjectablePotentialException
      * @throws DoEditException
-     * @throws NotEnoughMemoryException
      */
     protected ClusterForest createForest (ProbNet markovNet)
         throws DoEditException,

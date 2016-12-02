@@ -21,7 +21,6 @@ import org.openmarkov.inference.huginPropagation.ClusterPropagation.StorageLevel
  * openmarkov.inference.ClusterOfVariables#distributeEvidence
  * @author marias
  * @author fjdiez
- * @see openmarkov.inference.ClusterOfVariables
  */
 public class HuginClique extends ClusterOfVariables
 {

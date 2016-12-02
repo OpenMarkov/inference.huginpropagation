@@ -62,7 +62,6 @@ public class HuginForest extends ClusterForest
      * @throws WrongCriterionException
      * @throws NonProjectablePotentialException
      * @throws DoEditException
-     * @throws NotEnoughMemoryException
      */
     public HuginForest (ProbNet markovNet, EliminationHeuristic heuristic)
     		throws DoEditException, NonProjectablePotentialException, WrongCriterionException {
@@ -179,9 +178,7 @@ public class HuginForest extends ClusterForest
 
     /**
      * @param huginClique <code>HuginClique</code>.
-     * @param orphanCliques <code>HashMap</code> with key =
-     *            <code>Variable</code> and value = <code>ArrayList</code> of
-     *            <code>HuginClique</code>.
+
      */
     private void addOrphanClique (HuginClique huginClique)
     {
@@ -216,7 +213,6 @@ public class HuginForest extends ClusterForest
      * cliques than can be connected as children of that clique
      * @param clique A Hugin clique to be added to the <code>HuginForest</code>
      * @param cliqueVariables
-     * @param variablesToDelete
      */
     private void relocateOrphanCliques (HuginClique clique,
                                         List<Variable> cliqueVariables)
@@ -273,7 +269,7 @@ public class HuginForest extends ClusterForest
     }
 
     /** @param variable <code>Variable</code>
-     * @param heuristic <code>EliminationHeuristic</code> */
+     * */
     protected void removeMarkovNetNode (Variable variable)
         throws DoEditException,
         NonProjectablePotentialException,
