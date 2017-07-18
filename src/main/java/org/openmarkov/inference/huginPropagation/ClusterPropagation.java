@@ -7,7 +7,6 @@
 package org.openmarkov.inference.huginPropagation;
 
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 
@@ -436,7 +435,7 @@ public abstract class ClusterPropagation extends InferenceAlgorithm {
             if (potential.getVariables().size() != 0) {
                 projectedPotentials.add(potential);
             } else {
-                if (potential.hasCriterion()) {
+                if (potential.isAdditive()) {
                     // It is a utility potential
                     if (potential.values[0] != 0) {
                         projectedPotentials.add(potential);
