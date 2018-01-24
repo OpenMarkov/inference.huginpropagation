@@ -43,6 +43,12 @@ import org.openmarkov.inference.heuristic.minimalFillIn.MinimalFillIn;
  * @since OpenMarkov 1.0
  */
 public abstract class ClusterPropagation extends InferenceAlgorithm {
+    private EvidenceCase postResolutionEvidence;
+
+    public EvidenceCase getPostResolutionEvidence() {
+        return postResolutionEvidence;
+    }
+
     /**
      * Indicates the amount of intermediate results stored by the propagation
      * algorithm
@@ -127,19 +133,16 @@ public abstract class ClusterPropagation extends InferenceAlgorithm {
             NonProjectablePotentialException,
             WrongCriterionException;
 
-    @Override
-    public boolean isEvaluable(ProbNet probNet) {
+   public boolean isEvaluable(ProbNet probNet) {
         return probNet.getNetworkType().equals(BayesianNetworkType.getUniqueInstance());
     }
 
-    @Override
     public TablePotential getGlobalUtility()
             throws IncompatibleEvidenceException {
         // TODO Auto-generated method stub
         return null;
     }
 
-    @Override
     public HashMap<Variable, TablePotential> getProbsAndUtilities()
             throws IncompatibleEvidenceException {
         return getProbsAndUtilities(probNet.getVariables());
@@ -154,7 +157,6 @@ public abstract class ClusterPropagation extends InferenceAlgorithm {
      * @return A <code>HashMap</code> with a potential for each variable
      * identified by the variable name
      */
-    @Override
     public HashMap<Variable, TablePotential> getProbsAndUtilities(List<Variable> variablesOfInterest)
             throws IncompatibleEvidenceException {
         // to be returned
@@ -191,9 +193,8 @@ public abstract class ClusterPropagation extends InferenceAlgorithm {
     }
 
 
-    @Override
     public void setPostResolutionEvidence(EvidenceCase postResolutionEvidence) {
-        super.setPostResolutionEvidence(postResolutionEvidence);
+        setPostResolutionEvidence(postResolutionEvidence);
         try {
             updateEvidence();
         } catch (IncompatibleEvidenceException e) {
@@ -222,7 +223,6 @@ public abstract class ClusterPropagation extends InferenceAlgorithm {
      * <code>variablesOfInterest</code> join probability table.
      * <code>Potential</code>
      */
-    @Override
     public TablePotential getJointProbability(List<Variable> variables) {
         if (!netCompiled) {
             compilePriorPotentials();
@@ -284,8 +284,7 @@ public abstract class ClusterPropagation extends InferenceAlgorithm {
         isEvidencePropagated = true;
     }
 
-    private EvidenceCase joinPreAndPostResolutionEvidence()
-            throws IncompatibleEvidenceException {
+    private EvidenceCase joinPreAndPostResolutionEvidence() throws IncompatibleEvidenceException {
         EvidenceCase evidence = new EvidenceCase(getPreResolutionEvidence());
         try {
             evidence.addFindings(getPostResolutionEvidence().getFindings());
@@ -399,14 +398,12 @@ public abstract class ClusterPropagation extends InferenceAlgorithm {
         return buffer.toString();
     }
 
-    @Override
     public Potential getOptimizedPolicy(Variable decisionVariable)
             throws IncompatibleEvidenceException, UnexpectedInferenceException {
         // TODO Auto-generated method stub
         return null;
     }
 
-    @Override
     public Potential getExpectedUtilities(Variable decisionVariable)
             throws IncompatibleEvidenceException, UnexpectedInferenceException {
         // TODO Auto-generated method stub

@@ -20,8 +20,10 @@ import org.openmarkov.core.inference.annotation.InferenceAnnotation;
 import org.openmarkov.core.inference.heuristic.EliminationHeuristic;
 import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.ProbNet;
-import org.openmarkov.core.model.network.potential.Intervention;
+import org.openmarkov.core.model.network.constraint.PNConstraint;
+import org.openmarkov.core.model.network.potential.StrategyTree;
 import org.openmarkov.core.model.network.type.BayesianNetworkType;
+import org.openmarkov.core.model.network.type.NetworkType;
 
 /**
  * Create objects for Hugin algorithm inference. This class is nearly empty
@@ -47,15 +49,23 @@ public class HuginPropagation extends ClusterPropagation
         super (probNet);
     }
 
-    // Methods
+	@Override protected List<NetworkType> getPossibleNetworkTypes() {
+		return null;
+	}
+
+	@Override protected List<PNConstraint> getAdditionalConstraints() {
+		return null;
+	}
+
+	// Methods
     @Override
-    /** Creates a HuginForest for a Markov network having a root clique 
-     *   containing all the<code>queryNodes</code>. 
-     * @param markovNet <code>ProbNet</code> This Markov network will be 
+    /** Creates a HuginForest for a Markov network having a root clique
+     *   containing all the<code>queryNodes</code>.
+     * @param markovNet <code>ProbNet</code> This Markov network will be
      *   destroyed.
      * @param heuristic <code>EliminationHeuristic</code>
      * @param queryNodes <code>ArrayList</code> of <code>Node</code>
-     * @param pNESupport <code>PNESupport</code> 
+     * @param pNESupport <code>PNESupport</code>
      * @return A <code>HuginForest</code> */
     protected ClusterForest createForest (ProbNet markovNet,
                                           EliminationHeuristic heuristic,
@@ -71,9 +81,9 @@ public class HuginPropagation extends ClusterPropagation
 
     @Override
     /** Creates a HuginForest from a MarkovNet having a rootClique containing
-     * all the<code>queryNodes</code>. 
-     * @return A <code>HuginForest</code> 
-     * @param markovNet <code>ProbNet</code> This Markov network will be 
+     * all the<code>queryNodes</code>.
+     * @return A <code>HuginForest</code>
+     * @param markovNet <code>ProbNet</code> This Markov network will be
      *   destroyed.
      * @param heuristic <code>EliminationHeuristic</code> */
     protected ClusterForest createForest (ProbNet markovNet,
@@ -101,14 +111,13 @@ public class HuginPropagation extends ClusterPropagation
     {
         return new HuginForest (markovNet, heuristic);
     }
-    
+
 	public static void checkEvaluability(ProbNet probNet) throws NotEvaluableNetworkException {
 		if(!probNet.getNetworkType().equals(BayesianNetworkType.getUniqueInstance()))
 			throw new NotEvaluableNetworkException("Hugin propagation can currently only evaluate Bayesian networks.");
 	}
 
-	@Override
-	public Intervention getOptimalStrategy() throws IncompatibleEvidenceException,
+	public StrategyTree getOptimalStrategy() throws IncompatibleEvidenceException,
 			UnexpectedInferenceException {
 		// TODO Auto-generated method stub
 		return null;
