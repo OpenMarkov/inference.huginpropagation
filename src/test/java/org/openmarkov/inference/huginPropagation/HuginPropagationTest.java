@@ -7,12 +7,6 @@
 
 package org.openmarkov.inference.huginPropagation;
 
-import static org.junit.Assert.assertEquals;
-
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-
 import org.junit.Before;
 import org.junit.Test;
 import org.openmarkov.core.exception.NotEvaluableNetworkException;
@@ -22,13 +16,16 @@ import org.openmarkov.core.model.network.Finding;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.potential.TablePotential;
-import org.openmarkov.inference.huginPropagation.ClusterPropagation;
 import org.openmarkov.inference.huginPropagation.ClusterPropagation.StorageLevel;
-import org.openmarkov.inference.huginPropagation.HuginPropagation;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+
+import static org.junit.Assert.assertEquals;
 
 /**
  * @author Manuel Arias
- *
  */
 public class HuginPropagationTest {
 
@@ -43,22 +40,21 @@ public class HuginPropagationTest {
 		return algorithm;
 	}
 
-	@Test
-	public void testHuginNoEvidence() throws Exception {
+	@Test public void testHuginNoEvidence() throws Exception {
 		ProbNet probNet;
 		HashMap<Variable, TablePotential> posteriorProbabilities;
 
 		for (StorageLevel storage : StorageLevel.values()) {
 			// first test: asia.elv
 			// gets a priori probabilities
-			probNet = BNAsia.buildBN_asia_java(); 
+			probNet = BNAsia.buildBN_asia_java();
 
 			List<List<Variable>> variables = new ArrayList<List<Variable>>();
 			variables.add(probNet.getChanceAndDecisionVariables());
 
 			posteriorProbabilities = null;
 			ClusterPropagation propagation = new HuginPropagation(probNet);
-			((HuginPropagation)propagation).setStorageLevel(storage);
+			((HuginPropagation) propagation).setStorageLevel(storage);
 			propagation.compilePriorPotentials();
 
 			propagation.setPreResolutionEvidence(new EvidenceCase());
@@ -107,8 +103,7 @@ public class HuginPropagationTest {
 		}
 	}
 
-	@Test
-	public void testHuginWithEvidence() throws Exception {
+	@Test public void testHuginWithEvidence() throws Exception {
 		ProbNet probNet;
 		HashMap<Variable, TablePotential> posteriorProbabilities;
 
@@ -125,7 +120,7 @@ public class HuginPropagationTest {
 
 			posteriorProbabilities = null;
 			ClusterPropagation propagation = new HuginPropagation(probNet);
-			((HuginPropagation)propagation).setStorageLevel(storage);
+			((HuginPropagation) propagation).setStorageLevel(storage);
 			propagation.compilePriorPotentials();
 			propagation.setPreResolutionEvidence(evidence);
 
