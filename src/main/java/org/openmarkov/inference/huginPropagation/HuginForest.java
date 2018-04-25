@@ -62,8 +62,44 @@ public class HuginForest extends ClusterForest {
 	 */
 	protected ProbNet markovNet;
 
+
 	// Constructors
 
+	/**
+	 * Create a <code>HuginForest</code> from a Markov network and an heuristic.
+	 * The Markov network received will be destroyed.
+	 *
+	 * @param markovNet  <code>MarkovNet</code>.
+	 * @param heuristic  <code>EliminationHeuristic</code>.
+	 * @param queryNodes <code>ArrayList</code> of <code>Node</code>.
+	 * @throws WrongCriterionException
+	 * @throws NonProjectablePotentialException
+	 * @throws CanNotDoEditException
+	 * @throws ConstraintViolationException
+	 * @throws DoEditException
+	 * @argCondition <code>queryNodes</code> must contain at least one element.
+	 */
+	/// Why this constructor have not PNEsupport?
+	public HuginForest(ProbNet markovNet, EliminationHeuristic heuristic, List<Node> queryNodes)
+			throws ConstraintViolationException, CanNotDoEditException, NonProjectablePotentialException,
+			WrongCriterionException, DoEditException {
+		super();
+		this.markovNet = markovNet;
+		markovNet.marry(queryNodes);
+		orphanCliques = new HashMap<Variable, List<HuginClique>>();
+		// eliminate variables
+		Variable variableToDelete = heuristic.getVariableToDelete();
+		while (variableToDelete != null) {
+			removeMarkovNetNode(variableToDelete);
+			variableToDelete = heuristic.getVariableToDelete();
+		}
+		// If the query variables form a clique (containing no other variables)
+		// they will remain in the graph when all the non-query variables
+		// have been eliminated
+		if (markovNet.getNumNodes() > 0) {
+			removeMarkovNetNode(queryNodes.get(0).getVariable());
+		}
+	}
 	/**
 	 * Creates a HuginForest for a Markov network
 	 * The <code>MarkovNet</code> received will be destroyed.
@@ -89,41 +125,6 @@ public class HuginForest extends ClusterForest {
 		}
 		// unregister heuristic
 		this.markovNet.getPNESupport().removeUndoableEditListener(heuristic);
-	}
-
-	/**
-	 * Create a <code>HuginForest</code> from a Markov network and an heuristic.
-	 * The Markov network received will be destroyed.
-	 *
-	 * @param markovNet  <code>MarkovNet</code>.
-	 * @param heuristic  <code>EliminationHeuristic</code>.
-	 * @param queryNodes <code>ArrayList</code> of <code>Node</code>.
-	 * @throws WrongCriterionException
-	 * @throws NonProjectablePotentialException
-	 * @throws CanNotDoEditException
-	 * @throws ConstraintViolationException
-	 * @throws DoEditException
-	 * @argCondition <code>queryNodes</code> must contain at least one element.
-	 */
-	public HuginForest(ProbNet markovNet, EliminationHeuristic heuristic, List<Node> queryNodes)
-			throws ConstraintViolationException, CanNotDoEditException, NonProjectablePotentialException,
-			WrongCriterionException, DoEditException {
-		super();
-		this.markovNet = markovNet;
-		markovNet.marry(queryNodes);
-		orphanCliques = new HashMap<Variable, List<HuginClique>>();
-		// eliminate variables
-		Variable variableToDelete = heuristic.getVariableToDelete();
-		while (variableToDelete != null) {
-			removeMarkovNetNode(variableToDelete);
-			variableToDelete = heuristic.getVariableToDelete();
-		}
-		// If the query variables form a clique (containing no other variables)
-		// they will remain in the graph when all the non-query variables
-		// have been eliminated
-		if (markovNet.getNumNodes() > 0) {
-			removeMarkovNetNode(queryNodes.get(0).getVariable());
-		}
 	}
 
 	// Methods

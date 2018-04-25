@@ -20,6 +20,7 @@ import org.openmarkov.core.exception.UnexpectedInferenceException;
 import org.openmarkov.core.exception.WrongCriterionException;
 import org.openmarkov.core.inference.InferenceAlgorithm;
 import org.openmarkov.core.inference.heuristic.EliminationHeuristic;
+import org.openmarkov.core.inference.tasks.Propagation;
 import org.openmarkov.core.model.network.EvidenceCase;
 import org.openmarkov.core.model.network.Finding;
 import org.openmarkov.core.model.network.Node;
@@ -47,7 +48,7 @@ import java.util.List;
  * @version 1.0
  * @since OpenMarkov 1.0
  */
-public abstract class ClusterPropagation extends InferenceAlgorithm {
+public abstract class ClusterPropagation extends InferenceAlgorithm implements Propagation {
 	// Attributes
 	protected ClusterForest clusterForest;
 	/**
@@ -99,21 +100,21 @@ public abstract class ClusterPropagation extends InferenceAlgorithm {
 		List<TablePotential> projectedPotentials = new ArrayList<>();
 
 		for (TablePotential potential : returnedProjectedPotentials) {
+
 			if (potential.getVariables().size() != 0) {
 				projectedPotentials.add(potential);
+			} else if (potential.isAdditive()) {
+				// It is a utility potential
+				if (potential.values[0] != 0) {
+					projectedPotentials.add(potential);
+				}
 			} else {
-				if (potential.isAdditive()) {
-					// It is a utility potential
-					if (potential.values[0] != 0) {
-						projectedPotentials.add(potential);
-					}
-				} else {
-					// It is a probability potential
-					if (potential.values[0] != 1) {
-						projectedPotentials.add(potential);
-					}
+				// It is a probability potential
+				if (potential.values[0] != 1) {
+					projectedPotentials.add(potential);
 				}
 			}
+
 		}
 
 		markovNetworkInference = network.buildMarkovDecisionNetwork(projectedPotentials);
@@ -138,6 +139,8 @@ public abstract class ClusterPropagation extends InferenceAlgorithm {
 		}
 
 	}
+
+
 
 	/**
 	 * Creates a ClusterForest given a MarkovNetwork and a query (a set of
@@ -177,8 +180,8 @@ public abstract class ClusterPropagation extends InferenceAlgorithm {
 		return null;
 	}
 
-	public HashMap<Variable, TablePotential> getProbsAndUtilities() throws IncompatibleEvidenceException {
-		return getProbsAndUtilities(probNet.getVariables());
+	public HashMap<Variable, TablePotential> getPosteriorValues() throws IncompatibleEvidenceException {
+		return getPosteriorValues(probNet.getVariables());
 	}
 
 	/**
@@ -189,7 +192,7 @@ public abstract class ClusterPropagation extends InferenceAlgorithm {
 	 * @return A <code>HashMap</code> with a potential for each variable
 	 * identified by the variable name
 	 */
-	public HashMap<Variable, TablePotential> getProbsAndUtilities(List<Variable> variablesOfInterest)
+	public HashMap<Variable, TablePotential> getPosteriorValues(List<Variable> variablesOfInterest)
 			throws IncompatibleEvidenceException {
 		// to be returned
 		HashMap<Variable, TablePotential> individualProbabilities = new HashMap<>();
@@ -309,6 +312,9 @@ public abstract class ClusterPropagation extends InferenceAlgorithm {
 		} catch (InvalidStateException e) {
 			// TODO Auto-generated catch block
 			e.printStackTrace();
+		} catch (NullPointerException e) {
+			System.out.println("There is no PostResolutionEvidence");
+			System.out.println("postResolutionEvidence = " + getPostResolutionEvidence());
 		}
 		return evidence;
 	}

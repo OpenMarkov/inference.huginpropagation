@@ -17,13 +17,19 @@ import org.openmarkov.core.exception.UnexpectedInferenceException;
 import org.openmarkov.core.exception.WrongCriterionException;
 import org.openmarkov.core.inference.annotation.InferenceAnnotation;
 import org.openmarkov.core.inference.heuristic.EliminationHeuristic;
+import org.openmarkov.core.inference.tasks.Propagation;
 import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.ProbNet;
+import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.constraint.PNConstraint;
 import org.openmarkov.core.model.network.potential.StrategyTree;
+import org.openmarkov.core.model.network.potential.TablePotential;
 import org.openmarkov.core.model.network.type.BayesianNetworkType;
 import org.openmarkov.core.model.network.type.NetworkType;
+import sun.reflect.generics.reflectiveObjects.NotImplementedException;
 
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 
 /**
@@ -36,7 +42,7 @@ import java.util.List;
  * @version 1.0
  * @since OpenMarkov 1.0
  */
-@InferenceAnnotation(name = "HuginPropagation") public class HuginPropagation extends ClusterPropagation {
+@InferenceAnnotation(name = "HuginPropagation") public class HuginPropagation extends ClusterPropagation implements Propagation {
 	// Constructor
 
 	/**
@@ -48,20 +54,27 @@ import java.util.List;
 		super(probNet);
 	}
 
+	/// Is it deprecated?
 	public static void checkEvaluability(ProbNet probNet) throws NotEvaluableNetworkException {
 		if (!probNet.getNetworkType().equals(BayesianNetworkType.getUniqueInstance()))
 			throw new NotEvaluableNetworkException("Hugin propagation can currently only evaluate Bayesian networks.");
 	}
 
+	/// Why doesn't HuginPropagation needs to implement setPostResolutionEvidence from Propagation
+
+	/// Proposal of implementation
 	@Override protected List<NetworkType> getPossibleNetworkTypes() {
-		return null;
+		ArrayList<NetworkType> possibleNetworkTypes = new ArrayList<>();
+		possibleNetworkTypes.add(BayesianNetworkType.getUniqueInstance());
+		return possibleNetworkTypes;
 	}
+
 
 	@Override protected List<PNConstraint> getAdditionalConstraints() {
 		return null;
 	}
 
-	// Methods
+	// Methods from clusterPropagation
 	@Override
 	/** Creates a HuginForest for a Markov network having a root clique
 	 *   containing all the<code>queryNodes</code>.
@@ -71,7 +84,7 @@ import java.util.List;
 	 * @param queryNodes <code>ArrayList</code> of <code>Node</code>
 	 * @param pNESupport <code>PNESupport</code>
 	 * @return A <code>HuginForest</code> */ protected ClusterForest createForest(ProbNet markovNet,
-			EliminationHeuristic heuristic, List<Node> queryNodes)
+			EliminationHeuristic heuristic, List<Node> queryNodes) // queryNodes maybe variablesOfInterest
 			throws ConstraintViolationException, CanNotDoEditException, NonProjectablePotentialException,
 			WrongCriterionException, DoEditException {
 		return new HuginForest(markovNet, heuristic, queryNodes);
@@ -104,8 +117,20 @@ import java.util.List;
 		return new HuginForest(markovNet, heuristic);
 	}
 
-	public StrategyTree getOptimalStrategy() throws IncompatibleEvidenceException, UnexpectedInferenceException {
-		// TODO Auto-generated method stub
+	/// No optimal strategy for an algorithm that only works in BayesianNets. There is no specific Exception
+	public StrategyTree getOptimalStrategy() throws IncompatibleEvidenceException, UnexpectedInferenceException, NotImplementedException {
+		// TODO Auto-generated method stub. Delete?
+		// throw new NotImplementedException();
 		return null;
+	}
+
+	@Override
+	public HashMap<Variable, TablePotential> getPosteriorValues() throws IncompatibleEvidenceException {
+		return super.getPosteriorValues();
+	}
+
+	@Override
+	public void setVariablesOfInterest(List<Variable> variablesOfInterest) {
+
 	}
 }
