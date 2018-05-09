@@ -27,6 +27,7 @@ import static org.junit.Assert.assertEquals;
 /**
  * @author Manuel Arias
  */
+
 public class HuginPropagationTest {
 
 	private final double maxError = 0.0001;
