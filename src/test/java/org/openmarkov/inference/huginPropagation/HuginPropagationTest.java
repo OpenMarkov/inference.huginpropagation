@@ -217,7 +217,6 @@ public class HuginPropagationTest {
         @Test public void testHuginWithEvidence () throws Exception {
             ProbNet probNet;
             HashMap<Variable, TablePotential> posteriorProbabilities;
-            System.out.println("Test with evidence");
             for (StorageLevel storage : StorageLevel.values()) {
                 // first test: asia.elv
                 // gets a priori probabilities

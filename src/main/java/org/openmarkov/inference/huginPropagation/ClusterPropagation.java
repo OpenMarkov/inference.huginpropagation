@@ -63,7 +63,7 @@ public abstract class ClusterPropagation extends InferenceAlgorithm implements P
 	 * algorithm
 	 */
 	protected StorageLevel storageLevel = StorageLevel.MEDIUM;
-	private EvidenceCase postResolutionEvidence;
+	private EvidenceCase postResolutionEvidence = new EvidenceCase();
 	/**
 	 * @param probNet <code>ProbNet</code>.
 	 * @throws ConstraintViolationException
@@ -312,9 +312,6 @@ public abstract class ClusterPropagation extends InferenceAlgorithm implements P
 		} catch (InvalidStateException e) {
 			// TODO Auto-generated catch block
 			e.printStackTrace();
-		} catch (NullPointerException e) {
-			System.out.println("There is no PostResolutionEvidence");
-			System.out.println("postResolutionEvidence = " + getPostResolutionEvidence());
 		}
 		return evidence;
 	}

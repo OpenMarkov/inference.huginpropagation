@@ -84,7 +84,7 @@ import java.util.List;
 	 * @param queryNodes <code>ArrayList</code> of <code>Node</code>
 	 * @param pNESupport <code>PNESupport</code>
 	 * @return A <code>HuginForest</code> */ protected ClusterForest createForest(ProbNet markovNet,
-			EliminationHeuristic heuristic, List<Node> queryNodes) // queryNodes maybe variablesOfInterest
+			EliminationHeuristic heuristic, List<Node> queryNodes) // [Iago] maybe name queryNodes as variablesOfInterest
 			throws ConstraintViolationException, CanNotDoEditException, NonProjectablePotentialException,
 			WrongCriterionException, DoEditException {
 		return new HuginForest(markovNet, heuristic, queryNodes);
