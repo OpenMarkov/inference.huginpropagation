@@ -26,7 +26,6 @@ import org.openmarkov.core.model.network.potential.StrategyTree;
 import org.openmarkov.core.model.network.potential.TablePotential;
 import org.openmarkov.core.model.network.type.BayesianNetworkType;
 import org.openmarkov.core.model.network.type.NetworkType;
-import sun.reflect.generics.reflectiveObjects.NotImplementedException;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -118,7 +117,7 @@ import java.util.List;
 	}
 
 	/// No optimal strategy for an algorithm that only works in BayesianNets. There is no specific Exception
-	public StrategyTree getOptimalStrategy() throws IncompatibleEvidenceException, UnexpectedInferenceException, NotImplementedException {
+	public StrategyTree getOptimalStrategy() throws IncompatibleEvidenceException, UnexpectedInferenceException {
 		// TODO Auto-generated method stub. Delete?
 		// throw new NotImplementedException();
 		return null;
