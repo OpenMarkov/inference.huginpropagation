@@ -132,6 +132,11 @@ public abstract class ClusterPropagation extends InferenceAlgorithm implements P
 
 	public void setPostResolutionEvidence(EvidenceCase postResolutionEvidence) {
         this.postResolutionEvidence = postResolutionEvidence;
+        try {
+            updateEvidence();
+        } catch (IncompatibleEvidenceException e) {
+            e.printStackTrace();
+        }
 	}
 
 
