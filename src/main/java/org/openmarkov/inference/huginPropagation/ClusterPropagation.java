@@ -8,7 +8,6 @@
 package org.openmarkov.inference.huginPropagation;
 
 import org.openmarkov.core.action.PNESupport;
-import org.openmarkov.core.exception.CanNotDoEditException;
 import org.openmarkov.core.exception.ConstraintViolationException;
 import org.openmarkov.core.exception.DoEditException;
 import org.openmarkov.core.exception.IncompatibleEvidenceException;
@@ -149,13 +148,12 @@ public abstract class ClusterPropagation extends InferenceAlgorithm implements P
 	 * @param heuristic <code>EliminationHeuristic</code>.
 	 * @throws WrongCriterionException
 	 * @throws NonProjectablePotentialException
-	 * @throws CanNotDoEditException
 	 * @throws ConstraintViolationException
 	 * @throws DoEditException
 	 */
 	protected abstract ClusterForest createForest(ProbNet markovNet, EliminationHeuristic heuristic,
 			List<Node> queryNodes)
-			throws ConstraintViolationException, CanNotDoEditException, NonProjectablePotentialException,
+			throws ConstraintViolationException, NonProjectablePotentialException,
 			WrongCriterionException, DoEditException;
 
 	/**

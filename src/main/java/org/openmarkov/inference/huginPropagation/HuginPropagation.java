@@ -7,7 +7,6 @@
 
 package org.openmarkov.inference.huginPropagation;
 
-import org.openmarkov.core.exception.CanNotDoEditException;
 import org.openmarkov.core.exception.ConstraintViolationException;
 import org.openmarkov.core.exception.DoEditException;
 import org.openmarkov.core.exception.IncompatibleEvidenceException;
@@ -84,7 +83,7 @@ import java.util.List;
 	 * @param pNESupport <code>PNESupport</code>
 	 * @return A <code>HuginForest</code> */ protected ClusterForest createForest(ProbNet markovNet,
 			EliminationHeuristic heuristic, List<Node> queryNodes) // [Iago] maybe name queryNodes as variablesOfInterest
-			throws ConstraintViolationException, CanNotDoEditException, NonProjectablePotentialException,
+			throws ConstraintViolationException, NonProjectablePotentialException,
 			WrongCriterionException, DoEditException {
 		return new HuginForest(markovNet, heuristic, queryNodes);
 	}

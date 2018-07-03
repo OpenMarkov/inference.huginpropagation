@@ -12,7 +12,6 @@
 
 package org.openmarkov.inference.huginPropagation;
 
-import org.openmarkov.core.exception.CanNotDoEditException;
 import org.openmarkov.core.exception.ConstraintViolationException;
 import org.openmarkov.core.exception.DoEditException;
 import org.openmarkov.core.exception.NonProjectablePotentialException;
@@ -74,14 +73,13 @@ public class HuginForest extends ClusterForest {
 	 * @param queryNodes <code>ArrayList</code> of <code>Node</code>.
 	 * @throws WrongCriterionException
 	 * @throws NonProjectablePotentialException
-	 * @throws CanNotDoEditException
 	 * @throws ConstraintViolationException
 	 * @throws DoEditException
 	 * @argCondition <code>queryNodes</code> must contain at least one element.
 	 */
 	/// Why this constructor have not PNEsupport?
 	public HuginForest(ProbNet markovNet, EliminationHeuristic heuristic, List<Node> queryNodes)
-			throws ConstraintViolationException, CanNotDoEditException, NonProjectablePotentialException,
+			throws ConstraintViolationException, NonProjectablePotentialException,
 			WrongCriterionException, DoEditException {
 		super();
 		this.markovNet = markovNet;
@@ -314,7 +312,7 @@ public class HuginForest extends ClusterForest {
 			RemoveMarkovNetNodeEdit deleteMarkovNetNodeEdit = new RemoveMarkovNetNodeEdit(markovNet, nodeToDelete);
 			try {
 				markovNet.doEdit(deleteMarkovNetNodeEdit);
-			} catch (ConstraintViolationException | CanNotDoEditException e) {
+			} catch (ConstraintViolationException e) {
 				throw new DoEditException(e);
 			}
 		}
