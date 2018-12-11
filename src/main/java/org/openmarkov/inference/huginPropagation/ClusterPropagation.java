@@ -8,15 +8,7 @@
 package org.openmarkov.inference.huginPropagation;
 
 import org.openmarkov.core.action.PNESupport;
-import org.openmarkov.core.exception.ConstraintViolationException;
-import org.openmarkov.core.exception.DoEditException;
-import org.openmarkov.core.exception.IncompatibleEvidenceException;
-import org.openmarkov.core.exception.InvalidStateException;
-import org.openmarkov.core.exception.NonProjectablePotentialException;
-import org.openmarkov.core.exception.NormalizeNullVectorException;
-import org.openmarkov.core.exception.NotEvaluableNetworkException;
-import org.openmarkov.core.exception.UnexpectedInferenceException;
-import org.openmarkov.core.exception.WrongCriterionException;
+import org.openmarkov.core.exception.*;
 import org.openmarkov.core.inference.InferenceAlgorithm;
 import org.openmarkov.core.inference.heuristic.EliminationHeuristic;
 import org.openmarkov.core.inference.tasks.Propagation;
@@ -223,13 +215,9 @@ public abstract class ClusterPropagation extends InferenceAlgorithm implements P
 		return EvidencePotentials.addEvidencePotentials(individualProbabilities, variablesOfInterest, evidence);
 	}
 
-	@Override public void setPreResolutionEvidence(EvidenceCase preResolutionEvidence) {
+	@Override public void setPreResolutionEvidence(EvidenceCase preResolutionEvidence) throws IncompatibleEvidenceException {
 		super.setPreResolutionEvidence(preResolutionEvidence);
-		try {
-			updateEvidence();
-		} catch (IncompatibleEvidenceException e) {
-			e.printStackTrace();
-		}
+		updateEvidence();
 	}
 
 	/**
