@@ -111,7 +111,6 @@ public abstract class ClusterOfVariables {
 	/**
 	 * @return The <code>Object</code> associated to this node that contains an
 	 * <code>ArrayList</code> of <code>Variable</code>s.
-	 * @consultation
 	 */
 	public List<Variable> getVariables() {
 		return new ArrayList<Variable>(variables);
@@ -127,7 +126,6 @@ public abstract class ClusterOfVariables {
 	/**
 	 * @return priorPotentials <code>ArrayList</code> of <code>Potential</code>
 	 * s.
-	 * @consultation
 	 */
 	public List<TablePotential> getAssignedPotentials() {
 		return priorPotentials;
@@ -189,7 +187,7 @@ public abstract class ClusterOfVariables {
 	 * <code>priorPotentials, evidencePotentials</code> and the upgoing messages
 	 * from its other children
 	 *
-	 * @param storageLevel
+	 * @param storageLevel the amount of intermediate operation that are stored.
 	 */
 	public void distributeEvidence(StorageLevel storageLevel) {
 		// stores the product of priorPotentials, evidencePotentials, and
@@ -264,7 +262,6 @@ public abstract class ClusterOfVariables {
 	/**
 	 * @param storageLevel <code>int</code>.
 	 * @return posteriorPotential <code>Potential</code>.
-	 * @throws <code>PotentialOperationException</code>.
 	 */
 	public TablePotential getPosteriorPotential(StorageLevel storageLevel) {
 		if (posteriorPotential != null) {
@@ -306,9 +303,7 @@ public abstract class ClusterOfVariables {
 
 	/**
 	 * @param separatorVariables <code>ArrayList</code> of <code>Variable</code>
-	 *                           s.
-	 * @argCondition <code>separatorVariables</code> must be included in
-	 * <code>cliqueVariables</code>.
+	 *                           s. Must be included in <code>cliqueVariables</code>.
 	 */
 	public void setSeparatorVariables(List<Variable> separatorVariables) {
 		this.separatorVariables = separatorVariables;
@@ -317,7 +312,6 @@ public abstract class ClusterOfVariables {
 	/**
 	 * @param storageLevel <code>int</code>.
 	 * @return upgoingMessage <code>Potential</code>.
-	 * @throws <code>PotentialOperationException</code>.
 	 */
 	public TablePotential getUpgoingMessage(StorageLevel storageLevel) {
 		if (upgoingMessage != null) {
@@ -337,7 +331,6 @@ public abstract class ClusterOfVariables {
 	 * Multiplies the priorPotentials and replaces them with the product.
 	 * It does the same recursively in its children
 	 *
-	 * @throws <code>PotentialOperationException</code>.
 	 */
 	public void compilePriorPotentials() {
 		if (separatorVariables.size() == 0) { // root clique, without separator

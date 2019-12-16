@@ -45,8 +45,7 @@ import java.util.List;
 
 	/**
 	 * @param probNet <code>ProbNet</code>
-	 * @throws ConstraintViolationException
-	 * @throws NotEvaluableNetworkException
+	 * @throws NotEvaluableNetworkException NotEvaluableNetworkException
 	 */
 	public HuginPropagation(ProbNet probNet) throws NotEvaluableNetworkException {
 		super(probNet);
@@ -106,9 +105,9 @@ import java.util.List;
 	 * @param markovNet <code>ProbNet</code> This Markov network will be
 	 *                  destroyed.
 	 * @return A <code>HuginForest</code>
-	 * @throws WrongCriterionException
-	 * @throws NonProjectablePotentialException
-	 * @throws DoEditException
+	 * @throws WrongCriterionException WrongCriterionException
+	 * @throws NonProjectablePotentialException NonProjectablePotentialException
+	 * @throws DoEditException DoEditException
 	 */
 	protected ClusterForest createForest(ProbNet markovNet)
 			throws DoEditException, NonProjectablePotentialException, WrongCriterionException {

@@ -44,7 +44,6 @@ public class HuginClique extends ClusterOfVariables {
 
 	/**
 	 * @param storageLevel <code>int</code>
-	 * @throws <code>PotentialOperationException</code>
 	 */
 	public void distributeEvidence(StorageLevel storageLevel) {
 		for (ClusterOfVariables childClique : getChildren()) {

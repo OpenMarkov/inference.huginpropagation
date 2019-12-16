@@ -57,8 +57,7 @@ public abstract class ClusterPropagation extends InferenceAlgorithm implements P
 	private EvidenceCase postResolutionEvidence = new EvidenceCase();
 	/**
 	 * @param probNet <code>ProbNet</code>.
-	 * @throws ConstraintViolationException
-	 * @throws NotEvaluableNetworkException
+	 * @throws NotEvaluableNetworkException notEvaluableNetworkException
 	 */
 	public ClusterPropagation(ProbNet probNet) throws NotEvaluableNetworkException {
 		super(probNet);
@@ -73,10 +72,10 @@ public abstract class ClusterPropagation extends InferenceAlgorithm implements P
 	}
 
 	/**
-	 * @param network
-	 * @param evidence
-	 * @return
-	 * @throws IncompatibleEvidenceException
+	 * @param network network
+	 * @param evidence evidence
+	 * @return markovNetworkInference
+	 * @throws IncompatibleEvidenceException incompatibleEvidenceException
 	 */
 	public static ProbNet projectTablesAndBuildMarkovDecisionNetwork(ProbNet network, EvidenceCase evidence)
 			throws IncompatibleEvidenceException {
@@ -138,10 +137,10 @@ public abstract class ClusterPropagation extends InferenceAlgorithm implements P
 	 *
 	 * @param markovNet <code>ProbNet</code>.
 	 * @param heuristic <code>EliminationHeuristic</code>.
-	 * @throws WrongCriterionException
-	 * @throws NonProjectablePotentialException
-	 * @throws ConstraintViolationException
-	 * @throws DoEditException
+	 * @throws WrongCriterionException WrongCriterionException
+	 * @throws NonProjectablePotentialException NonProjectablePotentialException
+	 * @throws ConstraintViolationException ConstraintViolationException
+	 * @throws DoEditException DoEditException
 	 */
 	protected abstract ClusterForest createForest(ProbNet markovNet, EliminationHeuristic heuristic,
 			List<Node> queryNodes)
@@ -153,9 +152,9 @@ public abstract class ClusterPropagation extends InferenceAlgorithm implements P
 	 *
 	 * @param markovNet <code>ProbNet</code>.
 	 * @param heuristic <code>EliminationHeuristic</code>.
-	 * @throws WrongCriterionException
-	 * @throws NonProjectablePotentialException
-	 * @throws DoEditException
+	 * @throws WrongCriterionException WrongCriterionException
+	 * @throws NonProjectablePotentialException NonProjectablePotentialException
+	 * @throws DoEditException DoEditException
 	 */
 	protected abstract ClusterForest createForest(ProbNet markovNet, EliminationHeuristic heuristic)
 			throws DoEditException, NonProjectablePotentialException, WrongCriterionException;
@@ -177,7 +176,7 @@ public abstract class ClusterPropagation extends InferenceAlgorithm implements P
 	 * Creates a <code>ClusterForest</code>, introduce the evidence and for each
 	 * root cluster collects the evidence and distribute the evidence.
 	 *
-	 * @param variablesOfInterest
+	 * @param variablesOfInterest variablesOfInterest
 	 * @return A <code>HashMap</code> with a potential for each variable
 	 * identified by the variable name
 	 */
@@ -307,8 +306,7 @@ public abstract class ClusterPropagation extends InferenceAlgorithm implements P
 	 * the <code>ClusterOfVariables</code> associated to the finding variable
 	 *
 	 * @param evidenceCase <code>EvidenceCase</code>.
-	 * @throws InvalidStateException
-	 */
+ 	 */
 	private void introduceEvidence(EvidenceCase evidenceCase) {
 		// gets the evidence in an ArrayList<Potential>
 		List<Finding> findings = null;

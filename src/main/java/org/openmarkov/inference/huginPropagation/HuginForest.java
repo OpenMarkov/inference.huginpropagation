@@ -70,12 +70,12 @@ public class HuginForest extends ClusterForest {
 	 *
 	 * @param markovNet  <code>MarkovNet</code>.
 	 * @param heuristic  <code>EliminationHeuristic</code>.
-	 * @param queryNodes <code>ArrayList</code> of <code>Node</code>.
-	 * @throws WrongCriterionException
-	 * @throws NonProjectablePotentialException
-	 * @throws ConstraintViolationException
-	 * @throws DoEditException
-	 * @argCondition <code>queryNodes</code> must contain at least one element.
+	 * @param queryNodes <code>ArrayList</code> of <code>Node</code>. <code>queryNodes</code>
+	 *                      must contain at least one element.
+	 * @throws WrongCriterionException WrongCriterionException
+	 * @throws NonProjectablePotentialException NonProjectablePotentialException
+	 * @throws ConstraintViolationException ConstraintViolationException
+	 * @throws DoEditException DoEditException
 	 */
 	/// Why this constructor have not PNEsupport?
 	public HuginForest(ProbNet markovNet, EliminationHeuristic heuristic, List<Node> queryNodes)
@@ -104,9 +104,9 @@ public class HuginForest extends ClusterForest {
 	 *
 	 * @param markovNet <code>MarkovNet</code>.
 	 * @param heuristic <code>EliminationHeuristic</code>.
-	 * @throws WrongCriterionException
-	 * @throws NonProjectablePotentialException
-	 * @throws DoEditException
+	 * @throws WrongCriterionException WrongCriterionException
+	 * @throws NonProjectablePotentialException NonProjectablePotentialException
+	 * @throws DoEditException DoEditException
 	 */
 	public HuginForest(ProbNet markovNet, EliminationHeuristic heuristic)
 			throws DoEditException, NonProjectablePotentialException, WrongCriterionException {
@@ -194,7 +194,7 @@ public class HuginForest extends ClusterForest {
 	 * @param markovNet  This <code>markovNet</code> will be destroyed.
 	 * @param heuristic  <code>EliminationHeuristic</code>.
 	 * @param queryNodes <code>ArrayList</code> of <code>Node</code>s.
-	 * @throws <code>Exception</code>
+	 * @throws Exception Exception
 	 */
 	@SuppressWarnings("unused") private ClusterForest createForest(ProbNet markovNet, EliminationHeuristic heuristic,
 			ArrayList<Node> queryNodes) throws Exception {
@@ -206,7 +206,7 @@ public class HuginForest extends ClusterForest {
 	 * cliques than can be connected as children of that clique
 	 *
 	 * @param clique          A Hugin clique to be added to the <code>HuginForest</code>
-	 * @param cliqueVariables
+	 * @param cliqueVariables cliqueVariables
 	 */
 	private void relocateOrphanCliques(HuginClique clique, List<Variable> cliqueVariables) {
 		List<HuginClique> auxOrphanCliques;
@@ -233,7 +233,7 @@ public class HuginForest extends ClusterForest {
 	 * <code>variables2Cluster</code> associates a variable with a clique that is
 	 * the root clique or that contains that variable in its separator.
 	 *
-	 * @param clique
+	 * @param clique clique
 	 */
 	private void updateVariables2Clusters(ClusterOfVariables clique) {
 		List<Variable> cliqueVariables = clique.getVariables();
