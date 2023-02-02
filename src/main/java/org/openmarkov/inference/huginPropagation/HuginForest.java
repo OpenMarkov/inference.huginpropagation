@@ -77,7 +77,7 @@ public class HuginForest extends ClusterForest {
 	 * @throws ConstraintViolationException ConstraintViolationException
 	 * @throws DoEditException DoEditException
 	 */
-	/// Why this constructor have not PNEsupport?
+	/// TODO: Why this constructor have not PNEsupport?
 	public HuginForest(ProbNet markovNet, EliminationHeuristic heuristic, List<Node> queryNodes)
 			throws ConstraintViolationException, NonProjectablePotentialException,
 			WrongCriterionException, DoEditException {
