@@ -206,7 +206,7 @@ public class HuginForest extends ClusterForest {
 	 * cliques than can be connected as children of that clique
 	 *
 	 * @param clique          A Hugin clique to be added to the <code>HuginForest</code>
-	 * @param cliqueVariables cliqueVariables
+	 * @param cliqueVariables cliqueVariables.
 	 */
 	private void relocateOrphanCliques(HuginClique clique, List<Variable> cliqueVariables) {
 		List<HuginClique> auxOrphanCliques;
