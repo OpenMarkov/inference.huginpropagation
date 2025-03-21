@@ -7,9 +7,7 @@
 
 package org.openmarkov.inference.huginPropagation;
 
-import org.junit.jupiter.api.Assertions;
-import org.junit.jupiter.api.BeforeAll;
-import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.*;
 
 import org.openmarkov.core.exception.IncompatibleEvidenceException;
 import org.openmarkov.core.exception.InvalidStateException;
@@ -35,6 +33,7 @@ import java.util.TreeMap;
  * @author Manuel Arias
  */
 
+@TestInstance(TestInstance.Lifecycle.PER_METHOD)
 public class HuginPropagationTest {
 
 	private final double maxError = 0.0001;
@@ -42,7 +41,7 @@ public class HuginPropagationTest {
     private ProbNet bigNet;
     private ArrayList<Variable> variables;
 
-	@BeforeAll public void setUp() throws Exception {
+	@BeforeEach public void setUp() throws Exception {
 	    bigNet = buildTestNet();
     }
 
