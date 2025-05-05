@@ -11,20 +11,4 @@
 
     <artifactId>org.openmarkov.inference.huginPropagation</artifactId>
     <version>0.3.0-SNAPSHOT</version>
-
-    <dependencies>
-        <!--<dependency>-->
-        <!--<groupId>org.openmarkov</groupId>-->
-        <!--<artifactId>org.openmarkov.core</artifactId>-->
-        <!--<version>0.3.0-SNAPSHOT</version>-->
-        <!--<type>test-jar</type>-->
-        <!--<scope>test</scope>-->
-        <!--</dependency>-->
-
-        <dependency>
-            <groupId>org.openmarkov</groupId>
-            <artifactId>org.openmarkov.inference.heuristic</artifactId>
-            <version>0.3.0-SNAPSHOT</version>
-        </dependency>
-    </dependencies>
 </project>
